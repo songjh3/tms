@@ -1351,6 +1351,42 @@
           </div>
         </div>
 
+        <div v-else-if="currentPage === 'report'" key="report" class="dash">
+          <div class="pro-page-header">
+            <div class="pro-page-title">经营分析</div>
+            <div class="pro-page-desc">月度营收 / 毛利趋势 · 客户应收构成 · 经营明细（示例数据）</div>
+          </div>
+          <div class="dash-row grow">
+            <div class="card">
+              <div class="card-hd"><span class="title">近 6 个月营收 / 成本 / 毛利趋势</span>
+                <span class="hd-note">单位：万元</span></div>
+              <div class="card-bd"><div ref="reportTrendChart" class="chart"></div></div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><span class="title">本月客户应收构成</span>
+                <span class="hd-note">6 月 · 合计 ¥132.8 万</span></div>
+              <div class="card-bd"><div ref="reportPieChart" class="chart"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><span class="title">月度经营明细</span>
+              <span class="hd-note">毛利率 = 毛利 ÷ 营收；准时率 = 准时送达票数 ÷ 应送达票数</span></div>
+            <div class="card-bd" style="overflow:auto">
+              <table class="plain-table">
+                <thead><tr><th>月份</th><th>营收(万元)</th><th>成本(万元)</th><th>毛利(万元)</th><th>毛利率</th><th>票数</th><th>准时率</th></tr></thead>
+                <tbody>
+                  <tr><td>2026-01</td><td class="money">96.2</td><td>64.8</td><td class="money">31.4</td><td>32.6%</td><td>2,980</td><td>93.5%</td></tr>
+                  <tr><td>2026-02</td><td class="money">88.4</td><td>60.1</td><td class="money">28.3</td><td>32.0%</td><td>2,760</td><td>94.1%</td></tr>
+                  <tr><td>2026-03</td><td class="money">105.6</td><td>69.9</td><td class="money">35.7</td><td>33.8%</td><td>3,320</td><td>95.0%</td></tr>
+                  <tr><td>2026-04</td><td class="money">112.3</td><td>73.6</td><td class="money">38.7</td><td>34.5%</td><td>3,510</td><td>95.6%</td></tr>
+                  <tr><td>2026-05</td><td class="money">121.5</td><td>78.9</td><td class="money">42.6</td><td>35.1%</td><td>3,690</td><td>96.0%</td></tr>
+                  <tr><td><b>2026-06</b></td><td class="money"><b>132.8</b></td><td><b>86.0</b></td><td class="money"><b>46.8</b></td><td><b>35.3%</b></td><td><b>3,856</b></td><td><b>96.4%</b></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
         <div v-else :key="currentPage">
           <div class="pro-page-header">
             <div class="pro-page-title">{{ currentTitle }}</div>
@@ -2849,6 +2885,7 @@
       { key:'trips', title:'车次管理' }, { key:'goods', title:'货物类型' },
       { key:'product', title:'货品资料' }
     ]},
+    { key:'report', title:'经营分析', icon:'TrendCharts' },
     { key:'mobile', title:'移动端预览', icon:'Iphone' }
   ];
 
@@ -2863,7 +2900,7 @@
       watch(appTheme, v => {
         localStorage.setItem('tmsui_theme', v);
         document.documentElement.classList.toggle('dark', v === 'dark');
-        if (currentPage.value === 'dashboard') nextTick(initCharts);
+        if (currentPage.value === 'dashboard' || currentPage.value === 'report') nextTick(initCharts);
       });
       const toggleTheme = () => { appTheme.value = appTheme.value === 'dark' ? 'light' : 'dark'; };
       const currentPage = ref('dashboard');
@@ -2882,6 +2919,8 @@
       const trendChart = ref(null);
       const gaugeChart = ref(null);
       const custChart = ref(null);
+      const reportTrendChart = ref(null);
+      const reportPieChart = ref(null);
       let chartInstances = {};
 
       const currentTitle = computed(() => {
@@ -3508,7 +3547,7 @@
         page.value = 1;
         Object.keys(search).forEach(k => delete search[k]);
         selected.value = [];
-        if (key === 'dashboard') nextTick(initCharts);
+        if (key === 'dashboard' || key === 'report') nextTick(initCharts);
       }
       function closeTag(key) {
         const i = tags.value.findIndex(t => t.key === key);
@@ -3516,7 +3555,7 @@
         if (currentPage.value === key) {
           const last = tags.value[tags.value.length - 1] || { key:'dashboard' };
           currentPage.value = last.key;
-          if (last.key === 'dashboard') nextTick(initCharts);
+          if (last.key === 'dashboard' || last.key === 'report') nextTick(initCharts);
         }
       }
       const tagMenu = ref({ visible: false, x: 0, y: 0, key: null, index: -1 });
@@ -3919,7 +3958,7 @@
       }
 
       function initCharts() {
-        if (!trendChart.value && !gaugeChart.value && !custChart.value) return;
+        if (!trendChart.value && !gaugeChart.value && !custChart.value && !reportTrendChart.value && !reportPieChart.value) return;
         const isDark = document.documentElement.classList.contains('dark');
         const axisLine = isDark ? '#4c4d4f' : '#dcdfe6';
         const axisLabel = isDark ? 'rgba(255,255,255,.55)' : '#909399';
@@ -3982,6 +4021,50 @@
               data:[11.8, 15.2, 18.9, 22.4, 28.6] }]
           });
         }
+
+        if (reportTrendChart.value) {
+          if (chartInstances.reportTrend) chartInstances.reportTrend.dispose();
+          chartInstances.reportTrend = echarts.init(reportTrendChart.value);
+          const months = ['1月','2月','3月','4月','5月','6月'];
+          const rev = [96.2, 88.4, 105.6, 112.3, 121.5, 132.8];
+          const cost = [64.8, 60.1, 69.9, 73.6, 78.9, 86.0];
+          const rp = rev.map((v, i) => +(v - cost[i]).toFixed(1));
+          chartInstances.reportTrend.setOption({
+            tooltip: { trigger:'axis', valueFormatter: v => '¥' + v + ' 万' },
+            legend: { data:['营收','成本','毛利'], right:0, top:0, itemWidth:10, itemHeight:10, textStyle:{ color:legendColor, fontSize:11 } },
+            grid: { left:8, right:12, top:34, bottom:6, containLabel:true },
+            xAxis: { type:'category', data:months, axisLine:{ lineStyle:{ color:axisLine } }, axisLabel:{ color:axisLabel, fontSize:11 } },
+            yAxis: { type:'value', splitLine:{ lineStyle:{ color:splitLine, type:'dashed' } }, axisLabel:{ color:axisLabel, fontSize:11, formatter: v => v + '万' } },
+            series: [
+              { name:'营收', type:'bar', barWidth:18, itemStyle:{ color:'#1890ff', borderRadius:[3,3,0,0] }, data:rev },
+              { name:'成本', type:'bar', barWidth:18, itemStyle:{ color:'#ffc53d', borderRadius:[3,3,0,0] }, data:cost },
+              { name:'毛利', type:'line', smooth:true, symbolSize:6, itemStyle:{ color:'#52c41a' },
+                lineStyle:{ width:2.5, color:'#52c41a' }, data:rp }
+            ]
+          });
+        }
+
+        if (reportPieChart.value) {
+          if (chartInstances.reportPie) chartInstances.reportPie.dispose();
+          chartInstances.reportPie = echarts.init(reportPieChart.value);
+          chartInstances.reportPie.setOption({
+            tooltip: { trigger:'item', formatter: '{b}: ¥{c} 万（{d}%）' },
+            legend: { bottom:0, left:'center', itemWidth:10, itemHeight:10, textStyle:{ color:legendColor, fontSize:11 } },
+            series: [{
+              type:'pie', radius:['42%','68%'], center:['50%','44%'],
+              label:{ color:legendColor, fontSize:11, formatter:'{b} {d}%' },
+              itemStyle:{ borderColor: isDark ? '#1f1f1f' : '#fff', borderWidth:2 },
+              data:[
+                { value:38.2, name:'美的', itemStyle:{ color:'#1890ff' } },
+                { value:29.6, name:'顾家', itemStyle:{ color:'#13c2c2' } },
+                { value:21.4, name:'海尔', itemStyle:{ color:'#722ed1' } },
+                { value:18.9, name:'立邦', itemStyle:{ color:'#fa8c16' } },
+                { value:12.4, name:'巴斯夫', itemStyle:{ color:'#52c41a' } },
+                { value:12.3, name:'其他', itemStyle:{ color:'#8c8c8c' } }
+              ]
+            }]
+          });
+        }
       }
       watch(trendType, () => { if (currentPage.value === 'dashboard') nextTick(initCharts); });
       onMounted(() => {
@@ -3996,7 +4079,7 @@
         ready, collapsed, appTheme, toggleTheme,
         currentPage, currentTitle, tags, cfg: cfgCur, menuGroups, tagMenu,
         search, selected, loading, page, pageSize, viewVisible, viewRow,
-        formVisible, editMode, form, trendType, trendChart, gaugeChart, custChart,
+        formVisible, editMode, form, trendType, trendChart, gaugeChart, custChart, reportTrendChart, reportPieChart,
         kpis, gmMetrics,
         detail, detailTab, trackQ, trackResult, trackHot,
         alertRows, alertActiveCount, alertDoneCount, alertMaxText,
