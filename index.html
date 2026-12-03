@@ -1718,7 +1718,7 @@
   const ALERT_STATUS = { '预警中': 'danger', '已处理': 'success' };
   const STATUS_DICT = {
     order:ORDER_STATUS, waybill:WAYBILL_STATUS, task:TASK_STATUS, truck:NORMAL_STATUS, driver:NORMAL_STATUS,
-    line:NORMAL_STATUS, fleet:NORMAL_STATUS, trips:NORMAL_STATUS, goods:NORMAL_STATUS, product:NORMAL_STATUS,
+    line:NORMAL_STATUS, trips:NORMAL_STATUS, goods:NORMAL_STATUS, product:NORMAL_STATUS,
     dispatch:DISPATCH_STATUS, priceRule:NORMAL_STATUS, freight:BILL_STATUS, pod:POD_STATUS,
     bill:BILL_STATUS, recon:RECON_STATUS, driverFee:DRIVER_PAY
   };
@@ -1787,22 +1787,25 @@
   });
 
   const truckRaw = [
-    { plate:'粤A·8F62X', brand:'解放J6', type:'厢式货车', fleet:'顺德车队', load:'8.0 吨', volume:'42 方', statusName:'正常' },
-    { plate:'粤C·3K91L', brand:'东风天锦', type:'高栏货车', fleet:'高明车队', load:'10.0 吨', volume:'55 方', statusName:'正常' },
-    { plate:'粤J·6M23Q', brand:'福田欧曼', type:'厢式货车', fleet:'江门车队', load:'6.0 吨', volume:'35 方', statusName:'正常' },
-    { plate:'粤E·9P77B', brand:'重汽豪沃', type:'平板货车', fleet:'三水车队', load:'12.0 吨', volume:'60 方', statusName:'正常' },
-    { plate:'粤A·2R18D', brand:'江淮帅铃', type:'厢式货车', fleet:'顺德车队', load:'4.5 吨', volume:'28 方', statusName:'禁用' },
-    { plate:'粤B·5T34M', brand:'五十铃', type:'冷藏货车', fleet:'深圳车队', load:'7.0 吨', volume:'40 方', statusName:'正常' }
+    { plate:'粤A·8F62X', brand:'解放J6', type:'厢式货车', carrier:'自有车队·顺德', load:'8.0 吨', volume:'42 方', statusName:'正常' },
+    { plate:'粤C·3K91L', brand:'东风天锦', type:'高栏货车', carrier:'自有车队·高明', load:'10.0 吨', volume:'55 方', statusName:'正常' },
+    { plate:'粤J·6M23Q', brand:'福田欧曼', type:'厢式货车', carrier:'自有车队·江门', load:'6.0 吨', volume:'35 方', statusName:'正常' },
+    { plate:'粤E·9P77B', brand:'重汽豪沃', type:'平板货车', carrier:'自有车队·三水', load:'12.0 吨', volume:'60 方', statusName:'正常' },
+    { plate:'粤A·2R18D', brand:'江淮帅铃', type:'厢式货车', carrier:'自有车队·顺德', load:'4.5 吨', volume:'28 方', statusName:'禁用' },
+    { plate:'粤B·5T34M', brand:'五十铃', type:'冷藏货车', carrier:'安达冷链', load:'7.0 吨', volume:'40 方', statusName:'正常' },
+    { plate:'粤B·7T21Z', brand:'东风多利卡', type:'厢式货车', carrier:'顺程物流', load:'5.0 吨', volume:'30 方', statusName:'正常' }
   ];
   truckRaw.forEach(r => r.statusTag = tagType(NORMAL_STATUS, r.statusName));
 
   const driverRaw = [
-    { name:'陈志均', phone:'138****2233', license:'A2', age:'38', drivingAge:'12 年', fleet:'顺德车队', statusName:'正常' },
-    { name:'杨东东', phone:'139****8891', license:'B2', age:'34', drivingAge:'9 年', fleet:'高明车队', statusName:'正常' },
-    { name:'谢阳', phone:'137****6650', license:'A1', age:'45', drivingAge:'18 年', fleet:'江门车队', statusName:'正常' },
-    { name:'农银丽', phone:'136****4472', license:'C1', age:'29', drivingAge:'6 年', fleet:'三水车队', statusName:'正常' },
-    { name:'苏工', phone:'135****1189', license:'A2', age:'41', drivingAge:'15 年', fleet:'顺德车队', statusName:'禁用' },
-    { name:'陈伟城', phone:'188****3376', license:'B2', age:'36', drivingAge:'10 年', fleet:'深圳车队', statusName:'正常' }
+    { name:'陈志均', phone:'138****2233', license:'A2', age:'38', drivingAge:'12 年', carrier:'自有车队·顺德', statusName:'正常' },
+    { name:'杨东东', phone:'139****8891', license:'B2', age:'34', drivingAge:'9 年', carrier:'自有车队·高明', statusName:'正常' },
+    { name:'谢阳', phone:'137****6650', license:'A1', age:'45', drivingAge:'18 年', carrier:'自有车队·江门', statusName:'正常' },
+    { name:'农银丽', phone:'136****4472', license:'C1', age:'29', drivingAge:'6 年', carrier:'自有车队·三水', statusName:'正常' },
+    { name:'苏工', phone:'135****1189', license:'A2', age:'41', drivingAge:'15 年', carrier:'自有车队·顺德', statusName:'禁用' },
+    { name:'陈伟城', phone:'188****3376', license:'B2', age:'36', drivingAge:'10 年', carrier:'自有车队·深圳', statusName:'正常' },
+    { name:'周海', phone:'137****9911', license:'B2', age:'33', drivingAge:'8 年', carrier:'顺程物流', statusName:'正常' },
+    { name:'何志强', phone:'136****5522', license:'A2', age:'40', drivingAge:'14 年', carrier:'安达冷链', statusName:'正常' }
   ];
   driverRaw.forEach(r => r.statusTag = tagType(NORMAL_STATUS, r.statusName));
 
@@ -1814,15 +1817,6 @@
     { name:'江门—佛山专线', code:'LINE-JM-005', start:'蓬江网点', end:'顺德网点', distance:'65 km', cost:'¥ 450', estimate:'90 分钟', statusName:'禁用' }
   ];
   lineRaw.forEach(r => r.statusTag = tagType(NORMAL_STATUS, r.statusName));
-
-  const fleetRaw = [
-    { name:'顺德车队', manager:'梁经理', agency:'顺德分公司', trucks:'18', drivers:'22', statusName:'正常' },
-    { name:'高明车队', manager:'吴经理', agency:'高明分公司', trucks:'12', drivers:'15', statusName:'正常' },
-    { name:'江门车队', manager:'李经理', agency:'江门分公司', trucks:'9', drivers:'11', statusName:'正常' },
-    { name:'三水车队', manager:'张经理', agency:'三水分公司', trucks:'7', drivers:'9', statusName:'正常' },
-    { name:'深圳车队', manager:'陈经理', agency:'深圳分公司', trucks:'14', drivers:'17', statusName:'禁用' }
-  ];
-  fleetRaw.forEach(r => r.statusTag = tagType(NORMAL_STATUS, r.statusName));
 
   const taskRaw = [
     { id:'YS202606030001', trips:'佛山→广州 早班', route:'顺德网点 → 白云网点', truckPlate:'粤A·8F62X', statusName:'进行中' },
@@ -1972,12 +1966,28 @@
 
   /* ============ 承运商管理（自有车队 + 外协承运商：应付结算、月度运费、准时率考核） ============ */
   const CARRIER_TYPE = { '自有车队': 'primary', '外协承运商': 'warning' };
+  // 承运商主档（车队已并入承运商体系）：自有车队按区域设立，与外协承运商同层管理
   const carrierRaw = [
-    { code:'CY-001', name:'自有车队·顺德', typeName:'自有车队', contact:'陈志均', phone:'137-0000-1111', trucks:'12', drivers:'14', settleMode:'月结', monthAmt:'¥86,400', ontime:'96.5%', statusName:'正常' },
-    { code:'CY-002', name:'顺程物流', typeName:'外协承运商', contact:'李强', phone:'139-8222-3344', trucks:'8', drivers:'9', settleMode:'趟结', monthAmt:'¥41,200', ontime:'93.2%', statusName:'正常' },
-    { code:'CY-003', name:'安达冷链', typeName:'外协承运商', contact:'赵鹏', phone:'136-5566-7788', trucks:'5', drivers:'6', settleMode:'月结', monthAmt:'¥28,700', ontime:'97.8%', statusName:'正常' },
-    { code:'CY-004', name:'粤顺速运', typeName:'外协承运商', contact:'孙敏', phone:'138-9900-1122', trucks:'6', drivers:'7', settleMode:'趟结', monthAmt:'¥19,500', ontime:'89.4%', statusName:'禁用' }
+    { code:'CY-001', name:'自有车队·顺德', typeName:'自有车队', contact:'梁经理', phone:'137-0000-1111', trucks:'0', drivers:'0', settleMode:'月结', monthAmt:'¥86,400', ontime:'96.5%', statusName:'正常' },
+    { code:'CY-005', name:'自有车队·高明', typeName:'自有车队', contact:'吴经理', phone:'137-0000-2222', trucks:'0', drivers:'0', settleMode:'月结', monthAmt:'¥63,800', ontime:'95.8%', statusName:'正常' },
+    { code:'CY-006', name:'自有车队·江门', typeName:'自有车队', contact:'李经理', phone:'137-0000-3333', trucks:'0', drivers:'0', settleMode:'月结', monthAmt:'¥45,200', ontime:'94.6%', statusName:'正常' },
+    { code:'CY-007', name:'自有车队·三水', typeName:'自有车队', contact:'张经理', phone:'137-0000-4444', trucks:'0', drivers:'0', settleMode:'月结', monthAmt:'¥31,600', ontime:'97.2%', statusName:'正常' },
+    { code:'CY-008', name:'自有车队·深圳', typeName:'自有车队', contact:'陈经理', phone:'137-0000-5555', trucks:'0', drivers:'0', settleMode:'月结', monthAmt:'¥71,300', ontime:'92.1%', statusName:'禁用' },
+    { code:'CY-002', name:'顺程物流', typeName:'外协承运商', contact:'李强', phone:'139-8222-3344', trucks:'0', drivers:'0', settleMode:'趟结', monthAmt:'¥41,200', ontime:'93.2%', statusName:'正常' },
+    { code:'CY-003', name:'安达冷链', typeName:'外协承运商', contact:'赵鹏', phone:'136-5566-7788', trucks:'0', drivers:'0', settleMode:'月结', monthAmt:'¥28,700', ontime:'97.8%', statusName:'正常' },
+    { code:'CY-004', name:'粤顺速运', typeName:'外协承运商', contact:'孙敏', phone:'138-9900-1122', trucks:'0', drivers:'0', settleMode:'趟结', monthAmt:'¥19,500', ontime:'89.4%', statusName:'禁用' }
   ];
+  // 车辆/司机挂承运商：车辆数、司机数从车辆表、司机表实时统计；运力性质（自有/外协）随承运商类型推导
+  const OWN_TYPE = { '自有':'success', '外协':'warning' };
+  function refreshCarrierStats() {
+    carrierRaw.forEach(c => {
+      c.trucks = String(truckRaw.filter(t => t.carrier === c.name && t.statusName !== '禁用').length);
+      c.drivers = String(driverRaw.filter(d => d.carrier === c.name && d.statusName !== '禁用').length);
+    });
+    truckRaw.forEach(t => { const c = carrierRaw.find(x => x.name === t.carrier); if (c) t.ownName = c.typeName === '自有车队' ? '自有' : '外协'; t.ownNameTag = OWN_TYPE[t.ownName] || 'info'; });
+    driverRaw.forEach(d => { const c = carrierRaw.find(x => x.name === d.carrier); if (c) d.ownName = c.typeName === '自有车队' ? '自有' : '外协'; d.ownNameTag = OWN_TYPE[d.ownName] || 'info'; });
+  }
+  refreshCarrierStats();
   carrierRaw.forEach(r => {
     r.statusTag = tagType(NORMAL_STATUS, r.statusName);
     r.typeNameTag = tagType(CARRIER_TYPE, r.typeName);
@@ -2388,8 +2398,8 @@
         { prop:'typeName', label:'类型', type:'select', options:[{value:'自有车队',label:'自有车队'},{value:'外协承运商',label:'外协承运商'}], hint:'与司机价计价规则中的「适用客户/车队」对应' },
         { prop:'contact', label:'联系人' },
         { prop:'phone', label:'联系电话' },
-        { prop:'trucks', label:'车辆数', type:'number' },
-        { prop:'drivers', label:'司机数', type:'number' },
+        { prop:'trucks', label:'车辆数', type:'auto', hint:'由「车辆管理」中挂在本承运商名下的有效车辆自动统计' },
+        { prop:'drivers', label:'司机数', type:'auto', hint:'由「司机管理」中挂在本承运商名下的有效司机自动统计' },
         { prop:'settleMode', label:'结算方式', type:'select', options:[{value:'月结',label:'月结'},{value:'趟结',label:'趟结'}] },
         { prop:'monthAmt', label:'本月运费' },
         { prop:'ontime', label:'准时率', hint:'月度考核指标，低于 90% 触发整改约谈' },
@@ -2435,13 +2445,16 @@
       searchFields:[
         { key:'plate', label:'车牌号码', type:'input' },
         { key:'brand', label:'品牌', type:'input' },
+        { key:'carrier', label:'所属承运商', type:'select', options:() => carrierRaw.map(c => ({ value:c.name, label:c.name })) },
+        { key:'ownName', label:'运力性质', type:'select', options:[{value:'自有',label:'自有'},{value:'外协',label:'外协'}] },
         { key:'statusName', label:'状态', type:'select', options:statusOptions }
       ],
       columns:[
         { prop:'plate', label:'车牌号码', width:120 },
         { prop:'brand', label:'品牌型号', width:130 },
         { prop:'type', label:'车辆类型', width:110 },
-        { prop:'fleet', label:'所属车队', width:110 },
+        { prop:'carrier', label:'所属承运商', width:130 },
+        { prop:'ownName', label:'运力性质', width:88, type:'tag' },
         { prop:'load', label:'准载重量', width:100 },
         { prop:'volume', label:'准载体积', width:100 },
         { prop:'docStat', label:'证件资料', width:110, type:'doc' },
@@ -2451,7 +2464,8 @@
         { prop:'plate', label:'车牌号码' },
         { prop:'brand', label:'品牌型号' },
         { prop:'type', label:'车辆类型', type:'select', options:[{value:'厢式货车',label:'厢式货车'},{value:'高栏车',label:'高栏车'},{value:'冷藏车',label:'冷藏车'},{value:'平板车',label:'平板车'}] },
-        { prop:'fleet', label:'所属车队' },
+        { prop:'carrier', label:'所属承运商', type:'select', hint:'车辆统一挂承运商档案下：自有车队=自有车，外协承运商=外协车', options:() => carrierRaw.map(c => ({ value:c.name, label:c.name + '（' + c.typeName + '）' })) },
+        { prop:'ownName', label:'运力性质', type:'auto' },
         { prop:'load', label:'准载重量(t)' },
         { prop:'volume', label:'准载体积(m³)' },
         { prop:'insuranceExpire', label:'保险到期', type:'date' },
@@ -2464,7 +2478,8 @@
       title:'司机管理',
       searchFields:[
         { key:'name', label:'司机姓名', type:'input' },
-        { key:'fleet', label:'所属车队', type:'input' },
+        { key:'carrier', label:'所属承运商', type:'select', options:() => carrierRaw.map(c => ({ value:c.name, label:c.name })) },
+        { key:'ownName', label:'运力性质', type:'select', options:[{value:'自有',label:'自有'},{value:'外协',label:'外协'}] },
         { key:'statusName', label:'状态', type:'select', options:statusOptions }
       ],
       columns:[
@@ -2473,7 +2488,8 @@
         { prop:'license', label:'驾照类型', width:90 },
         { prop:'age', label:'年龄', width:70 },
         { prop:'drivingAge', label:'驾龄', width:90 },
-        { prop:'fleet', label:'所属车队', width:110 },
+        { prop:'carrier', label:'所属承运商', width:130 },
+        { prop:'ownName', label:'运力性质', width:88, type:'tag' },
         { prop:'docStat', label:'证件资料', width:110, type:'doc' },
         { prop:'statusName', label:'状态', width:90, type:'tag' }
       ],
@@ -2485,7 +2501,8 @@
         { prop:'licenseNo', label:'驾驶证证号' },
         { prop:'age', label:'年龄', type:'number' },
         { prop:'drivingAge', label:'驾龄(年)', type:'number' },
-        { prop:'fleet', label:'所属车队' },
+        { prop:'carrier', label:'所属承运商', type:'select', hint:'司机统一挂承运商档案下：自有车队=自有司机，外协承运商=外协司机', options:() => carrierRaw.map(c => ({ value:c.name, label:c.name + '（' + c.typeName + '）' })) },
+        { prop:'ownName', label:'运力性质', type:'auto' },
         { prop:'settleMode', label:'结算方式', type:'select', options:[{value:'月结',label:'月结'},{value:'趟结',label:'趟结'},{value:'保底+提成',label:'保底+提成'}] },
         { prop:'statusName', label:'状态', type:'select', options:statusOptions }
       ],
@@ -2509,31 +2526,6 @@
         { prop:'statusName', label:'状态', width:90, type:'tag' }
       ],
       data:lineRaw
-    },
-    fleet: {
-      title:'车队管理',
-      searchFields:[
-        { key:'name', label:'车队名称', type:'input' },
-        { key:'manager', label:'负责人', type:'input' }
-      ],
-      columns:[
-        { prop:'name', label:'车队名称', width:130 },
-        { prop:'manager', label:'负责人', width:100 },
-        { prop:'agency', label:'所属机构', width:130 },
-        { prop:'trucks', label:'车辆数', width:90 },
-        { prop:'drivers', label:'司机数', width:90 },
-        { prop:'statusName', label:'状态', width:90, type:'tag' }
-      ],
-      addFields:[
-        { prop:'name', label:'车队名称' },
-        { prop:'manager', label:'负责人' },
-        { prop:'managerPhone', label:'负责人电话' },
-        { prop:'agency', label:'所属机构' },
-        { prop:'trucks', label:'车辆数', type:'number' },
-        { prop:'drivers', label:'司机数', type:'number' },
-        { prop:'statusName', label:'状态', type:'select', options:statusOptions }
-      ],
-      data:fleetRaw
     },
     trips: {
       title:'车次管理',
@@ -2616,8 +2608,8 @@
       ],
       addFields:[
         { prop:'id', label:'发车单号' },
-        { prop:'truckPlate', label:'车牌号', type:'select', options:() => truckRaw.map(t => ({ value:t.plate, label:t.plate + ' · ' + (t.fleet || '') })) },
-        { prop:'driverName', label:'司机', type:'select', options:() => driverRaw.map(d => ({ value:d.name, label:d.name + '（' + (d.fleet || '') + '）' })) },
+        { prop:'truckPlate', label:'车牌号', type:'select', options:() => truckRaw.filter(t => t.statusName === '正常').map(t => ({ value:t.plate, label:t.plate + ' · ' + t.carrier + '（' + (t.ownName || '') + '）' })) },
+        { prop:'driverName', label:'司机', type:'select', options:() => driverRaw.filter(d => d.statusName === '正常').map(d => ({ value:d.name, label:d.name + '（' + d.carrier + ' · ' + (d.ownName || '') + '）' })) },
         { prop:'route', label:'线路' },
         { prop:'planTime', label:'计划发车', type:'date' },
         { prop:'orderCnt', label:'票数', type:'number' },
@@ -2887,7 +2879,7 @@
     { title:'基础数据', icon:'Files', children:[
       { key:'customer', title:'客户管理' }, { key:'priceRule', title:'计价规则' }, { key:'carrier', title:'承运商管理' },
       { key:'truck', title:'车辆管理' }, { key:'driver', title:'司机管理' },
-      { key:'fleet', title:'车队管理' }, { key:'line', title:'线路管理' },
+      { key:'line', title:'线路管理' },
       { key:'trips', title:'车次管理' }, { key:'goods', title:'货物类型' },
       { key:'product', title:'货品资料' }
     ]},
@@ -3064,7 +3056,7 @@
       const docTitle = computed(() => ((cfg[docPage.value] || {}).title || '') + ' · 证件资料');
       const docSubject = computed(() => {
         const r = docRow.value || {};
-        return [r.plate || r.name, r.brand, r.fleet].filter(Boolean).join(' · ');
+        return [r.plate || r.name, r.brand, r.carrier].filter(Boolean).join(' · ');
       });
       function docKeyOf(page, row) {
         if (!row) return page + '|_';
@@ -3674,6 +3666,7 @@
           row[f.prop] = v;
         });
         setStatusTag(row);
+        if (['truck','driver'].indexOf(currentPage.value) > -1) refreshCarrierStats();
         formVisible.value = false;
         E.ElMessage.success(editMode.value ? '修改已保存' : '新增成功');
       }
@@ -3682,6 +3675,7 @@
           .then(() => {
             const idx = cfgCur.value.data.indexOf(row);
             if (idx > -1) cfgCur.value.data.splice(idx, 1);
+            if (['truck','driver'].indexOf(currentPage.value) > -1) refreshCarrierStats();
             E.ElMessage.success('删除成功');
           }).catch(() => {});
       }
@@ -3691,13 +3685,19 @@
             const del = selected.value;
             cfgCur.value.data = cfgCur.value.data.filter(r => !del.includes(r));
             selected.value = [];
+            if (['truck','driver'].indexOf(currentPage.value) > -1) refreshCarrierStats();
             E.ElMessage.success('批量删除成功');
           }).catch(() => {});
       }
       function notify(msg) { E.ElMessage.info(msg); }
       /* ---------- 计费联动：订单应收试算 / 排车应付试算 / 收款核销 / 对账差异 ---------- */
-      watch(() => [currentPage.value, form.ruleCode, form.km, form.custAmt, form.amount, form.paid, form.freightAmt, form.podAmt, form.orderIds, form.checked], () => {
+      watch(() => [currentPage.value, form.ruleCode, form.km, form.custAmt, form.amount, form.paid, form.freightAmt, form.podAmt, form.orderIds, form.checked, form.carrier], () => {
         const pg = currentPage.value;
+        /* 车辆/司机挂承运商：运力性质（自有/外协）随所选承运商类型自动推导 */
+        if ((pg === 'truck' || pg === 'driver') && form.carrier) {
+          const c = carrierRaw.find(x => x.name === form.carrier);
+          form.ownName = c ? (c.typeName === '自有车队' ? '自有' : '外协') : '';
+        }
         const rule = priceRuleRaw.find(r => r.code === form.ruleCode);
         if (rule && form.km !== undefined && form.km !== '' && form.km !== null) {
           const v = calcFreight(rule, form.km);
