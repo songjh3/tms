@@ -202,9 +202,11 @@
   .box { background: var(--app-card); border-radius: 4px; box-shadow: var(--app-shadow); border: 1px solid var(--app-border); }
   .page-title { margin: 0 0 14px; font-size: 18px; font-weight: 600; color: var(--app-text); }
   .search-bar {
-    padding: 16px 18px 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    position: sticky; top: 0; z-index: 20; background: var(--app-card);
+    border-bottom: 1px solid var(--app-border); border-radius: 4px 4px 0 0;
   }
-  .table-wrap { padding: 16px 18px; }
+  .table-wrap { padding: 16px 18px; overflow-x: auto; }
   .pager { display: flex; justify-content: flex-end; padding: 0 18px 16px; }
   .toolbar { padding: 0 18px 12px; display: flex; gap: 8px; }
   .alink { color: #1890ff; cursor: pointer; margin-right: 12px; font-size: 13px; }
@@ -242,7 +244,7 @@
   .el-pagination { --el-pagination-button-bg-color:var(--app-card); }
 
   /* ===== 纯 CSS 表格（工作台最新订单） ===== */
-  .plain-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .plain-table { width:100%; min-width:760px; border-collapse:collapse; font-size:13px; }
   .plain-table th, .plain-table td { border:1px solid var(--app-border); padding:9px 10px; text-align:center; white-space:nowrap; color:var(--app-text); }
   .plain-table th { background:var(--app-muted); color:var(--app-text-sub); font-weight:600; }
   .plain-table td.money { font-weight:600; color:var(--app-text); }
@@ -1211,24 +1213,24 @@
             </div>
             <div class="table-wrap">
               <el-table :data="alertRows" border stripe style="width:100%">
-                <el-table-column prop="plate" label="车牌号" width="115" align="center"></el-table-column>
-                <el-table-column prop="dispatchNo" label="发车单号" width="160" align="center"></el-table-column>
-                <el-table-column prop="driver" label="司机" width="90" align="center"></el-table-column>
+                <el-table-column prop="plate" label="车牌号" min-width="115" align="center"></el-table-column>
+                <el-table-column prop="dispatchNo" label="发车单号" min-width="160" align="center"></el-table-column>
+                <el-table-column prop="driver" label="司机" min-width="90" align="center"></el-table-column>
                 <el-table-column prop="addr" label="停车位置" min-width="190" align="center" show-overflow-tooltip></el-table-column>
-                <el-table-column prop="parkFrom" label="停车开始" width="150" align="center"></el-table-column>
-                <el-table-column label="停车时长（已剔除 0-4 点）" width="205" align="center">
+                <el-table-column prop="parkFrom" label="停车开始" min-width="150" align="center"></el-table-column>
+                <el-table-column label="停车时长（已剔除 0-4 点）" min-width="205" align="center">
                   <template #default="scope">
                     <div class="dur-box"><b>{{ scope.row.minText }}</b>
                       <small>原始 {{ scope.row.rawText }}{{ scope.row.crossNight ? ' · 跨法定停运' : '' }}</small></div>
                   </template>
                 </el-table-column>
-                <el-table-column label="级别" width="85" align="center">
+                <el-table-column label="级别" min-width="85" align="center">
                   <template #default="scope"><el-tag size="small" effect="light" :type="scope.row.levelTag">{{ scope.row.level }}</el-tag></template>
                 </el-table-column>
-                <el-table-column label="状态" width="95" align="center">
+                <el-table-column label="状态" min-width="95" align="center">
                   <template #default="scope"><el-tag size="small" effect="light" :type="scope.row.statusTag">{{ scope.row.statusName }}</el-tag></template>
                 </el-table-column>
-                <el-table-column label="操作" width="120" align="center">
+                <el-table-column label="操作" min-width="120" align="center">
                   <template #default="scope">
                     <span v-if="scope.row.statusName === '预警中'" class="alink" @click="handleAlert(scope.row)">处理预警</span>
                     <span v-else style="font-size:12px;color:var(--app-text-sec)">{{ scope.row.handleNote }}</span>
@@ -1415,7 +1417,7 @@
             <div class="table-wrap">
               <el-table :data="pagedData" border stripe style="width:100%" @selection-change="v => selected = v" v-loading="loading">
                 <el-table-column type="selection" width="46" align="center"></el-table-column>
-                <el-table-column v-for="c in cfg.columns" :key="c.prop" :prop="c.prop" :label="c.label" :width="c.width" :min-width="c.minWidth" align="center" :class-name="c.type === 'addr' ? 'col-addr' : ''" :show-overflow-tooltip="c.type !== 'addr'">
+                <el-table-column v-for="c in cfg.columns" :key="c.prop" :prop="c.prop" :label="c.label" :min-width="c.minWidth || c.width || 110" align="center" :class-name="c.type === 'addr' ? 'col-addr' : ''" :show-overflow-tooltip="c.type !== 'addr'">
                   <template #default="scope">
                     <el-tag v-if="c.type === 'tag'" :type="scope.row[c.prop + 'Tag'] || 'info'" size="small" effect="light">{{ scope.row[c.prop] }}</el-tag>
                     <el-tag v-else-if="c.type === 'doc'" :type="docStat(scope.row).tag" size="small" effect="light">{{ docStat(scope.row).text }}</el-tag>
