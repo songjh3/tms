@@ -1448,11 +1448,13 @@
                     <span v-else>{{ scope.row[c.prop] }}</span>
                   </template>
                 </el-table-column>
-                <el-table-column label="操作" :width="docTypes[currentPage] ? 205 : (currentPage === 'dispatch' || currentPage === 'order' ? 205 : 158)" align="center" fixed="right">
+                <el-table-column label="操作" :width="docTypes[currentPage] ? 205 : ((currentPage === 'dispatch' || currentPage === 'order') ? 205 : (currentPage === 'driverFee' ? 250 : (currentPage === 'bill' ? 190 : 158)))" align="center" fixed="right">
                   <template #default="scope">
                     <span class="alink" @click="openView(scope.row)">查看</span>
                     <span class="alink" v-if="currentPage === 'dispatch'" @click="openPrint(scope.row)">打印</span>
                     <span class="alink" v-if="currentPage === 'order' && canGenWaybill(scope.row)" @click="genWaybill(scope.row)">生成运单</span>
+                    <span class="alink" v-if="currentPage === 'bill' && canInvoice(scope.row)" @click="genInvoice(scope.row)">开票</span>
+                    <span class="alink" v-if="currentPage === 'driverFee' && canGenPayable(scope.row)" @click="genPayable(scope.row)">生成应付账单</span>
                     <span class="alink" v-if="docTypes[currentPage]" @click="openDocs(scope.row)">证件</span>
                     <span class="alink" @click="openEdit(scope.row)">编辑</span>
                     <span class="alink danger" @click="deleteRow(scope.row)">删除</span>
@@ -1733,13 +1735,16 @@
   const EXCEPTION_TYPE = { '运输延迟': 'warning', '货损货差': 'danger', '拒收退回': 'danger', '交通事故': 'danger', '信息异常': 'info' };
   const EXCEPTION_STATUS = { '待受理': 'danger', '处理中': 'warning', '已闭环': 'success' };
   const RECEIPT_STATUS = { '待核销': 'warning', '部分核销': 'primary', '已核销': 'success' };
+  /* 应付账单（按承运商生成）：付款完毕 = 已核销 */
+  const PAYABLE_STATUS = { '待付款': 'warning', '部分付款': 'primary', '已核销': 'success' };
+  const INVOICE_STATUS = { '未开票': 'info', '已开票': 'success' };
   const ALERT_LEVEL = { '提示': 'info', '一般': 'warning', '严重': 'danger' };
   const ALERT_STATUS = { '预警中': 'danger', '已处理': 'success' };
   const STATUS_DICT = {
     order:ORDER_STATUS, waybill:WAYBILL_STATUS, task:TASK_STATUS, truck:NORMAL_STATUS, driver:NORMAL_STATUS,
     line:NORMAL_STATUS, trips:NORMAL_STATUS, goods:NORMAL_STATUS, product:NORMAL_STATUS,
     dispatch:DISPATCH_STATUS, priceRule:NORMAL_STATUS, freight:BILL_STATUS, pod:POD_STATUS,
-    bill:BILL_STATUS, recon:RECON_STATUS, driverFee:DRIVER_PAY
+    bill:BILL_STATUS, recon:RECON_STATUS, driverFee:DRIVER_PAY, payable:PAYABLE_STATUS
   };
 
   function tagType(map, val) { return map[val] || 'info'; }
@@ -1955,24 +1960,20 @@
   podRaw.forEach(r => r.statusTag = tagType(POD_STATUS, r.statusName));
 
   // 月度账单（自然月 1-30/31 出账；已收/未收与「客户收款」核销联动）
+  // 客户对账单（月度出账 + 对账差异 + 开票 + 应收核销联动）
   const billRaw = [
-    { billNo:'ZD2026060001', customer:'美的', period:'2026-06', orderCnt:'86', amount:'128600.00', received:'128600.00', unreceived:'0.00', podRate:'100%', statusName:'已出账' },
-    { billNo:'ZD2026060002', customer:'顾家', period:'2026-06', orderCnt:'54', amount:'74200.00', received:'37100.00', unreceived:'37100.00', podRate:'98%', statusName:'对账中' },
-    { billNo:'ZD2026060003', customer:'立邦', period:'2026-06', orderCnt:'31', amount:'56800.00', received:'56800.00', unreceived:'0.00', podRate:'100%', statusName:'已出账' },
-    { billNo:'ZD2026060004', customer:'巴斯夫', period:'2026-06', orderCnt:'12', amount:'32400.00', received:'0.00', unreceived:'32400.00', podRate:'92%', statusName:'待出账' },
-    { billNo:'ZD2026050006', customer:'海尔', period:'2026-05', orderCnt:'47', amount:'61300.00', received:'61300.00', unreceived:'0.00', podRate:'100%', statusName:'已结清' }
+    { billNo:'ZD2026060001', customer:'美的', period:'2026-06', orderCnt:'86', amount:'128600.00', podAmt:'128600.00', diff:'0.00', invoiceName:'已开票', invoiceNo:'FP20260628001', received:'128600.00', unreceived:'0.00', podRate:'100%', statusName:'已结清' },
+    { billNo:'ZD2026060002', customer:'顾家', period:'2026-06', orderCnt:'54', amount:'74200.00', podAmt:'73120.00', diff:'1080.00', invoiceName:'未开票', invoiceNo:'—', received:'37100.00', unreceived:'37100.00', podRate:'98%', statusName:'对账中' },
+    { billNo:'ZD2026060003', customer:'立邦', period:'2026-06', orderCnt:'31', amount:'56800.00', podAmt:'56800.00', diff:'0.00', invoiceName:'已开票', invoiceNo:'FP20260627003', received:'56800.00', unreceived:'0.00', podRate:'100%', statusName:'已结清' },
+    { billNo:'ZD2026060004', customer:'巴斯夫', period:'2026-06', orderCnt:'12', amount:'32400.00', podAmt:'32400.00', diff:'0.00', invoiceName:'未开票', invoiceNo:'—', received:'0.00', unreceived:'32400.00', podRate:'92%', statusName:'已出账' },
+    { billNo:'ZD2026050006', customer:'海尔', period:'2026-05', orderCnt:'47', amount:'61300.00', podAmt:'61300.00', diff:'0.00', invoiceName:'已开票', invoiceNo:'FP20260531006', received:'61300.00', unreceived:'0.00', podRate:'100%', statusName:'已结清' }
   ];
-  billRaw.forEach(r => r.statusTag = tagType(BILL_STATUS, r.statusName));
+  billRaw.forEach(r => {
+    r.statusTag = tagType(BILL_STATUS, r.statusName);
+    r.invoiceNameTag = INVOICE_STATUS[r.invoiceName] || 'info';
+  });
 
   // 三方对账（运费单/回单/签收逐笔挂同一回单号）
-  const reconRaw = [
-    { id:'DZ2026060001', customer:'美的', period:'2026-06', orderCnt:'86', freightAmt:'128600.00', podAmt:'128600.00', diff:'0.00', statusName:'对平' },
-    { id:'DZ2026060002', customer:'顾家', period:'2026-06', orderCnt:'54', freightAmt:'74200.00', podAmt:'73120.00', diff:'1080.00', statusName:'有差异' },
-    { id:'DZ2026060003', customer:'立邦', period:'2026-06', orderCnt:'31', freightAmt:'56800.00', podAmt:'56800.00', diff:'0.00', statusName:'对平' },
-    { id:'DZ2026060004', customer:'巴斯夫', period:'2026-06', orderCnt:'12', freightAmt:'32400.00', podAmt:'32400.00', diff:'0.00', statusName:'待客户确认' }
-  ];
-  reconRaw.forEach(r => r.statusTag = tagType(RECON_STATUS, r.statusName));
-
   /* ============ 客户管理（3PL 接入客户档案：应收计费、结算方式、账期信用） ============ */
   const customerRaw = [
     { code:'KH-001', name:'美的', industry:'家电', contact:'张伟', phone:'138-0234-5678', settleMode:'月结', credit:'¥500,000', balance:'¥328,600', orderCnt:'86', statusName:'正常' },
@@ -2036,6 +2037,8 @@
   receiptRaw.forEach(r => {
     r.statusTag = tagType(RECEIPT_STATUS, r.statusName);
     r.wayTag = tagType(RECEIPT_WAY, r.way);
+    r.payCnt = r.id === 'SK202606030003' ? '2' : '1';
+    if (r.unreceived === '0.00' && r.amount !== '0.00') r.statusName = '已核销';
   });
 
   /* ============ 3PL 运营数据：货品明细 / 逐票账单 / 对账 / 司机运费 / 轨迹 / 停车预警 ============ */
@@ -2156,7 +2159,18 @@
   driverFeeRaw.forEach(r => {
     r.statusTag = tagType(DRIVER_PAY, r.statusName);
     r.payDateTag = r.payDate === '—' ? 'info' : 'success';
+    const dv = driverRaw.find(d => d.name === r.driverName);
+    if (dv) r.carrier = dv.carrier;
+    r.payableNo = '';
   });
+
+  /* ============ 应付账单（按承运商汇总司机运费生成；多笔付款，付清即核销完毕） ============ */
+  const payableRaw = [
+    { id:'YFZD2026060001', carrier:'自有车队·顺德', period:'2026-06', feeCnt:'1', amount:'3100.00', paid:'1550.00', unpaid:'1550.00', payCnt:'1', statusName:'部分付款' },
+    { id:'YFZD2026060002', carrier:'顺程物流', period:'2026-05', feeCnt:'4', amount:'9840.00', paid:'9840.00', unpaid:'0.00', payCnt:'2', statusName:'已核销' },
+    { id:'YFZD2026060003', carrier:'安达冷链', period:'2026-05', feeCnt:'2', amount:'5200.00', paid:'0.00', unpaid:'5200.00', payCnt:'0', statusName:'待付款' }
+  ];
+  payableRaw.forEach(r => r.statusTag = tagType(PAYABLE_STATUS, r.statusName));
 
   // 停车超时预警（演示时钟 2026-06-03 15:00；时长已剔除 00:00-04:00）
   const alertRaw = [
@@ -2745,23 +2759,27 @@
       data:podRaw
     },
     bill: {
-      title:'月度账单',
+      title:'客户对账单',
       searchFields:[
         { key:'billNo', label:'账单号', type:'input' },
         { key:'customer', label:'客户', type:'input' },
         { key:'period', label:'账期', type:'input' },
+        { key:'invoiceName', label:'开票状态', type:'select', options:Object.keys(INVOICE_STATUS).map(v=>({value:v,label:v})) },
         { key:'statusName', label:'状态', type:'select', options:Object.keys(BILL_STATUS).map(v=>({value:v,label:v})) }
       ],
       columns:[
         { prop:'billNo', label:'账单号', minWidth:150 },
-        { prop:'customer', label:'客户', width:110 },
-        { prop:'period', label:'账期', width:110 },
-        { prop:'orderCnt', label:'票数', width:80 },
-        { prop:'amount', label:'账单金额', width:130, type:'money' },
-        { prop:'received', label:'已收金额', width:120, type:'money' },
-        { prop:'unreceived', label:'未收金额', width:120, type:'money' },
-        { prop:'podRate', label:'回单齐全率', width:110 },
-        { prop:'statusName', label:'状态', width:100, type:'tag' }
+        { prop:'customer', label:'客户', width:100 },
+        { prop:'period', label:'账期', width:100 },
+        { prop:'orderCnt', label:'票数', width:70 },
+        { prop:'amount', label:'账单金额', width:125, type:'money' },
+        { prop:'podAmt', label:'回单金额', width:125, type:'money' },
+        { prop:'diff', label:'对账差异', width:105, type:'money' },
+        { prop:'invoiceName', label:'开票', width:86, type:'tag' },
+        { prop:'invoiceNo', label:'发票号', width:130 },
+        { prop:'received', label:'已收', width:110, type:'money' },
+        { prop:'unreceived', label:'未收', width:110, type:'money' },
+        { prop:'statusName', label:'状态', width:92, type:'tag' }
       ],
       addFields:[
         { prop:'billNo', label:'账单号' },
@@ -2769,41 +2787,15 @@
         { prop:'period', label:'账期', hint:'格式：YYYY-MM，自然月出账' },
         { prop:'orderCnt', label:'票数', type:'number' },
         { prop:'amount', label:'账单金额', type:'money' },
-        { prop:'received', label:'已收金额', type:'money', hint:'与「客户收款」核销记录联动' },
+        { prop:'podAmt', label:'回单金额', type:'money', hint:'与客户核对后的确认金额' },
+        { prop:'diff', label:'对账差异', type:'auto', hint:'差异 = 账单金额 − 回单金额，不为 0 需与客户确认调整' },
+        { prop:'invoiceName', label:'开票状态', type:'select', options:Object.keys(INVOICE_STATUS).map(v=>({value:v,label:v})) },
+        { prop:'invoiceNo', label:'发票号' },
+        { prop:'received', label:'已收金额', type:'money', hint:'与「客户收款」多笔核销记录自动联动' },
         { prop:'unreceived', label:'未收金额', type:'auto', hint:'未收 = 账单金额 − 已收金额' },
-        { prop:'podRate', label:'回单齐全率' },
         { prop:'statusName', label:'状态', type:'select', options:Object.keys(BILL_STATUS).map(v=>({value:v,label:v})) }
       ],
       data:billRaw
-    },
-    recon: {
-      title:'对账管理',
-      searchFields:[
-        { key:'id', label:'对账单号', type:'input' },
-        { key:'customer', label:'客户', type:'input' },
-        { key:'statusName', label:'状态', type:'select', options:Object.keys(RECON_STATUS).map(v=>({value:v,label:v})) }
-      ],
-      columns:[
-        { prop:'id', label:'对账单号', width:150 },
-        { prop:'customer', label:'客户', minWidth:110 },
-        { prop:'period', label:'账期', width:100 },
-        { prop:'orderCnt', label:'票数', width:70 },
-        { prop:'freightAmt', label:'运费金额', width:135, type:'money' },
-        { prop:'podAmt', label:'回单金额', width:135, type:'money' },
-        { prop:'diff', label:'差异', width:110, type:'money' },
-        { prop:'statusName', label:'状态', width:110, type:'tag' }
-      ],
-      addFields:[
-        { prop:'id', label:'对账单号' },
-        { prop:'customer', label:'客户', type:'select', options:() => CUSTOMERS.map(v => ({ value:v, label:v })) },
-        { prop:'period', label:'账期' },
-        { prop:'orderCnt', label:'票数', type:'number' },
-        { prop:'freightAmt', label:'运费金额', type:'money' },
-        { prop:'podAmt', label:'回单金额', type:'money' },
-        { prop:'diff', label:'差异', type:'auto', hint:'差异 = 运费金额 − 回单金额，不为 0 时标记有差异' },
-        { prop:'statusName', label:'状态', type:'select', options:Object.keys(RECON_STATUS).map(v=>({value:v,label:v})) }
-      ],
-      data:reconRaw
     },
     receipt: {
       title:'客户收款',
@@ -2821,6 +2813,7 @@
         { prop:'amount', label:'收款金额', width:120, type:'money' },
         { prop:'checked', label:'已核销', width:120, type:'money' },
         { prop:'unchecked', label:'未核销', width:120, type:'money' },
+        { prop:'payCnt', label:'收款笔数', width:90 },
         { prop:'way', label:'收款方式', width:110, type:'tag' },
         { prop:'payTime', label:'收款时间', width:150 },
         { prop:'statusName', label:'状态', width:100, type:'tag' }
@@ -2833,6 +2826,7 @@
         { prop:'amount', label:'收款金额', type:'money' },
         { prop:'checked', label:'本次核销', type:'money', hint:'本次核销金额，不得超过收款金额' },
         { prop:'unchecked', label:'未核销', type:'auto', hint:'未核销 = 收款金额 − 已核销；未核销余额自动挂应收' },
+        { prop:'payCnt', label:'收款笔数', type:'number', hint:'同一账单支持多笔收款，收款完毕自动核销完毕' },
         { prop:'way', label:'收款方式', type:'select', options:Object.keys(RECEIPT_WAY).map(v=>({value:v,label:v})) },
         { prop:'payTime', label:'收款时间', type:'date' },
         { prop:'statusName', label:'状态', type:'select', options:Object.keys(RECEIPT_STATUS).map(v=>({value:v,label:v})) }
@@ -2844,6 +2838,7 @@
       searchFields:[
         { key:'dispatchNo', label:'发车单号', type:'input' },
         { key:'driverName', label:'司机', type:'input' },
+        { key:'carrier', label:'所属承运商', type:'select', options:() => carrierRaw.map(c => ({ value:c.name, label:c.name })) },
         { key:'statusName', label:'结算状态', type:'select', options:Object.keys(DRIVER_PAY).map(v=>({value:v,label:v})) }
       ],
       columns:[
@@ -2851,12 +2846,14 @@
         { prop:'dispatchNo', label:'发车单号', width:140 },
         { prop:'driverName', label:'司机', width:78 },
         { prop:'plate', label:'车牌', width:96 },
+        { prop:'carrier', label:'所属承运商', width:120 },
         { prop:'trip', label:'趟次', minWidth:106 },
         { prop:'km', label:'里程', width:60 },
         { prop:'mode', label:'计价方式', width:104 },
         { prop:'amount', label:'应付', width:94, type:'money' },
         { prop:'paid', label:'已付', width:94, type:'money' },
         { prop:'unpaid', label:'未付', width:94, type:'money' },
+        { prop:'payableNo', label:'应付账单', width:130 },
         { prop:'statusName', label:'结算', width:86, type:'tag' }
       ],
       addFields:[
@@ -2874,6 +2871,38 @@
         { prop:'statusName', label:'结算', type:'select', options:Object.keys(DRIVER_PAY).map(v=>({value:v,label:v})) }
       ],
       data:driverFeeRaw
+    },
+    payable: {
+      title:'应付账单',
+      searchFields:[
+        { key:'id', label:'应付账单号', type:'input' },
+        { key:'carrier', label:'承运商', type:'select', options:() => carrierRaw.map(c => ({ value:c.name, label:c.name })) },
+        { key:'period', label:'账期', type:'input' },
+        { key:'statusName', label:'状态', type:'select', options:Object.keys(PAYABLE_STATUS).map(v=>({value:v,label:v})) }
+      ],
+      columns:[
+        { prop:'id', label:'应付账单号', minWidth:140 },
+        { prop:'carrier', label:'承运商', width:130 },
+        { prop:'period', label:'账期', width:90 },
+        { prop:'feeCnt', label:'运费单数', width:90 },
+        { prop:'amount', label:'应付金额', width:120, type:'money' },
+        { prop:'paid', label:'已付金额', width:120, type:'money' },
+        { prop:'unpaid', label:'未付金额', width:120, type:'money' },
+        { prop:'payCnt', label:'付款笔数', width:90 },
+        { prop:'statusName', label:'状态', width:92, type:'tag' }
+      ],
+      addFields:[
+        { prop:'id', label:'应付账单号', hint:'也可在「司机运费」页按承运商一键生成' },
+        { prop:'carrier', label:'承运商', type:'select', options:() => carrierRaw.map(c => ({ value:c.name, label:c.name + '（' + c.typeName + '）' })) },
+        { prop:'period', label:'账期', hint:'格式：YYYY-MM' },
+        { prop:'feeCnt', label:'运费单数', type:'number' },
+        { prop:'amount', label:'应付金额', type:'money' },
+        { prop:'paid', label:'已付金额', type:'money', hint:'支持多笔付款，累计已付' },
+        { prop:'unpaid', label:'未付金额', type:'auto', hint:'未付 = 应付金额 − 已付金额' },
+        { prop:'payCnt', label:'付款笔数', type:'number' },
+        { prop:'statusName', label:'状态', type:'select', options:Object.keys(PAYABLE_STATUS).map(v=>({value:v,label:v})) }
+      ],
+      data:payableRaw
     }
   };
 
@@ -2881,7 +2910,7 @@
   const menuGroups = [
     { key:'dashboard', title:'总经理驾驶舱', icon:'DataBoard' },
     { title:'订单中心', icon:'Document', children:[
-      { key:'order', title:'订单管理' }, { key:'waybill', title:'运单管理' }, { key:'track', title:'单据查询' }
+      { key:'order', title:'订单管理' }, { key:'waybill', title:'运单管理' }, { key:'freight', title:'运费计算单' }, { key:'track', title:'单据查询' }
     ]},
     { title:'调度配载', icon:'Sort', children:[
       { key:'dispatch', title:'发车单管理' }, { key:'driverApp', title:'司机端任务' }
@@ -2889,11 +2918,9 @@
     { title:'运输作业', icon:'Van', children:[
       { key:'task', title:'运输任务' }, { key:'alert', title:'在途预警' }, { key:'exception', title:'异常工单' }
     ]},
-    { title:'计费结算', icon:'Wallet', children:[
-      { key:'freight', title:'运费计算单' }, { key:'driverFee', title:'司机运费' }
-    ]},
     { title:'回单结算', icon:'Tickets', children:[
-      { key:'pod', title:'回单登记' }, { key:'bill', title:'月度账单' }, { key:'recon', title:'对账管理' }, { key:'receipt', title:'客户收款' }
+      { key:'pod', title:'回单登记' }, { key:'bill', title:'客户对账单' }, { key:'receipt', title:'客户收款' },
+      { key:'driverFee', title:'司机运费' }, { key:'payable', title:'应付账单' }
     ]},
     { title:'基础数据', icon:'Files', children:[
       { key:'customer', title:'客户管理' }, { key:'priceRule', title:'计价规则' }, { key:'carrier', title:'承运商管理' },
@@ -3027,11 +3054,11 @@
           mfields:[ { prop:'customer', label:'客户' }, { prop:'period', label:'账期' },
                     { prop:'orderCnt', label:'票数' }, { prop:'amount', label:'金额', money:true },
                     { prop:'podRate', label:'回单齐全率' } ] },
-        { key:'recon', title:'对账管理', icon:'DataAnalysis', color:'#a0d911', bg:'#fcffe6', badge:'',
-          mkey:'id', mstatus:'statusName',
+        { key:'bill', title:'客户对账单', icon:'DataAnalysis', color:'#a0d911', bg:'#fcffe6', badge:'',
+          mkey:'billNo', mstatus:'statusName',
           mfields:[ { prop:'customer', label:'客户' }, { prop:'period', label:'账期' },
-                    { prop:'freightAmt', label:'运费金额', money:true }, { prop:'podAmt', label:'回单金额', money:true },
-                    { prop:'diff', label:'差异', money:true } ] }
+                    { prop:'amount', label:'账单金额', money:true }, { prop:'podAmt', label:'回单金额', money:true },
+                    { prop:'diff', label:'对账差异', money:true }, { prop:'unreceived', label:'未收金额', money:true } ] }
       ];
 
       /* ---------- 证件资料（车辆三项 / 司机两项）：上传状态按行存储，列表列实时反映 ---------- */
@@ -3184,7 +3211,6 @@
         if (page === 'dispatch') return (row.orderIds || []).slice();
         if (page === 'driverApp') return driverSheet.pickList.map(x => x.orderId);
         if (page === 'bill') return (BILL_ORDERS[row.billNo] || []).slice();
-        if (page === 'recon') return (RECON_ORDERS[row.id] || []).slice();
         if (page === 'driverFee') {
           const d = dispatchRaw.filter(x => x.id === row.dispatchNo)[0];
           return d ? (d.orderIds || []).slice() : [];
@@ -3357,7 +3383,10 @@
             { label:'客户', value: row.customer },
             { label:'账期', value: row.period + '（自然月 1-30/31）' },
             { label:'总票数', value: row.orderCnt + ' 票' },
-            { label:'账单金额', value: fmtMoney(row.amount) }
+            { label:'账单金额', value: fmtMoney(row.amount) },
+            { label:'回单金额', value: fmtMoney(row.podAmt) },
+            { label:'对账差异', value: fmtMoney(row.diff) },
+            { label:'开票状态', value: row.invoiceName + (row.invoiceNo && row.invoiceNo !== '—' ? ' · ' + row.invoiceNo : '') }
           ];
           out.fee = {
             title:'逐票账单明细（' + row.orderCnt + ' 票）',
@@ -3369,28 +3398,7 @@
               { prop:'diff', label:'差异', width:88, diff:true }
             ],
             rows,
-            sum:[{ label:'运费合计', value: fmtMoney(sumF) },{ label:'回单合计', value: fmtMoney(sumP) },{ label:'差异', value: fmtMoney(sumF - sumP) },{ label:'回单齐全率', value: row.podRate }]
-          };
-        } else if (page === 'recon') {
-          const rows = reconTicketRows(row);
-          const sumF = rows.reduce((s, r) => s + pnum(r.amount), 0);
-          const sumP = rows.reduce((s, r) => s + pnum(r.podAmount), 0);
-          out.kpis = [
-            { label:'客户', value: row.customer },
-            { label:'运费金额', value: fmtMoney(row.freightAmt) },
-            { label:'回单金额', value: fmtMoney(row.podAmt) },
-            { label:'差异', value: fmtMoney(row.diff) }
-          ];
-          out.fee = {
-            title:'逐票对账明细（' + row.orderCnt + ' 票）',
-            cols:[
-              { prop:'orderId', label:'订单号', width:145 },{ prop:'podNo', label:'回单号', width:170 },
-              { prop:'goods', label:'货品', minWidth:110 },{ prop:'qty', label:'数量', width:62 },
-              { prop:'amount', label:'运费金额', width:112, money:true },{ prop:'podAmount', label:'回单金额', width:112, money:true },
-              { prop:'diff', label:'差异', width:96, diff:true },{ prop:'result', label:'结论', width:86 }
-            ],
-            rows,
-            sum:[{ label:'运费合计', value: fmtMoney(sumF) },{ label:'回单合计', value: fmtMoney(sumP) },{ label:'差异合计', value: fmtMoney(sumF - sumP) },{ label:'票数', value: row.orderCnt + ' 票' }]
+            sum:[{ label:'运费合计', value: fmtMoney(sumF) },{ label:'回单合计', value: fmtMoney(sumP) },{ label:'差异', value: fmtMoney(sumF - sumP) },{ label:'已收 / 未收', value: fmtMoney(row.received) + ' / ' + fmtMoney(row.unreceived) }]
           };
         } else if (page === 'driverFee') {
           const total = pnum(row.amount);
@@ -3618,6 +3626,50 @@
         }
         E.ElMessage.success('运单 ' + newId + ' 已生成（待调度配载），订单状态已更新为"已分配"');
       }
+      /* ---------- 客户对账单：一键开票 ---------- */
+      const canInvoice = row => row.invoiceName === '未开票';
+      function genInvoice(row) {
+        if (!canInvoice(row)) { E.ElMessage.warning('该账单已开票'); return; }
+        const seq = String(billRaw.filter(b => b.invoiceNo && b.invoiceNo !== '—').length + 1).padStart(3, '0');
+        row.invoiceNo = 'FP' + row.period.replace('-', '') + seq;
+        row.invoiceName = '已开票';
+        row.invoiceNameTag = INVOICE_STATUS['已开票'];
+        E.ElMessage.success('已开票：' + row.invoiceNo + '（' + row.customer + ' ' + row.period + '）');
+      }
+      /* ---------- 客户收款 → 账单应收联动：多笔收款自动累计核销，收满即"已结清" ---------- */
+      function refreshBillReceived() {
+        billRaw.forEach(b => {
+          const rec = receiptRaw.filter(r => r.billNo === b.billNo).reduce((s, r) => s + num0(r.checked), 0);
+          b.received = (Math.round(rec * 100) / 100).toFixed(2);
+          b.unreceived = (Math.max(0, num0(b.amount) - rec)).toFixed(2);
+          if (num0(b.amount) > 0 && num0(b.unreceived) <= 0 && b.statusName !== '已结清') {
+            b.statusName = '已结清';
+            b.statusTag = tagType(BILL_STATUS, '已结清');
+          }
+        });
+      }
+      /* ---------- 司机运费 → 按承运商生成应付账单（未列账运费自动汇总） ---------- */
+      const canGenPayable = row => num0(row.unpaid) > 0 && !row.payableNo;
+      function genPayable(row) {
+        if (!canGenPayable(row)) { E.ElMessage.warning('该运费单未付为 0 或已列入应付账单'); return; }
+        const period = '2026-06';
+        const fees = driverFeeRaw.filter(f => f.carrier === row.carrier && !f.payableNo && num0(f.unpaid) > 0);
+        if (!fees.length) { E.ElMessage.warning(row.carrier + ' 无待列账运费'); return; }
+        let pb = payableRaw.find(p => p.carrier === row.carrier && p.period === period && p.statusName !== '已核销');
+        if (!pb) {
+          const maxId = payableRaw.reduce((m, p) => { const n = parseInt(String(p.id).slice(4)); return isNaN(n) ? m : Math.max(m, n); }, 0);
+          pb = { id:'YFZD' + String(maxId + 1).padStart(10, '0'), carrier:row.carrier, period, feeCnt:'0', amount:'0.00', paid:'0.00', unpaid:'0.00', payCnt:'0', statusName:'待付款' };
+          payableRaw.push(pb);
+        }
+        const addAmt = fees.reduce((s, f) => s + num0(f.unpaid), 0);
+        pb.amount = (num0(pb.amount) + addAmt).toFixed(2);
+        pb.unpaid = pb.amount;
+        pb.feeCnt = String(num0(pb.feeCnt) + fees.length);
+        pb.statusTag = tagType(PAYABLE_STATUS, pb.statusName);
+        fees.forEach(f => { f.payableNo = pb.id; });
+        E.ElMessage.success('已生成应付账单 ' + pb.id + '：' + row.carrier + ' 合并 ' + fees.length + ' 张运费单，应付 ¥' + pb.amount);
+      }
+      refreshBillReceived();
       const formFieldsOf = c => c.addFields || c.columns.filter(f => f.type !== 'doc');
       function openAdd() {
         editMode.value = false;
@@ -3686,6 +3738,7 @@
         });
         setStatusTag(row);
         if (['truck','driver'].indexOf(currentPage.value) > -1) refreshCarrierStats();
+        if (currentPage.value === 'receipt') refreshBillReceived();
         formVisible.value = false;
         E.ElMessage.success(editMode.value ? '修改已保存' : '新增成功');
       }
@@ -3695,6 +3748,7 @@
             const idx = cfgCur.value.data.indexOf(row);
             if (idx > -1) cfgCur.value.data.splice(idx, 1);
             if (['truck','driver'].indexOf(currentPage.value) > -1) refreshCarrierStats();
+            if (currentPage.value === 'receipt') refreshBillReceived();
             E.ElMessage.success('删除成功');
           }).catch(() => {});
       }
@@ -3705,6 +3759,7 @@
             cfgCur.value.data = cfgCur.value.data.filter(r => !del.includes(r));
             selected.value = [];
             if (['truck','driver'].indexOf(currentPage.value) > -1) refreshCarrierStats();
+            if (currentPage.value === 'receipt') refreshBillReceived();
             E.ElMessage.success('批量删除成功');
           }).catch(() => {});
       }
@@ -3739,11 +3794,22 @@
         if (pg === 'driverFee' && form.amount !== undefined && form.amount !== '' && form.paid !== undefined && form.paid !== '' && form.paid !== null) {
           form.unpaid = (num0(form.amount) - num0(form.paid)).toFixed(2);
         }
-        if (pg === 'recon' && form.freightAmt !== undefined && form.freightAmt !== '' && form.podAmt !== undefined && form.podAmt !== '') {
-          form.diff = (num0(form.freightAmt) - num0(form.podAmt)).toFixed(2);
+        /* 客户对账单：差异 = 账单金额 − 回单金额 */
+        if (pg === 'bill' && form.amount !== undefined && form.amount !== '' && form.podAmt !== undefined && form.podAmt !== '') {
+          form.diff = (num0(form.amount) - num0(form.podAmt)).toFixed(2);
+        }
+        /* 应付账单：未付 = 应付 − 已付；多笔付款累计，付清即"已核销" */
+        if (pg === 'payable' && form.amount !== undefined && form.amount !== '' && form.paid !== undefined && form.paid !== '') {
+          form.unpaid = (Math.max(0, num0(form.amount) - num0(form.paid))).toFixed(2);
+          if (num0(form.amount) > 0 && num0(form.unpaid) <= 0) form.statusName = '已核销';
+          else if (num0(form.paid) > 0) form.statusName = '部分付款';
+          else form.statusName = '待付款';
         }
         if (pg === 'receipt' && form.amount !== undefined && form.amount !== '' && form.checked !== undefined && form.checked !== '') {
-          form.unchecked = (num0(form.amount) - num0(form.checked)).toFixed(2);
+          form.unchecked = (Math.max(0, num0(form.amount) - num0(form.checked))).toFixed(2);
+          if (num0(form.amount) > 0 && num0(form.unchecked) <= 0) form.statusName = '已核销';
+          else if (num0(form.checked) > 0) form.statusName = '部分核销';
+          else form.statusName = '待核销';
         }
         if (pg === 'bill' && form.amount !== undefined && form.amount !== '' && form.received !== undefined && form.received !== '') {
           form.unreceived = (num0(form.amount) - num0(form.received)).toFixed(2);
@@ -4131,7 +4197,7 @@
         docOf, docStat, openDocs, onDocChange, removeDoc,
         driverSheet, allPicked, allDelivered, pickDone, pickPhoto, deliverDone, deliverPhoto, resetDriver,
         goPage, closeTag, openTagMenu, closeTagMenu, closeOtherTags, closeAllTags, closeTagsRight,
-        doSearch, resetSearch, openView, openAdd, openEdit, canGenWaybill, genWaybill,
+        doSearch, resetSearch, openView, openAdd, openEdit, canGenWaybill, genWaybill, canInvoice, genInvoice, canGenPayable, genPayable,
         doTrack, clearTrack, goTrackFromDetail, handleAlert,
         printVisible, printRows, printLayout, printPages, printHtml, openPrint, openPrintBatch, openPrintByNo, doPrint,
         saveForm, deleteRow, batchDelete, notify, toggleFullscreen
