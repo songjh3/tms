@@ -1,0 +1,3260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>运输管理系统</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-plus@2.9.1/dist/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-plus@2.9.1/theme-chalk/dark/css-vars.css">
+<style>
+  /* ===== Element Plus 官方暗黑主题变量（html.dark） ===== */
+  html.dark{color-scheme:dark;--el-color-primary:#409eff;--el-color-primary-light-3:rgb(50.8,116.6,184.5);--el-color-primary-light-5:rgb(42,89,137.5);--el-color-primary-light-7:rgb(33.2,61.4,90.5);--el-color-primary-light-8:rgb(28.8,47.6,67);--el-color-primary-light-9:rgb(24.4,33.8,43.5);--el-color-primary-dark-2:rgb(102.2,177.4,255);--el-color-success:#67c23a;--el-color-success-light-3:rgb(78.1,141.8,46.6);--el-color-success-light-5:rgb(61.5,107,39);--el-color-success-light-7:rgb(44.9,72.2,31.4);--el-color-success-light-8:rgb(36.6,54.8,27.6);--el-color-success-light-9:rgb(28.3,37.4,23.8);--el-color-success-dark-2:rgb(133.4,206.2,97.4);--el-color-warning:#e6a23c;--el-color-warning-light-3:rgb(167,119.4,48);--el-color-warning-light-5:#7d5b28;--el-color-warning-light-7:rgb(83,62.6,32);--el-color-warning-light-8:rgb(62,48.4,28);--el-color-warning-light-9:rgb(41,34.2,24);--el-color-warning-dark-2:rgb(235,180.6,99);--el-color-danger:#f56c6c;--el-color-danger-light-3:rgb(177.5,81.6,81.6);--el-color-danger-light-5:rgb(132.5,64,64);--el-color-danger-light-7:rgb(87.5,46.4,46.4);--el-color-danger-light-8:rgb(65,37.6,37.6);--el-color-danger-light-9:rgb(42.5,28.8,28.8);--el-color-danger-dark-2:rgb(247,137.4,137.4);--el-color-error:#f56c6c;--el-color-error-light-3:rgb(177.5,81.6,81.6);--el-color-error-light-5:rgb(132.5,64,64);--el-color-error-light-7:rgb(87.5,46.4,46.4);--el-color-error-light-8:rgb(65,37.6,37.6);--el-color-error-light-9:rgb(42.5,28.8,28.8);--el-color-error-dark-2:rgb(247,137.4,137.4);--el-color-info:#909399;--el-color-info-light-3:rgb(106.8,108.9,113.1);--el-color-info-light-5:rgb(82,83.5,86.5);--el-color-info-light-7:rgb(57.2,58.1,59.9);--el-color-info-light-8:rgb(44.8,45.4,46.6);--el-color-info-light-9:rgb(32.4,32.7,33.3);--el-color-info-dark-2:rgb(166.2,168.6,173.4);--el-box-shadow:0px 12px 32px 4px rgba(0,0,0,0.36),0px 8px 20px rgba(0,0,0,0.72);--el-box-shadow-light:0px 0px 12px rgba(0,0,0,0.72);--el-box-shadow-lighter:0px 0px 6px rgba(0,0,0,0.72);--el-box-shadow-dark:0px 16px 48px 16px rgba(0,0,0,0.72),0px 12px 32px #000000,0px 8px 16px -8px #000000;--el-bg-color-page:#0a0a0a;--el-bg-color:#141414;--el-bg-color-overlay:#1d1e1f;--el-text-color-primary:#E5EAF3;--el-text-color-regular:#CFD3DC;--el-text-color-secondary:#A3A6AD;--el-text-color-placeholder:#8D9095;--el-text-color-disabled:#6C6E72;--el-border-color-darker:#636466;--el-border-color-dark:#58585B;--el-border-color:#4C4D4F;--el-border-color-light:#414243;--el-border-color-lighter:#363637;--el-border-color-extra-light:#2B2B2C;--el-fill-color-darker:#424243;--el-fill-color-dark:#39393A;--el-fill-color:#303030;--el-fill-color-light:#262727;--el-fill-color-lighter:#1D1D1D;--el-fill-color-extra-light:#191919;--el-fill-color-blank:transparent;--el-mask-color:rgba(0,0,0,0.8);--el-mask-color-extra-light:rgba(0,0,0,0.3)}html.dark .el-button{--el-button-disabled-text-color:rgba(255,255,255,0.5)}html.dark .el-card{--el-card-bg-color:var(--el-bg-color-overlay)}html.dark .el-empty{--el-empty-fill-color-0:var(--el-color-black);--el-empty-fill-color-1:#4b4b52;--el-empty-fill-color-2:#36383d;--el-empty-fill-color-3:#1e1e20;--el-empty-fill-color-4:#262629;--el-empty-fill-color-5:#202124;--el-empty-fill-color-6:#212224;--el-empty-fill-color-7:#1b1c1f;--el-empty-fill-color-8:#1c1d1f;--el-empty-fill-color-9:#18181a}
+
+  /* ===== 主题变量：亮色（Ant Design Pro 风格，借鉴 QMS） ===== */
+  :root{
+    /* 主色统一为 Ant Design 蓝 */
+    --el-color-primary:#1890ff;
+    --el-color-primary-light-3:#40a9ff;
+    --el-color-primary-light-5:#69c0ff;
+    --el-color-primary-light-7:#91d5ff;
+    --el-color-primary-light-8:#a3d3ff;
+    --el-color-primary-light-9:#e6f7ff;
+    --el-color-primary-dark-2:#096dd9;
+    --el-border-radius-base:4px;
+    /* 布局色 */
+    --app-sidebar:#ffffff;
+    --app-page:#f0f2f5;
+    --app-card:#ffffff;
+    --app-border:#f0f0f0;
+    --app-muted:#fafafa;
+    --app-text:#262626;
+    --app-text-sub:#595959;
+    --app-text-sec:#8c8c8c;
+    --app-shadow:0 1px 2px 0 rgba(0,0,0,.03);
+    /* 侧栏菜单 */
+    --app-menu-text:#595959;
+    --app-menu-active-bg:#e6f7ff;
+    --app-menu-active-color:#1890ff;
+    --app-menu-hover-bg:#f5f5f5;
+    --app-submenu-bg:#ffffff;
+    --app-logo-text:#262626;
+    --app-tag-bg:#f4f4f5;
+    --app-tag-border:#e4e7ed;
+    --app-tag-active-bg:#1890ff;
+    --app-icon-hover:#f5f5f5;
+  }
+  /* ===== 主题变量：暗黑（Ant Design Dark 配色） ===== */
+  html.dark{
+    --el-color-primary:#1890ff;
+    --el-color-primary-light-3:#125b96;
+    --el-color-primary-light-5:#0f4572;
+    --el-color-primary-light-7:#0c3050;
+    --el-color-primary-light-8:#0a2a42;
+    --el-color-primary-light-9:#0a1f33;
+    --el-color-primary-dark-2:#40a9ff;
+    --app-sidebar:#141414;
+    --app-page:#141414;
+    --app-card:#1f1f1f;
+    --app-border:#303030;
+    --app-muted:#262626;
+    --app-text:rgba(255,255,255,.85);
+    --app-text-sub:rgba(255,255,255,.65);
+    --app-text-sec:rgba(255,255,255,.45);
+    --app-shadow:0 1px 2px 0 rgba(0,0,0,.4);
+    --app-menu-text:rgba(255,255,255,.65);
+    --app-menu-active-bg:#262626;
+    --app-menu-active-color:#ffffff;
+    --app-menu-hover-bg:#262626;
+    --app-submenu-bg:#141414;
+    --app-logo-text:rgba(255,255,255,.85);
+    --app-tag-bg:#262626;
+    --app-tag-border:#303030;
+    --app-tag-active-bg:#1890ff;
+    --app-icon-hover:#262626;
+  }
+
+  * { box-sizing: border-box; }
+  html, body, #app { height: 100%; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--app-page); color: var(--app-text); font-size: 14px;
+    transition: background-color .2s, color .2s;
+  }
+  [v-cloak] { display: none; }
+
+  /* ===== 布局 ===== */
+  .layout { display: flex; height: 100%; overflow: hidden; }
+  .sidebar {
+    width: 220px; flex-shrink: 0; background: var(--app-sidebar); display: flex; flex-direction: column;
+    transition: width .25s, background-color .2s; overflow: hidden; border-right: 1px solid var(--app-border);
+  }
+  .sidebar.collapsed { width: 64px; }
+  .logo {
+    height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 18px; color: var(--app-logo-text);
+    border-bottom: 1px solid var(--app-border); flex-shrink: 0; white-space: nowrap;
+  }
+  .logo .mark {
+    width: 30px; height: 30px; border-radius: 6px; background: #1890ff; display: flex;
+    align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; color: #fff;
+  }
+  .logo .txt { font-size: 17px; font-weight: 700; letter-spacing: .5px; }
+  .logo .txt small { display: block; font-size: 10px; font-weight: 400; opacity: .55; letter-spacing: 2px; }
+  .sidebar.collapsed .logo .txt { display: none; }
+  .menu-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+  .menu-scroll::-webkit-scrollbar { width: 0; }
+  .el-menu { border-right: none !important; background: transparent !important; }
+  .el-menu .el-menu-item, .el-menu .el-sub-menu__title { color: var(--app-menu-text) !important; }
+  /* 一级菜单固定内边距：图标 + 文字，文字起点约 52px */
+  .el-menu > .el-menu-item, .el-menu > .el-sub-menu > .el-sub-menu__title { padding-left: 20px !important; }
+  .el-menu .el-menu-item.is-active { color: var(--app-menu-active-color) !important; background: var(--app-menu-active-bg) !important; }
+  .el-menu .el-menu-item:hover, .el-menu .el-sub-menu__title:hover { background: var(--app-menu-hover-bg) !important; }
+  /* 二级菜单：向右缩进（文字起点 72px，明显深于一级 52px），层级圆点也不越界，形成清晰层次 */
+  .el-menu .el-sub-menu .el-menu-item {
+    padding-left: 72px !important; position: relative; background: var(--app-submenu-bg) !important;
+  }
+  .el-menu .el-sub-menu .el-menu-item::after {
+    content: ''; position: absolute; left: 52px; top: 50%; transform: translateY(-50%);
+    width: 5px; height: 5px; border-radius: 50%; background: var(--app-menu-text); opacity: .5;
+  }
+  .el-menu .el-sub-menu .el-menu-item.is-active { background: var(--app-menu-active-bg) !important; }
+  .el-menu .el-sub-menu .el-menu-item.is-active::after { background: #1890ff; opacity: 1; }
+
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .header {
+    height: 56px; flex-shrink: 0; background: var(--app-card); display: flex; align-items: center;
+    padding: 0 18px; gap: 16px; box-shadow: var(--app-shadow); border-bottom: 1px solid var(--app-border); z-index: 5;
+  }
+  .fold-btn { font-size: 20px; cursor: pointer; color: var(--app-text-sub); padding: 4px; }
+  .fold-btn:hover { color: #1890ff; }
+  .crumb { flex: 1; }
+  .header-right { display: flex; align-items: center; gap: 6px; }
+  .icon-btn {
+    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border-radius: 6px; color: var(--app-text-sub); font-size: 18px; position: relative;
+  }
+  .icon-btn:hover { background: var(--app-icon-hover); color: #1890ff; }
+  .dot {
+    position: absolute; top: 7px; right: 8px; width: 7px; height: 7px; border-radius: 50%;
+    background: #f56c6c; border: 1px solid var(--app-card);
+  }
+  .user { display: flex; align-items: center; gap: 8px; cursor: pointer; margin-left: 6px; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; background: #1890ff; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600;
+  }
+  .user-name { font-size: 13px; color: var(--app-text); }
+
+  .tags {
+    height: 38px; flex-shrink: 0; background: var(--app-card); border-bottom: 1px solid var(--app-border);
+    display: flex; align-items: center; padding: 0 14px; gap: 6px; overflow-x: auto;
+  }
+  .tags::-webkit-scrollbar { height: 0; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px;
+    background: var(--app-tag-bg); border: 1px solid var(--app-tag-border); border-radius: 4px; font-size: 12px;
+    color: var(--app-text-sub); cursor: pointer; white-space: nowrap;
+  }
+  .tag.active { background: var(--app-tag-active-bg); color: #fff; border-color: var(--app-tag-active-bg); }
+  .tag .close { font-size: 12px; border-radius: 50%; }
+  .tag.active .close:hover { background: rgba(255,255,255,.25); }
+  /* 标签页右键菜单 */
+  .ctx-mask { position: fixed; inset: 0; z-index: 3000; }
+  .tag-context-menu {
+    position: fixed; z-index: 3001; min-width: 116px; padding: 4px 0;
+    background: var(--app-card); border: 1px solid var(--app-border); border-radius: 4px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.18);
+  }
+  .ctx-item { padding: 7px 15px; font-size: 12px; color: var(--app-text); cursor: pointer; white-space: nowrap; }
+  .ctx-item:hover { background: var(--app-menu-active-bg); color: #1890ff; }
+  .ctx-item.disabled { color: var(--app-text-sub); cursor: not-allowed; }
+  .ctx-item.disabled:hover { background: transparent; color: var(--app-text-sub); }
+  .ctx-sep { height: 1px; background: var(--app-border); margin: 4px 0; }
+
+  .content { flex: 1; overflow-y: auto; padding: 16px; }
+
+  /* ===== 工作台 ===== */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stat-card {
+    background: var(--app-card); border-radius: 4px; padding: 18px 20px; display: flex; align-items: center;
+    gap: 16px; box-shadow: var(--app-shadow); border: 1px solid var(--app-border);
+  }
+  .stat-ico {
+    width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 26px; flex-shrink: 0;
+  }
+  html.dark .stat-ico { background: rgba(255,255,255,.08) !important; }
+  .stat-info .label { color: var(--app-text-sec); font-size: 13px; }
+  .stat-info .num { font-size: 26px; font-weight: 700; line-height: 1.3; color: var(--app-text); }
+  .stat-info .trend { font-size: 12px; color: var(--app-text-sec); }
+  .stat-info .trend em { font-style: normal; margin-left: 6px; }
+  .up { color: #f56c6c; } .down { color: #67c23a; }
+  .chart-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; margin-top: 14px; }
+  .card { background: var(--app-card); border-radius: 4px; box-shadow: var(--app-shadow); border: 1px solid var(--app-border); }
+  .card-hd {
+    padding: 14px 18px; border-bottom: 1px solid var(--app-border); display: flex; align-items: center;
+    justify-content: space-between;
+  }
+  .card-hd .title { font-weight: 600; font-size: 15px; color: var(--app-text); }
+  .card-bd { padding: 16px 18px; }
+  .chart { width: 100%; height: 280px; }
+
+  /* ===== 通用卡片 ===== */
+  .box { background: var(--app-card); border-radius: 4px; box-shadow: var(--app-shadow); border: 1px solid var(--app-border); }
+  .page-title { margin: 0 0 14px; font-size: 18px; font-weight: 600; color: var(--app-text); }
+  .search-bar {
+    padding: 16px 18px 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  }
+  .table-wrap { padding: 16px 18px; }
+  .pager { display: flex; justify-content: flex-end; padding: 0 18px 16px; }
+  .toolbar { padding: 0 18px 12px; display: flex; gap: 8px; }
+  .alink { color: #1890ff; cursor: pointer; margin-right: 12px; font-size: 13px; }
+  .alink.danger { color: #f56c6c; }
+  .money { font-weight: 600; color: var(--app-text); }
+  .loading-mask {
+    position: fixed; inset: 0; background: var(--app-card); z-index: 9999;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px; color: var(--app-text);
+  }
+  @media (max-width: 1100px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== Element Plus 组件跟随主题 ===== */
+  .el-table {
+    --el-table-bg-color:var(--app-card);
+    --el-table-tr-bg-color:var(--app-card);
+    --el-table-header-bg-color:var(--app-muted);
+    --el-table-border-color:var(--app-border);
+    --el-table-text-color:var(--app-text);
+    --el-table-header-text-color:var(--app-text-sub);
+    width: 100% !important;
+  }
+  .el-table.el-table--enable-row-hover .el-table__body tr:hover>td.el-table__cell{background:var(--app-muted);}
+  .el-table__header-wrapper, .el-table__body-wrapper { width: 100% !important; }
+  .el-table th .cell, .el-table td .cell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* el-tag 修复：CDN 主题里标签会命中 enter-from 的 opacity:0 + scaleX(0)，导致文字不可见或被压成竖条 */
+  .el-tag { transform: none !important; opacity: 1 !important; }
+  /* 全选复选框列：排除文本裁剪并垂直居中，修复位置偏移 */
+  .el-table th:first-child .cell, .el-table td:first-child .cell {
+    overflow: visible !important; text-overflow: clip !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+  }
+  .el-pagination { --el-pagination-button-bg-color:var(--app-card); }
+
+  /* ===== 纯 CSS 表格（工作台最新订单） ===== */
+  .plain-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .plain-table th, .plain-table td { border:1px solid var(--app-border); padding:9px 10px; text-align:center; white-space:nowrap; color:var(--app-text); }
+  .plain-table th { background:var(--app-muted); color:var(--app-text-sub); font-weight:600; }
+  .plain-table td.money { font-weight:600; color:var(--app-text); }
+  .plain-table tr:hover td { background:var(--app-muted); }
+  .badge { display:inline-block; padding:2px 9px; border-radius:4px; font-size:12px; }
+  .badge-success{background:#f0f9eb;color:#67c23a}.badge-primary{background:#ecf1ff;color:#409eff}
+  .badge-warning{background:#fdf6ec;color:#e6a23c}.badge-info{background:#f4f4f5;color:#909399}
+  .badge-danger{background:#fef0f0;color:#f56c6c}
+  html.dark .badge-success{background:rgba(103,194,58,.16);color:#67c23a}
+  html.dark .badge-primary{background:rgba(64,158,255,.16);color:#40a9ff}
+  html.dark .badge-warning{background:rgba(230,162,60,.16);color:#e6a23c}
+  html.dark .badge-info{background:rgba(144,147,153,.16);color:#a3a6ad}
+  html.dark .badge-danger{background:rgba(245,108,108,.16);color:#f56c6c}
+
+  /* ============ Ant Design Pro 风格增强 ============ */
+  /* 侧栏选中项左侧蓝色竖条 */
+  .el-menu .el-menu-item.is-active { position: relative; }
+  .el-menu .el-menu-item.is-active::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: #1890ff; border-radius: 0 2px 2px 0;
+  }
+  /* 主题切换按钮：带文字，明显可见 */
+  .theme-toggle {
+    display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px;
+    border: 1px solid #1890ff; border-radius: 4px; background: transparent; color: #1890ff;
+    font-size: 13px; font-weight: 500; cursor: pointer; transition: all .2s; font-family: inherit;
+  }
+  .theme-toggle:hover { background: #1890ff; color: #fff; }
+  .theme-svg { width: 16px; height: 16px; flex-shrink: 0; }
+  html.dark .theme-toggle { border-color: #40a9ff; color: #40a9ff; }
+  html.dark .theme-toggle:hover { background: #1890ff; color: #fff; }
+  /* Pro 页头 */
+  .pro-page-header { margin-bottom: 14px; }
+  .pro-page-title {
+    font-size: 20px; font-weight: 600; color: var(--app-text); line-height: 1.4;
+    padding-left: 12px; position: relative;
+  }
+  .pro-page-title::before {
+    content: ''; position: absolute; left: 0; top: 3px; bottom: 3px; width: 4px;
+    background: #1890ff; border-radius: 2px;
+  }
+  .pro-page-desc { margin-top: 4px; padding-left: 12px; font-size: 13px; color: var(--app-text-sec); }
+  /* 司机端：发车单状态流程条 */
+  .drv-flow { display:flex; align-items:center; gap:0; background:var(--app-card); border:1px solid var(--app-border);
+    border-radius:4px; padding:16px 20px; margin-bottom:14px; box-shadow:var(--app-shadow); }
+  .drv-step { display:flex; align-items:center; gap:10px; flex:1; }
+  .drv-step .num { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:600; background:var(--app-tag-bg); color:var(--app-text-sec); border:1px solid var(--app-tag-border); flex-shrink:0; }
+  .drv-step .txt b { display:block; font-size:13px; color:var(--app-text-sub); }
+  .drv-step .txt small { display:block; font-size:11px; color:var(--app-text-sec); margin-top:2px; }
+  .drv-step.done .num { background:#67c23a; color:#fff; border-color:#67c23a; }
+  .drv-step.done .txt b { color:var(--app-text); }
+  .drv-step.active .num { background:#1890ff; color:#fff; border-color:#1890ff; box-shadow:0 0 0 4px rgba(24,144,255,.15); }
+  .drv-step.active .txt b { color:#1890ff; }
+  .drv-arrow { color:var(--app-text-sec); font-size:16px; margin:0 12px; flex-shrink:0; }
+  .drv-meta { display:flex; flex-wrap:wrap; gap:20px; font-size:12px; color:var(--app-text-sub); margin-bottom:14px; }
+  .drv-meta b { color:var(--app-text); font-weight:600; }
+  /* 司机端：任务行 */
+  .drv-card { background:var(--app-card); border:1px solid var(--app-border); border-radius:4px;
+    box-shadow:var(--app-shadow); margin-bottom:14px; overflow:hidden; }
+  .drv-card-hd { padding:12px 16px; border-bottom:1px solid var(--app-border); display:flex; align-items:center;
+    justify-content:space-between; font-size:14px; font-weight:600; color:var(--app-text); }
+  .drv-card-hd .hint { font-size:12px; font-weight:400; color:var(--app-text-sec); }
+  .drv-row { display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--app-border); flex-wrap:wrap; }
+  .drv-row:last-child { border-bottom:none; }
+  .drv-row.done { opacity:.6; }
+  .drv-idx { width:26px; height:26px; border-radius:50%; background:var(--app-tag-bg); color:var(--app-text-sub);
+    display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0; }
+  .drv-main { flex:1; min-width:220px; }
+  .drv-main .l1 { font-size:13px; color:var(--app-text); font-weight:600; }
+  .drv-main .l2 { font-size:12px; color:var(--app-text-sec); margin-top:3px; }
+  .drv-ops { display:flex; align-items:center; gap:8px; }
+  .drv-badge { font-size:11px; padding:2px 8px; border-radius:10px; white-space:nowrap; }
+  .drv-badge.ok { background:#e9f8f0; color:#67c23a; }
+  .drv-badge.wait { background:var(--app-tag-bg); color:var(--app-text-sec); }
+  /* 工作台：结算业务链 */
+  .chain-grid { display:flex; align-items:stretch; padding:16px 8px 6px; overflow-x:auto; }
+  .chain-node { position:relative; flex:1; min-width:130px; display:flex; flex-direction:column; align-items:center;
+    gap:6px; padding:6px 8px; cursor:pointer; border-radius:6px; transition:background .15s; }
+  .chain-node:hover { background:var(--app-menu-hover-bg); }
+  .chain-ico { width:42px; height:42px; border-radius:10px; background:var(--app-menu-active-bg); color:#1890ff;
+    display:flex; align-items:center; justify-content:center; font-size:21px; }
+  .chain-txt { text-align:center; }
+  .chain-txt b { display:block; font-size:13px; color:var(--app-text); }
+  .chain-txt small { display:block; font-size:11px; color:var(--app-text-sec); margin-top:2px; }
+  .chain-count { font-size:12px; color:#1890ff; font-weight:600; }
+  .chain-arrow { position:absolute; right:-7px; top:32px; color:var(--app-text-sec); font-size:15px; z-index:1; }
+  /* ===== 移动端预览：手机外壳 + 九宫格 ===== */
+  .mobile-stage { display:flex; align-items:flex-start; justify-content:center; gap:40px; padding:24px 0 40px; flex-wrap:wrap; }
+  .phone {
+    width:340px; height:700px; border-radius:44px; background:linear-gradient(160deg,#2b2b2b,#111);
+    padding:12px; box-shadow:0 18px 50px rgba(0,0,0,.28), 0 0 0 2px rgba(255,255,255,.06) inset;
+    position:relative; flex-shrink:0;
+  }
+  .phone::before { /* 侧边按键 */
+    content:''; position:absolute; right:-3px; top:150px; width:3px; height:56px; border-radius:3px; background:#3a3a3a;
+  }
+  .phone-screen {
+    width:100%; height:100%; border-radius:34px; overflow:hidden; background:#f4f6fa;
+    display:flex; flex-direction:column; position:relative;
+  }
+  html.dark .phone-screen { background:#101318; }
+  .phone-notch {
+    position:absolute; top:0; left:50%; transform:translateX(-50%); width:120px; height:24px;
+    background:#111; border-radius:0 0 16px 16px; z-index:6;
+  }
+  .phone-notch::after { content:''; position:absolute; right:26px; top:8px; width:7px; height:7px; border-radius:50%; background:#2c2c2c; }
+  .status-bar {
+    height:40px; display:flex; align-items:flex-end; justify-content:space-between;
+    padding:0 22px 4px; font-size:12px; font-weight:600; color:#1a1a1a; flex-shrink:0;
+  }
+  html.dark .status-bar { color:#e8e8e8; }
+  .status-bar .sig { display:flex; align-items:center; gap:4px; }
+  .status-bar .bat { width:22px; height:11px; border:1px solid currentColor; border-radius:3px; position:relative; }
+  .status-bar .bat::after { content:''; position:absolute; left:1px; top:1px; bottom:1px; width:14px; background:currentColor; border-radius:1px; }
+  .m-header {
+    padding:14px 20px 20px; color:#fff;
+    background:linear-gradient(135deg,#1890ff,#0050b3);
+  }
+  .m-header .hi { font-size:13px; opacity:.85; }
+  .m-header .nm { font-size:20px; font-weight:700; margin-top:2px; }
+  .m-header .sub { font-size:11px; opacity:.75; margin-top:6px; letter-spacing:.5px; }
+  .m-grid {
+    flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:6px 4px;
+    padding:18px 12px; align-content:start; overflow-y:auto;
+  }
+  .m-app {
+    display:flex; flex-direction:column; align-items:center; gap:8px; padding:12px 4px 14px;
+    border-radius:14px; cursor:pointer; transition:background .15s, transform .12s; position:relative;
+  }
+  .m-app:hover { background:rgba(24,144,255,.08); }
+  .m-app:active { transform:scale(.94); }
+  .m-app .ico {
+    width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center;
+    font-size:25px; position:relative; box-shadow:0 4px 10px rgba(0,0,0,.08);
+  }
+  .m-app .ico .bdg {
+    position:absolute; top:-4px; right:-4px; min-width:17px; height:17px; padding:0 4px;
+    background:#f5222d; color:#fff; font-size:10px; line-height:17px; border-radius:9px;
+    text-align:center; font-weight:600; box-shadow:0 0 0 2px #f4f6fa;
+  }
+  html.dark .m-app .ico .bdg { box-shadow:0 0 0 2px #101318; }
+  .m-app .lb { font-size:12px; color:#333; font-weight:500; }
+  html.dark .m-app .lb { color:#d8d8d8; }
+  .m-tabbar {
+    height:58px; display:flex; align-items:center; justify-content:space-around; flex-shrink:0;
+    border-top:1px solid rgba(0,0,0,.06); background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+  }
+  html.dark .m-tabbar { background:rgba(30,30,30,.92); border-top-color:rgba(255,255,255,.08); }
+  .m-tab { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10px; color:#8c8c8c; }
+  .m-tab.on { color:#1890ff; }
+  .m-tab .el-icon { font-size:19px; }
+  .m-home-bar { position:absolute; bottom:7px; left:50%; transform:translateX(-50%); width:120px; height:4px; border-radius:3px; background:rgba(0,0,0,.22); z-index:7; }
+  html.dark .m-home-bar { background:rgba(255,255,255,.3); }
+  .mobile-side { width:300px; padding-top:20px; }
+  .mobile-side h4 { font-size:15px; color:var(--app-text); margin:0 0 10px; }
+  .mobile-side p { font-size:13px; line-height:1.9; color:var(--app-text-sub); margin:0 0 14px; }
+  .mobile-side .tip { background:var(--app-muted); border-left:3px solid #1890ff; padding:10px 12px; border-radius:4px; font-size:12px; color:var(--app-text-sub); line-height:1.8; }
+
+  /* ===== 手机内 APP 子页面（九宫格点进去是手机里的页面，不跳 PC 页） ===== */
+  .m-page { flex:1; display:flex; flex-direction:column; min-height:0; background:#f4f6fa; }
+  html.dark .m-page { background:#101318; }
+  .m-page-hd { height:44px; display:flex; align-items:center; gap:8px; padding:0 12px; background:#fff;
+    border-bottom:1px solid rgba(0,0,0,.06); flex-shrink:0; }
+  html.dark .m-page-hd { background:#1b1f26; border-bottom-color:rgba(255,255,255,.08); }
+  .m-back { display:flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px;
+    color:#1890ff; cursor:pointer; font-size:15px; flex-shrink:0; }
+  .m-back:active { background:rgba(24,144,255,.12); }
+  .m-page-hd .tt { flex:1; font-size:14px; font-weight:600; color:#1a1a1a; }
+  html.dark .m-page-hd .tt { color:#e8e8e8; }
+  .m-page-hd .ct { font-size:11px; color:#8c8c8c; }
+  .m-page-body { flex:1; overflow-y:auto; padding:10px 10px 14px; }
+  .m-card { background:#fff; border-radius:10px; padding:10px 12px; margin-bottom:8px; box-shadow:0 1px 4px rgba(0,0,0,.05); }
+  html.dark .m-card { background:#1b1f26; box-shadow:none; }
+  .m-card-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+  .m-card-hd .t { font-size:12.5px; font-weight:600; color:#1a1a1a; letter-spacing:.2px; }
+  html.dark .m-card-hd .t { color:#e8e8e8; }
+  .m-card-hd .el-tag { flex-shrink:0; }
+  .m-line { display:flex; justify-content:space-between; gap:10px; font-size:11.5px; padding:2px 0; }
+  .m-line span { color:#8c8c8c; flex-shrink:0; }
+  .m-line b { color:#333; font-weight:500; text-align:right; word-break:break-all; }
+  html.dark .m-line b { color:#d0d0d0; }
+  .m-line b.money { color:#fa541c; font-weight:600; }
+  .m-empty { text-align:center; padding:44px 0; color:#8c8c8c; font-size:12px; }
+  .m-sheet { background:linear-gradient(135deg,#1890ff,#0050b3); border-radius:10px; padding:12px 14px; color:#fff; margin-bottom:10px; }
+  .m-sheet .no { font-size:13.5px; font-weight:700; }
+  .m-sheet .me { font-size:11px; opacity:.86; margin-top:4px; }
+  .m-steps { display:flex; gap:6px; margin-top:10px; }
+  .m-steps .s { flex:1; text-align:center; font-size:10px; padding:3px 0; border-radius:6px; background:rgba(255,255,255,.18); }
+  .m-steps .s.on { background:#fff; color:#1890ff; font-weight:600; }
+  .m-steps .s.dn { background:rgba(255,255,255,.55); color:#0050b3; }
+  .m-op-row { display:flex; gap:6px; margin-top:8px; }
+  .m-op { flex:1; height:26px; border-radius:14px; border:none; font-size:11.5px; cursor:pointer; background:#1890ff; color:#fff; }
+  .m-op:disabled { background:#d9d9d9; color:#fff; cursor:default; }
+  .m-op.ghost { background:rgba(24,144,255,.1); color:#1890ff; border:1px solid rgba(24,144,255,.35); }
+  .m-op.ok { background:#f6ffed; color:#52c41a; border:1px solid #b7eb8f; }
+  .m-hint { font-size:11px; color:#8c8c8c; margin:2px 2px 8px; }
+
+  /* ===== 证件资料上传 ===== */
+  .doc-subject { display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--app-muted);
+    border-left:3px solid #1890ff; border-radius:4px; font-size:13px; color:var(--app-text); margin-bottom:14px; }
+  .doc-subject b { font-weight:600; }
+  .doc-subject span { color:var(--app-text-sec); font-size:12px; }
+  .doc-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .doc-grid.two { grid-template-columns:repeat(2,1fr); }
+  .doc-item { border:1px solid var(--app-border); border-radius:6px; padding:10px; background:var(--app-card);
+    display:flex; flex-direction:column; }
+  .doc-item .hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .doc-item .hd .nm { font-size:13px; font-weight:600; color:var(--app-text); }
+  .doc-item .el-upload { width:100%; }
+  .doc-item .el-upload-dragger { padding:14px 8px !important; border-radius:6px !important; }
+  .doc-empty { color:var(--app-text-sec); font-size:12px; line-height:1.7; }
+  .doc-empty .el-icon { font-size:22px; color:#1890ff; }
+  .doc-empty .t { font-size:11px; opacity:.8; }
+  .doc-file { display:flex; flex-direction:column; align-items:center; gap:5px; }
+  .doc-file .fn { font-size:12px; color:var(--app-text); word-break:break-all; line-height:1.5; }
+  .doc-time { font-size:11px; color:var(--app-text-sec); }
+  .doc-del { margin-top:8px; align-self:flex-end; }
+  /* 统计卡片左侧色条 */
+  .stat-card { position: relative; overflow: hidden; }
+  .stat-stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+  /* 查询/操作按钮同行，不换行 */
+  .search-bar { flex-wrap: nowrap !important; align-items: center !important; }
+  .bar-divider { width: 1px; height: 20px; background: var(--app-border); margin: 0 4px; flex-shrink: 0; }
+  .toolbar { display: none !important; }
+  /* 卡片圆角统一、表格行高更舒展 */
+  .el-table th.el-table__cell { padding: 10px 0; }
+  .el-table td.el-table__cell { padding: 9px 0; }
+  .box, .card { border-radius: 4px; }
+  /* ================= 3PL 工作台（重做） ================= */
+  .stat-grid.six { grid-template-columns:repeat(6,1fr); gap:12px; }
+  .stat-grid.six .stat-card { padding:14px; gap:10px; }
+  .stat-grid.six .stat-ico { width:40px; height:40px; font-size:19px; }
+  .stat-grid.six .stat-info .label { font-size:12px; }
+  .stat-grid.six .stat-info .num { font-size:20px; }
+  .stat-grid.six .stat-info .trend { font-size:11px; }
+  .wb-quick { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-top:12px; }
+  .wb-quick .q { display:flex; align-items:center; gap:10px; background:var(--app-card); border:1px solid var(--app-border);
+    border-radius:4px; padding:11px 12px; cursor:pointer; transition:all .15s; box-shadow:var(--app-shadow); }
+  .wb-quick .q:hover { border-color:#1890ff; transform:translateY(-1px); }
+  .q-ico { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+  .q-txt { min-width:0; }
+  .q-txt b { display:block; font-size:12.5px; color:var(--app-text); white-space:nowrap; }
+  .q-txt small { display:block; font-size:10.5px; color:var(--app-text-sec); margin-top:2px; white-space:nowrap; }
+  .q-num { margin-left:auto; font-size:14px; font-weight:700; color:#1890ff; white-space:nowrap; }
+  .wb-row { display:grid; grid-template-columns:1.55fr 1fr; gap:14px; margin-top:14px; }
+  .wb-row.eq { grid-template-columns:1fr 1fr; }
+  .wb-list { padding:4px 16px 12px; }
+  .wb-item { display:flex; align-items:flex-start; gap:10px; padding:11px 0; border-bottom:1px dashed var(--app-border); }
+  .wb-item:last-child { border-bottom:none; }
+  .wb-item .no { font-size:12.5px; font-weight:600; color:var(--app-text); }
+  .wb-item .sub { font-size:11.5px; color:var(--app-text-sec); margin-top:3px; line-height:1.6; }
+  .wb-item .rt { margin-left:auto; text-align:right; flex-shrink:0; min-width:96px; }
+  .wb-item .rt b { font-size:13px; color:#1890ff; }
+  .wb-item .rt small { display:block; font-size:10.5px; color:var(--app-text-sec); margin-top:2px; }
+  .prog { height:6px; border-radius:3px; background:var(--app-tag-bg); overflow:hidden; margin-top:6px; }
+  .prog i { display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#1890ff,#40a9ff); }
+  .al-row { display:flex; gap:10px; padding:11px 0; border-bottom:1px dashed var(--app-border); }
+  .al-row:last-child { border-bottom:none; }
+  .al-badge { width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+  .al-main { flex:1; min-width:0; }
+  .al-main .l1 { font-size:12.5px; font-weight:600; color:var(--app-text); }
+  .al-main .l2 { font-size:11.5px; color:var(--app-text-sec); margin-top:3px; line-height:1.6; }
+  .al-dur { font-size:14px; font-weight:700; color:#f56c6c; white-space:nowrap; text-align:right; }
+  .al-dur small { display:block; font-size:10px; font-weight:400; color:var(--app-text-sec); margin-top:2px; }
+  .todo-item { display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px dashed var(--app-border); cursor:pointer; }
+  .todo-item:last-child { border-bottom:none; }
+  .todo-item:hover .tt { color:#1890ff; }
+  .todo-item .tt { font-size:12.5px; color:var(--app-text); }
+  .todo-item .ds { font-size:11px; color:var(--app-text-sec); margin-top:2px; }
+  .todo-item .cnt { margin-left:auto; font-size:13px; font-weight:700; color:#f56c6c; white-space:nowrap; }
+  .rank-row { display:flex; align-items:center; gap:10px; padding:9px 0; }
+  .rank-row .nm { width:56px; font-size:12.5px; color:var(--app-text); flex-shrink:0; }
+  .rank-bar { flex:1; height:8px; border-radius:4px; background:var(--app-tag-bg); overflow:hidden; }
+  .rank-bar i { display:block; height:100%; border-radius:4px; }
+  .rank-row .amt { width:96px; text-align:right; font-size:12.5px; font-weight:600; color:var(--app-text); }
+
+  /* ================= 单据详情（大弹窗 + 页签） ================= */
+  .detail-dlg .el-dialog__body { padding-top:4px; max-height:68vh; overflow-y:auto; }
+  .dt-head { background:var(--app-muted); border:1px solid var(--app-border); border-left:3px solid #1890ff;
+    border-radius:4px; padding:12px 14px; margin-bottom:10px; }
+  .dt-top { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .dt-no { font-size:15px; font-weight:700; color:var(--app-text); letter-spacing:.3px; }
+  .dt-kpis { display:flex; flex-wrap:wrap; gap:6px 26px; margin-top:9px; }
+  .dt-kpis .kpi { font-size:12px; }
+  .dt-kpis .kpi span { color:var(--app-text-sec); margin-right:6px; }
+  .dt-kpis .kpi b { color:var(--app-text); font-weight:600; }
+  .dt-sum { display:flex; gap:26px; flex-wrap:wrap; padding:10px 14px; background:var(--app-muted);
+    border-radius:4px; margin-top:10px; font-size:12.5px; color:var(--app-text-sub); }
+  .dt-sum b { color:var(--app-text); font-weight:600; }
+  /* 列表内“联系人 / 电话”双行单元 */
+  .cell-contact { display:flex; flex-direction:column; line-height:1.35; }
+  .cell-contact b { font-weight:600; font-size:12.5px; color:var(--app-text); }
+  .cell-contact small { font-size:11px; color:var(--app-text-sec); letter-spacing:.2px; }
+  /* 详情顶部：提货 → 配送 地址条 */
+  .dt-addr { display:flex; align-items:stretch; gap:10px; margin-top:10px; padding:9px 12px;
+    background:var(--app-card); border:1px solid var(--app-border); border-radius:6px; }
+  .dt-addr .pt { flex:1; min-width:0; }
+  .dt-addr .pt .lb { font-size:11px; color:var(--app-text-sec); }
+  .dt-addr .pt .ad { font-size:12px; color:var(--app-text-sub); margin-top:2px; line-height:1.45; }
+  .dt-addr .pt .ct { font-size:11.5px; color:var(--app-text-sec); margin-top:3px; }
+  .dt-addr .pt .ct b { color:var(--app-text); font-weight:600; margin-right:6px; }
+  .dt-addr .ar { display:flex; align-items:center; color:#1890ff; font-size:15px; padding:0 2px; }
+  /* 收发货信息页签：发货 / 收货 双卡 */
+  .dt-contact { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .dt-cc { border:1px solid var(--app-border); border-radius:8px; overflow:hidden; }
+  .dt-cc-hd { display:flex; align-items:center; justify-content:space-between; padding:8px 12px;
+    font-size:12.5px; font-weight:600; border-bottom:1px solid var(--app-border); }
+  .dt-cc-hd.send { background:rgba(82,196,26,.10); color:#389e0d; }
+  .dt-cc-hd.recv { background:rgba(24,144,255,.10); color:#1677ff; }
+  .dt-cc-hd .no { font-size:11px; font-weight:500; color:var(--app-text-sec); }
+  .dt-cc-bd { padding:2px 12px 8px; }
+  .dt-cc-row { display:flex; gap:10px; padding:7px 0; font-size:12px; border-bottom:1px dashed var(--app-border); }
+  .dt-cc-row:last-child { border-bottom:0; }
+  .dt-cc-row .k { width:58px; flex:0 0 58px; color:var(--app-text-sec); }
+  .dt-cc-row .v { flex:1; min-width:0; color:var(--app-text-sub); line-height:1.5; }
+  .dt-cc-row .v b { color:var(--app-text); font-weight:600; }
+  .dt-tel { color:#1677ff; font-weight:600; letter-spacing:.4px; }
+  /* 逐票收发货表：地址允许换行完整显示 */
+  .dt-ct-table td .cell { white-space:normal !important; word-break:break-all; line-height:1.5; overflow:visible; }
+  .dt-ct-table td { padding:6px 0; }
+  .dt-ct-note { margin-bottom:8px; padding:7px 11px; font-size:11.5px; line-height:1.6; color:var(--app-text-sub);
+    background:rgba(24,144,255,.08); border-left:3px solid #1890ff; border-radius:3px; }
+  .dt-win { display:inline-block; padding:0 6px; border-radius:3px; background:rgba(250,140,22,.12); color:#d46b08; font-size:11px; }
+  .dt-track { padding:4px 2px; }
+  .tk-node { display:flex; gap:12px; padding-bottom:16px; position:relative; }
+  .tk-node:last-child { padding-bottom:0; }
+  .tk-node::before { content:''; position:absolute; left:7px; top:18px; bottom:0; width:2px; background:var(--app-border); }
+  .tk-node:last-child::before { display:none; }
+  .tk-dot { width:16px; height:16px; border-radius:50%; border:3px solid var(--app-border); background:var(--app-card); flex-shrink:0; margin-top:2px; z-index:1; }
+  .tk-node.done .tk-dot { border-color:#52c41a; background:#52c41a; }
+  .tk-node.active .tk-dot { border-color:#1890ff; background:#fff; box-shadow:0 0 0 4px rgba(24,144,255,.16); }
+  .tk-txt .t1 { font-size:12.5px; font-weight:600; color:var(--app-text); }
+  .tk-txt .t2 { font-size:11.5px; color:var(--app-text-sec); margin-top:2px; }
+  .tk-txt .t3 { font-size:11px; color:var(--app-text-sec); margin-top:2px; }
+
+  /* ================= 单据查询 / 车辆轨迹 ================= */
+  .tk-searchbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:16px 18px; }
+  .tk-chips { display:flex; gap:8px; flex-wrap:wrap; padding:0 18px 14px; }
+  .tk-chip { font-size:12px; padding:3px 10px; border-radius:12px; border:1px solid var(--app-tag-border);
+    background:var(--app-tag-bg); color:var(--app-text-sub); cursor:pointer; }
+  .tk-chip:hover { border-color:#1890ff; color:#1890ff; }
+  .tk-hero { display:grid; grid-template-columns:1.15fr 1fr; gap:14px; margin-top:14px; }
+  .tk-map { position:relative; height:280px; border-radius:4px; overflow:hidden; background:#edf3fb; border:1px solid var(--app-border); }
+  html.dark .tk-map { background:#131a23; }
+  .tk-map svg { width:100%; height:100%; display:block; }
+  .tk-cur { position:absolute; left:10px; top:10px; background:rgba(24,144,255,.94); color:#fff; font-size:11.5px;
+    padding:5px 10px; border-radius:4px; box-shadow:0 2px 8px rgba(0,0,0,.18); }
+  .tk-legend { position:absolute; right:10px; bottom:10px; background:var(--app-card); border:1px solid var(--app-border);
+    border-radius:4px; padding:6px 9px; font-size:11px; color:var(--app-text-sub); line-height:1.8; }
+  .tk-legend i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
+  .tk-prog { margin-top:10px; }
+  .tk-prog .bar { height:8px; border-radius:4px; background:var(--app-tag-bg); overflow:hidden; }
+  .tk-prog .bar i { display:block; height:100%; background:linear-gradient(90deg,#1890ff,#40a9ff); }
+  .tk-prog .meta { display:flex; justify-content:space-between; font-size:11.5px; color:var(--app-text-sec); margin-top:6px; }
+  .tk-od { display:flex; align-items:center; gap:12px; padding:12px 14px; background:var(--app-muted); border-radius:4px; margin-bottom:12px; }
+  .tk-od .pt { text-align:center; }
+  .tk-od .pt b { display:block; font-size:12.5px; color:var(--app-text); }
+  .tk-od .pt small { display:block; font-size:10.5px; color:var(--app-text-sec); margin-top:2px; }
+  .tk-od .pt .who { font-size:11px; color:var(--app-text-sub); margin-top:3px; white-space:nowrap; }
+  .tk-od .pt .who b { display:inline; font-weight:600; margin-right:4px; }
+  .tk-od .ln { flex:1; height:2px; background:linear-gradient(90deg,#1890ff,#69c0ff); position:relative; min-width:40px; }
+  .tk-od .ln::after { content:''; position:absolute; right:0; top:-3px; border-left:6px solid #69c0ff; border-top:4px solid transparent; border-bottom:4px solid transparent; }
+  .tk-od .ln em { position:absolute; left:50%; top:-20px; transform:translateX(-50%); font-size:10.5px;
+    color:var(--app-text-sec); font-style:normal; white-space:nowrap; }
+
+  /* ================= 停车超时预警 ================= */
+  .rule-box { display:grid; grid-template-columns:1.3fr 1fr; gap:14px; padding:16px 18px 0; }
+  .rule-main { background:var(--app-muted); border-left:3px solid #f5222d; border-radius:4px; padding:12px 14px;
+    font-size:12.5px; line-height:1.9; color:var(--app-text-sub); }
+  .rule-main b { color:var(--app-text); }
+  .rule-calc { background:var(--app-muted); border:1px dashed var(--app-border); border-radius:4px; padding:12px 14px;
+    font-size:12px; color:var(--app-text-sub); line-height:1.9; }
+  .rule-calc .f { font-family:ui-monospace,Menlo,Consolas,monospace; color:#1890ff; font-size:12px; }
+  .alert-kpi { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; padding:14px 18px 0; }
+  .alert-kpi .a { background:var(--app-muted); border-radius:4px; padding:11px 13px; }
+  .alert-kpi .a small { font-size:11.5px; color:var(--app-text-sec); }
+  .alert-kpi .a b { display:block; font-size:19px; font-weight:700; color:var(--app-text); margin-top:3px; }
+  .dur-box { font-size:12.5px; }
+  .dur-box b { color:#f56c6c; font-size:13px; }
+  .dur-box small { display:block; font-size:10.5px; color:var(--app-text-sec); margin-top:2px; }
+
+  /* 司机端运费卡 */
+  .drv-fee { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px; }
+  .drv-fee .f-item { background:var(--app-card); border:1px solid var(--app-border); border-left:3px solid #1890ff;
+    border-radius:4px; padding:10px 14px; box-shadow:var(--app-shadow); }
+  .drv-fee .f-item span { display:block; font-size:11.5px; color:var(--app-text-sec); }
+  .drv-fee .f-item b { display:block; font-size:16px; color:var(--app-text); margin-top:4px; }
+  @media (max-width:1500px) {
+    .stat-grid.six { grid-template-columns:repeat(3,1fr); }
+    .wb-quick { grid-template-columns:repeat(3,1fr); }
+  }
+  @media (max-width:1100px) {
+    .stat-grid.six { grid-template-columns:repeat(2,1fr); }
+    .wb-quick { grid-template-columns:repeat(2,1fr); }
+    .wb-row, .wb-row.eq, .tk-hero, .rule-box, .drv-fee { grid-template-columns:1fr; }
+    .alert-kpi { grid-template-columns:repeat(2,1fr); }
+  }
+
+  /* ================= 工作台：1080 屏高一屏适配（不翻页） ================= */
+  @media (max-height: 1200px) {
+    .dash { height:100%; display:flex; flex-direction:column; min-height:0; justify-content:space-between; }
+    .dash > .stat-grid, .dash > .wb-quick, .dash > .wb-row { flex:none; }
+    .dash > .chart-grid { flex:1 1 auto; min-height:150px; max-height:320px; margin-bottom:0; }
+    .dash > .chart-grid > .card { display:flex; flex-direction:column; min-height:0; }
+    .dash > .chart-grid .card-hd { flex:none; }
+    .dash > .chart-grid .card-bd { flex:1 1 auto; min-height:0; display:flex; }
+    .dash > .chart-grid .chart { flex:1 1 auto; height:auto; min-height:110px; }
+    .dash > .pro-page-header { margin-bottom: 8px; }
+    .dash .pro-page-title { font-size: 19px; }
+    .dash .pro-page-desc { font-size: 11.5px; margin-top: 1px; }
+    .dash .stat-grid.six { gap: 10px; }
+    .dash .stat-grid.six .stat-card { padding: 8px 12px; gap: 9px; }
+    .dash .stat-grid.six .stat-ico { width: 34px; height: 34px; font-size: 16px; }
+    .dash .stat-grid.six .stat-info .label { font-size: 11.5px; }
+    .dash .stat-grid.six .stat-info .num { font-size: 18px; line-height: 1.25; }
+    .dash .stat-grid.six .stat-info .trend { font-size: 10.5px; }
+    .dash .wb-quick { margin-top: 8px; gap: 8px; }
+    .dash .wb-quick .q { padding: 6px 10px; gap: 8px; }
+    .dash .q-ico { width: 26px; height: 26px; font-size: 14px; border-radius: 6px; }
+    .dash .q-txt b { font-size: 12px; }
+    .dash .q-txt small { font-size: 10px; margin-top: 1px; }
+    .dash .q-num { font-size: 13px; }
+    .dash .wb-row, .dash .chart-grid { margin-top: 8px; gap: 10px; }
+    .dash .card-hd { padding: 8px 14px; }
+    .dash .card-hd .title { font-size: 13.5px; }
+    .dash .card-bd { padding: 6px 12px; }
+    .dash .wb-list { padding: 2px 14px 6px; }
+    .dash .wb-item, .dash .al-row, .dash .todo-item { padding: 5px 0; }
+    .dash .wb-row .card-hd { padding: 7px 14px; }
+    .dash .wb-row .card-hd .title, .dash .chart-grid .card-hd .title { font-size: 13px; }
+    .dash .wb-item .no { font-size: 12px; }
+    .dash .wb-item .sub { font-size: 11px; margin-top: 1px; line-height: 1.45; }
+    .dash .wb-item .rt b { font-size: 12.5px; }
+    .dash .prog { height: 5px; margin-top: 4px; }
+    .dash .al-badge { width: 26px; height: 26px; font-size: 13px; border-radius: 6px; }
+    .dash .al-main .l1 { font-size: 12px; }
+    .dash .al-main .l2 { font-size: 11px; margin-top: 1px; line-height: 1.4;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dash .al-dur { font-size: 13px; }
+    .dash .al-dur small { font-size: 9.5px; margin-top: 1px; }
+    .dash .todo-item .tt { font-size: 12px; }
+    .dash .todo-item .ds { font-size: 10.5px; margin-top: 1px; overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap; }
+    .dash .todo-item .cnt { font-size: 12.5px; }
+    .dash .rank-row { padding: 6px 0; }
+    .dash .rank-row .nm { font-size: 12px; }
+    .dash .rank-bar { height: 7px; }
+    .dash .rank-row .amt { font-size: 12px; }
+    .dash > .chart-grid .chart { min-height:118px; }
+  }
+
+  @media (max-height: 1010px) {
+    .dash > .pro-page-header { margin-bottom: 6px; }
+    .dash .pro-page-desc { display: none; }
+    .dash .stat-grid.six .stat-card { padding: 7px 10px; gap: 8px; }
+    .dash .stat-grid.six .stat-ico { width: 30px; height: 30px; font-size: 15px; }
+    .dash .stat-grid.six .stat-info .num { font-size: 17px; }
+    .dash .wb-quick { margin-top: 7px; gap: 7px; }
+    .dash .wb-quick .q { padding: 5px 9px; gap: 7px; }
+    .dash .q-ico { width: 24px; height: 24px; font-size: 13px; }
+    .dash .wb-row, .dash .chart-grid { margin-top: 7px; }
+    .dash .wb-item, .dash .al-row, .dash .todo-item { padding: 4px 0; }
+    .dash .rank-row { padding: 4px 0; }
+    .dash .card-hd { padding: 6px 12px; }
+    .dash > .chart-grid { min-height:130px; }
+    .dash > .chart-grid .chart { min-height:96px; }
+    .dash .card-bd { padding: 5px 10px; }
+  }
+</style>
+
+</head>
+<body>
+<div id="app">
+  <div class="layout">
+    <aside class="sidebar" :class="{ collapsed: collapsed }">
+      <div class="logo">
+        <div class="mark"><el-icon><Van /></el-icon></div>
+        <div class="txt">TMS运输系统</div>
+      </div>
+      <div class="menu-scroll">
+        <el-menu :default-active="currentPage" :collapse="collapsed" :collapse-transition="false" @select="goPage">
+          <template v-for="group in menuGroups" :key="group.title">
+            <el-sub-menu v-if="group.children" :index="group.title">
+              <template #title>
+                <el-icon><component :is="group.icon"></component></el-icon>
+                <span>{{ group.title }}</span>
+              </template>
+              <el-menu-item v-for="item in group.children" :key="item.key" :index="item.key">{{ item.title }}</el-menu-item>
+            </el-sub-menu>
+            <el-menu-item v-else :index="group.key">
+              <el-icon><component :is="group.icon"></component></el-icon>
+              <span>{{ group.title }}</span>
+            </el-menu-item>
+          </template>
+        </el-menu>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="header">
+        <div class="fold-btn" @click="collapsed = !collapsed">
+          <el-icon><component :is="collapsed ? 'Expand' : 'Fold'"></component></el-icon>
+        </div>
+        <div class="crumb">
+          <el-breadcrumb separator="/">
+            <el-breadcrumb-item>首页</el-breadcrumb-item>
+            <el-breadcrumb-item>{{ currentTitle }}</el-breadcrumb-item>
+          </el-breadcrumb>
+        </div>
+        <div class="header-right">
+          <button class="theme-toggle" @click="toggleTheme" :title="appTheme === 'dark' ? '切换为高亮主题' : '切换为暗黑主题'">
+            <svg v-if="appTheme === 'dark'" class="theme-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+            </svg>
+            <svg v-else class="theme-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span>{{ appTheme === 'dark' ? '高亮' : '暗黑' }}</span>
+          </button>
+          <div class="user">
+            <div class="avatar">管</div>
+            <span class="user-name">系统管理员</span>
+            <el-icon><arrow-down></arrow-down></el-icon>
+          </div>
+        </div>
+      </header>
+
+      <div class="tags">
+        <span class="tag" :class="{ active: currentPage === t.key }" v-for="t in tags" :key="t.key" @click="goPage(t.key)" @contextmenu.prevent="openTagMenu($event, t)">
+          {{ t.title }}
+          <span v-if="t.key !== 'dashboard'" class="close" @click.stop="closeTag(t.key)"><el-icon><Close /></el-icon></span>
+        </span>
+      </div>
+      <div v-if="tagMenu.visible" class="ctx-mask" @click="closeTagMenu" @contextmenu.prevent="closeTagMenu">
+        <div class="tag-context-menu" :style="{ left: tagMenu.x + 'px', top: tagMenu.y + 'px' }" @click.stop>
+          <div class="ctx-item" :class="{ disabled: tags.length <= 1 }" @click="closeOtherTags">关闭其他</div>
+          <div class="ctx-item" :class="{ disabled: tags.length <= 1 }" @click="closeAllTags">关闭全部</div>
+          <div class="ctx-sep"></div>
+          <div class="ctx-item" :class="{ disabled: tagMenu.index >= tags.length - 1 }" @click="closeTagsRight">关闭右侧</div>
+        </div>
+      </div>
+
+      <main class="content">
+        <div v-if="currentPage === 'dashboard'" key="dashboard" class="dash">
+          <div class="pro-page-header">
+            <div class="pro-page-title">工作台</div>
+            <div class="pro-page-desc">三方物流运营驾驶舱 · 接单 / 集拼 / 在途 / 回单 / 应收应付 全链路</div>
+          </div>
+
+          <div class="stat-grid six">
+            <div class="stat-card" v-for="s in kpis" :key="s.label">
+              <div class="stat-stripe" :style="{ background: s.color }"></div>
+              <div class="stat-ico" :style="{ background: s.bg, color: s.color }">
+                <el-icon><component :is="s.icon"></component></el-icon>
+              </div>
+              <div class="stat-info">
+                <div class="label">{{ s.label }}</div>
+                <div class="num">{{ s.num }}</div>
+                <div class="trend">{{ s.note }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wb-quick">
+            <div class="q" v-for="q in quickEntries" :key="q.title" @click="goPage(q.page)">
+              <div class="q-ico" :style="{ background:q.bg, color:q.color }"><el-icon><component :is="q.icon"></component></el-icon></div>
+              <div class="q-txt"><b>{{ q.title }}</b><small>{{ q.sub }}</small></div>
+              <div class="q-num">{{ q.num }}</div>
+            </div>
+          </div>
+
+          <div class="wb-row">
+            <div class="card">
+              <div class="card-hd"><span class="title">在途运力监控</span>
+                <el-link type="primary" @click="goPage('dispatch')">全部发车单 →</el-link></div>
+              <div class="wb-list">
+                <div class="wb-item" v-for="r in wbFleet" :key="r.id" @click="goPage('dispatch')" style="cursor:pointer">
+                  <div style="flex:1;min-width:0">
+                    <div class="no">{{ r.truckPlate }} · {{ r.driverName }}
+                      <span style="font-weight:400;color:var(--app-text-sec);font-size:11.5px;margin-left:8px">{{ r.id }}</span>
+                    </div>
+                    <div class="sub">{{ r.route }} · {{ r.stop }} · {{ r.custCnt }} 个客户 / {{ r.orderCnt }} 票</div>
+                    <div class="prog"><i :style="{ width: r.pct + '%' }"></i></div>
+                  </div>
+                  <div class="rt"><b>{{ r.pct }}%</b><small>{{ r.statusName }} · ETA {{ r.eta }}</small></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><span class="title">异常预警 · 停车超 2 小时</span>
+                <el-link type="danger" @click="goPage('alert')">全部 {{ alertRows.length }} 条 →</el-link></div>
+              <div class="wb-list">
+                <div class="al-row" v-for="a in alertTop" :key="a.id">
+                  <div class="al-badge" style="background:#fff1f0;color:#f5222d"><el-icon><warning-filled></warning-filled></el-icon></div>
+                  <div class="al-main">
+                    <div class="l1">{{ a.plate }} · {{ a.driver }}</div>
+                    <div class="l2">{{ a.addr }} · {{ a.parkFrom.slice(5) }} 停车至今（已剔除 0-4 点）</div>
+                  </div>
+                  <div class="al-dur">{{ a.minText }}<small>超 {{ ((a.minutes - 120) / 60).toFixed(1) }} 小时</small></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-grid">
+            <div class="card">
+              <div class="card-hd"><span class="title">近 7 日应收 / 应付 / 毛利</span>
+                <span style="font-size:11.5px;color:var(--app-text-sec)">毛利 = 客户运费 − 司机运费</span></div>
+              <div class="card-bd"><div ref="trendChart" class="chart"></div></div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><span class="title">行业收入结构</span></div>
+              <div class="card-bd"><div ref="pieChart" class="chart"></div></div>
+            </div>
+          </div>
+
+          <div class="wb-row eq">
+            <div class="card">
+              <div class="card-hd"><span class="title">今日待办</span>
+                <span style="font-size:11.5px;color:var(--app-text-sec)">点击直达处理</span></div>
+              <div class="wb-list">
+                <div class="todo-item" v-for="t in todoList" :key="t.title" @click="goPage(t.page)">
+                  <el-icon :style="{ color:t.color, fontSize:'16px' }"><component :is="t.icon"></component></el-icon>
+                  <div><div class="tt">{{ t.title }}</div><div class="ds">{{ t.desc }}</div></div>
+                  <div class="cnt">{{ t.num }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><span class="title">客户应收 TOP5（本月）</span>
+                <el-link type="primary" @click="goPage('bill')">月度账单 →</el-link></div>
+              <div class="wb-list">
+                <div class="rank-row" v-for="c in custTop" :key="c.name">
+                  <div class="nm">{{ c.name }}</div>
+                  <div class="rank-bar"><i :style="{ width: (c.amt / custTopMax * 100) + '%', background:c.color }"></i></div>
+                  <div class="amt">¥{{ (c.amt / 10000).toFixed(2) }}万</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 移动端预览：手机壳 + 九宫格 -->
+        <div v-else-if="currentPage === 'mobile'" key="mobile">
+          <div class="pro-page-header">
+            <div class="pro-page-title">移动端预览</div>
+            <div class="pro-page-desc">司机/客户手机端入口 · 九宫格直达常用功能</div>
+          </div>
+          <div class="mobile-stage">
+            <div class="phone">
+              <div class="phone-notch"></div>
+              <div class="phone-screen">
+                <div class="status-bar">
+                  <span>9:41</span>
+                  <span class="sig"><span>5G</span><span class="bat"></span></span>
+                </div>
+
+                <!-- 首页：问候 + 九宫格 -->
+                <template v-if="mobileActive === 'home'">
+                  <div class="m-header">
+                    <div class="hi">下午好，陈师傅</div>
+                    <div class="nm">TMS 移动工作台</div>
+                    <div class="sub">今日 3 单待提货 · 2 单待配送</div>
+                  </div>
+                  <div class="m-grid">
+                    <div class="m-app" v-for="a in mobileApps" :key="a.key" @click="openMobileApp(a.key)">
+                      <div class="ico" :style="{ background: a.bg, color: a.color }">
+                        <el-icon><component :is="a.icon"></component></el-icon>
+                        <span v-if="a.badge" class="bdg">{{ a.badge }}</span>
+                      </div>
+                      <div class="lb">{{ a.title }}</div>
+                    </div>
+                  </div>
+                </template>
+
+                <!-- APP 子页面：留在手机内，不跳 PC 页面 -->
+                <div v-else class="m-page">
+                  <div class="m-page-hd">
+                    <span class="m-back" @click="closeMobileApp"><el-icon><arrow-left></arrow-left></el-icon></span>
+                    <span class="tt">{{ mobileApp ? mobileApp.title : '' }}</span>
+                    <span class="ct" v-if="mobileActive === 'driverApp'">{{ mobileDriverCount }}</span>
+                    <span class="ct" v-else>{{ mobileList.length }} 条</span>
+                  </div>
+
+                  <!-- 司机端 APP：手机内完成提货 / 发车 / 配送 -->
+                  <div v-if="mobileActive === 'driverApp'" class="m-page-body">
+                    <div class="m-sheet">
+                      <div class="no">发车单 {{ driverSheet.no }}</div>
+                      <div class="me">{{ driverSheet.plate }} · {{ driverSheet.driver }} · 3 票 / 2 客户</div>
+                      <div class="m-steps">
+                        <span class="s" :class="driverSheet.phase === 'pick' ? 'on' : (driverSheet.phase !== 'pick' ? 'dn' : '')">提货</span>
+                        <span class="s" :class="driverSheet.phase === 'deliver' ? 'on' : (driverSheet.phase === 'closed' ? 'dn' : '')">配送</span>
+                        <span class="s" :class="driverSheet.phase === 'closed' ? 'on' : ''">关单</span>
+                      </div>
+                    </div>
+
+                    <div class="m-card">
+                      <div class="m-card-hd"><span class="t">本趟运费</span>
+                        <el-tag size="small" effect="light" type="warning">{{ driverSheet.fee.status }}</el-tag></div>
+                      <div class="m-line"><span>应付运费</span><b class="money">¥{{ driverSheet.fee.amount }}</b></div>
+                      <div class="m-line"><span>计价方式</span><b>{{ driverSheet.fee.mode }}</b></div>
+                      <div class="m-line"><span>行驶里程</span><b>{{ driverSheet.fee.km }} km</b></div>
+                    </div>
+
+                    <template v-if="driverSheet.phase === 'pick'">
+                      <div class="m-hint">逐票点击提货完成并拍照；全部完成后自动发车</div>
+                      <div class="m-card" v-for="r in driverSheet.pickList" :key="r.orderId">
+                        <div class="m-card-hd">
+                          <span class="t">{{ r.cust }} · {{ r.goods }}</span>
+                          <el-tag size="small" effect="light" :type="r.done ? 'success' : 'info'">{{ r.done ? '已提货' : '待提货' }}</el-tag>
+                        </div>
+                        <div class="m-line"><span>提货地</span><b>{{ r.addr }}</b></div>
+                        <div class="m-line"><span>发货人</span><b>{{ r.contact }} · {{ r.phone }}</b></div>
+                        <div class="m-line"><span>提货时段</span><b>{{ r.window }}</b></div>
+                        <div class="m-line"><span>订单号</span><b>{{ r.orderId }}</b></div>
+                        <div class="m-op-row">
+                          <button class="m-op" :disabled="r.done" @click="pickDone(r)">提货完成</button>
+                          <button class="m-op" :class="r.photo ? 'ok' : 'ghost'" @click="pickPhoto(r)">
+                            {{ r.photo ? '已拍照' : '拍照上传' }}
+                          </button>
+                        </div>
+                      </div>
+                    </template>
+
+                    <template v-else-if="driverSheet.phase === 'deliver'">
+                      <div class="m-hint">按系统规划路径逐站配送；全部送达后发车单自动关闭</div>
+                      <div class="m-card" v-for="r in driverSheet.deliverList" :key="r.orderId">
+                        <div class="m-card-hd">
+                          <span class="t">第 {{ r.seq }} 站 · {{ r.cust }}</span>
+                          <el-tag size="small" effect="light" :type="r.done ? 'success' : 'info'">{{ r.done ? '已送达' : '待配送' }}</el-tag>
+                        </div>
+                        <div class="m-line"><span>送达地</span><b>{{ r.addr }}</b></div>
+                        <div class="m-line"><span>收货人</span><b>{{ r.contact }} · {{ r.phone }}</b></div>
+                        <div class="m-line"><span>送达时段</span><b>{{ r.window }}</b></div>
+                        <div class="m-line"><span>订单号</span><b>{{ r.orderId }}</b></div>
+                        <div class="m-op-row">
+                          <button class="m-op" :disabled="r.done" @click="deliverDone(r)">配送完成</button>
+                          <button class="m-op" :class="r.photo ? 'ok' : 'ghost'" @click="deliverPhoto(r)">
+                            {{ r.photo ? '已拍照' : '拍照上传' }}
+                          </button>
+                        </div>
+                      </div>
+                    </template>
+
+                    <template v-else>
+                      <div class="m-card">
+                        <div class="m-card-hd"><span class="t">发车单已关闭</span>
+                          <el-tag size="small" effect="light" type="success">已完成</el-tag></div>
+                        <div class="m-line"><span>提货影像</span><b>{{ driverSheet.pickList.filter(r=>r.photo).length }} 张</b></div>
+                        <div class="m-line"><span>配送影像</span><b>{{ driverSheet.deliverList.filter(r=>r.photo).length }} 张</b></div>
+                        <div class="m-op-row">
+                          <button class="m-op ghost" @click="resetDriver">重置演示</button>
+                        </div>
+                      </div>
+                    </template>
+                  </div>
+
+                  <!-- 其余 8 个 APP：手机内列表 -->
+                  <div v-else class="m-page-body">
+                    <div class="m-card" v-for="r in mobileList" :key="mobileRowKey(r)">
+                      <div class="m-card-hd">
+                        <span class="t">{{ r[mobileApp.mkey] }}</span>
+                        <el-tag v-if="mobileApp.mstatus" size="small" effect="light" :type="r[mobileApp.mstatus + 'Tag'] || 'info'">{{ r[mobileApp.mstatus] }}</el-tag>
+                      </div>
+                      <div class="m-line" v-for="f in mobileApp.mfields" :key="f.prop">
+                        <span>{{ f.label }}</span>
+                        <b :class="{ money: f.money && r[f.prop] !== '—' }">{{ (f.money && r[f.prop] !== '—' ? '¥' + r[f.prop] : r[f.prop]) + (f.phone ? ' · ' + (r[f.phone] || '') : '') }}</b>
+                      </div>
+                    </div>
+                    <div v-if="!mobileList.length" class="m-empty">暂无数据</div>
+                  </div>
+                </div>
+
+                <div class="m-tabbar">
+                  <div class="m-tab" :class="{ on: mobileActive === 'home' }" @click="mobileActive = 'home'"><el-icon><home-filled></home-filled></el-icon><span>首页</span></div>
+                  <div class="m-tab" :class="{ on: mobileActive === 'driverApp' }" @click="openMobileApp('driverApp')"><el-icon><List /></el-icon><span>任务</span></div>
+                  <div class="m-tab" :class="{ on: mobileActive === 'pod' }" @click="openMobileApp('pod')"><el-icon><Tickets /></el-icon><span>回单</span></div>
+                  <div class="m-tab" :class="{ on: mobileActive === 'bill' }" @click="openMobileApp('bill')"><el-icon><User /></el-icon><span>账单</span></div>
+                </div>
+                <div class="m-home-bar"></div>
+              </div>
+            </div>
+            <div class="mobile-side">
+              <h4>移动端定位</h4>
+              <p>面向<b>司机</b>与<b>客户</b>的轻量入口：司机提货、拍照、配送逐票操作；客户查运单、确认对账。九宫格直达高频功能。</p>
+              <h4>交互说明</h4>
+              <p>点击九宫格任意图标，会在<b>手机内部打开对应的 APP 页面</b>（卡片式列表、底部标签栏、左上角返回），不会跳转到 PC 端列表页。司机端可在手机内逐票提货、拍照、配送，走完自动发车与关单。</p>
+              <div class="tip">提示：本页为移动端交互示意，PC 端仍以左侧菜单为准。手机内数据与 PC 端同源，窄屏浏览器下手机壳会自动缩放适配。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 单据查询 / 车辆轨迹：输入单据号查起终点、当前车辆位置、作业轨迹 -->
+        <div v-else-if="currentPage === 'track'" key="track">
+          <div class="pro-page-header">
+            <div class="pro-page-title">单据查询 / 车辆轨迹</div>
+            <div class="pro-page-desc">输入订单号、运单号、发车单号或车牌，查看起点终点、作业轨迹与车辆当前位置</div>
+          </div>
+          <div class="box">
+            <div class="tk-searchbar">
+              <el-input v-model="trackQ" placeholder="订单号 / 运单号 / 发车单号 / 车牌" clearable style="width:380px" @keyup.enter="doTrack">
+                <template #prefix><el-icon><Search /></el-icon></template>
+              </el-input>
+              <el-button type="primary" @click="doTrack"><el-icon><Search /></el-icon>查询轨迹</el-button>
+              <el-button @click="clearTrack">清空</el-button>
+              <span style="font-size:12px;color:var(--app-text-sec)">演示时钟 2026-06-03 15:00</span>
+            </div>
+            <div class="tk-chips">
+              <span style="font-size:12px;color:var(--app-text-sec);line-height:24px">快速查询：</span>
+              <span class="tk-chip" v-for="c in trackHot" :key="c" @click="trackQ = c; doTrack()">{{ c }}</span>
+            </div>
+          </div>
+
+          <div v-if="!trackResult" class="box" style="padding:52px;text-align:center;margin-top:14px;color:var(--app-text-sec)">
+            <el-icon style="font-size:40px;color:#1890ff"><map-location></map-location></el-icon>
+            <div style="margin-top:12px;font-size:13px">输入单据号后查询；支持 订单 / 运单 / 发车单 / 车牌 四种入口</div>
+          </div>
+
+          <template v-else>
+            <div class="tk-hero">
+              <div class="card">
+                <div class="card-hd">
+                  <span class="title">车辆位置 · {{ trackResult.plate }}</span>
+                  <el-tag size="small" effect="light" type="primary">{{ trackResult.statusName }}</el-tag>
+                </div>
+                <div class="card-bd">
+                  <div class="tk-map">
+                    <svg viewBox="0 0 400 300" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="tkLineGrad" x1="0" y1="0" x2="1" y2="0">
+                          <stop offset="0%" stop-color="#1890ff"></stop>
+                          <stop offset="100%" stop-color="#69c0ff"></stop>
+                        </linearGradient>
+                      </defs>
+                      <g stroke="#1890ff" stroke-opacity=".1" stroke-width="1">
+                        <line v-for="i in 6" :key="'h'+i" x1="0" :y1="i*50" x2="400" :y2="i*50"></line>
+                        <line v-for="i in 8" :key="'v'+i" :x1="i*50" y1="0" :x2="i*50" y2="300"></line>
+                      </g>
+                      <polyline :points="trackResult.path" fill="none" stroke="#c9d9ee" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                      <polyline :points="trackResult.pathDone" fill="none" stroke="url(#tkLineGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                      <circle :cx="trackResult.startPt[0]" :cy="trackResult.startPt[1]" r="7" fill="#52c41a"></circle>
+                      <circle :cx="trackResult.endPt[0]" :cy="trackResult.endPt[1]" r="7" fill="#f5222d"></circle>
+                      <circle :cx="trackResult.curPt[0]" :cy="trackResult.curPt[1]" r="12" fill="#1890ff" fill-opacity=".18"></circle>
+                      <circle :cx="trackResult.curPt[0]" :cy="trackResult.curPt[1]" r="6" fill="#1890ff" stroke="#ffffff" stroke-width="2"></circle>
+                      <text :x="trackResult.startPt[0]" :y="trackResult.startPt[1] - 14" font-size="11" fill="#52c41a" text-anchor="middle">起点</text>
+                      <text :x="trackResult.endPt[0]" :y="trackResult.endPt[1] - 14" font-size="11" fill="#f5222d" text-anchor="middle">终点</text>
+                    </svg>
+                    <div class="tk-legend"><i style="background:#52c41a"></i>起点 <i style="background:#1890ff"></i>当前位置 <i style="background:#f5222d"></i>终点</div>
+                    <div class="tk-cur">{{ trackResult.plate }} · {{ trackResult.curAddr }}</div>
+                  </div>
+                  <div class="tk-prog">
+                    <div class="bar"><i :style="{ width: trackResult.pct + '%' }"></i></div>
+                    <div class="meta"><span>已行驶 {{ trackResult.doneKm }} / {{ trackResult.km }} km · {{ trackResult.pct }}%</span>
+                      <span>预计到达 {{ trackResult.eta }}</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd"><span class="title">起点终点与当前车辆</span>
+                  <span style="font-size:11.5px;color:var(--app-text-sec)">{{ trackResult.kind }} · {{ trackResult.no }}</span></div>
+                <div class="card-bd">
+                  <div class="tk-od">
+                    <div class="pt"><b>{{ trackResult.from }}</b><small>起点 · 提货</small>
+                      <div class="who"><b>{{ trackResult.fromName }}</b>{{ trackResult.fromPhone }}</div></div>
+                    <div class="ln"><em>{{ trackResult.km }} km</em></div>
+                    <div class="pt"><b>{{ trackResult.to }}</b><small>终点 · 送达</small>
+                      <div class="who"><b>{{ trackResult.toName }}</b>{{ trackResult.toPhone }}</div></div>
+                  </div>
+                  <el-descriptions :column="2" border size="small">
+                    <el-descriptions-item label="当前车辆">{{ trackResult.plate }}</el-descriptions-item>
+                    <el-descriptions-item label="司机 / 电话">{{ trackResult.driver }} · {{ trackResult.phone }}</el-descriptions-item>
+                    <el-descriptions-item label="当前位置">{{ trackResult.curAddr }}</el-descriptions-item>
+                    <el-descriptions-item label="定位时间">{{ trackResult.curTime }}</el-descriptions-item>
+                    <el-descriptions-item label="车厢温度">{{ trackResult.temp }}</el-descriptions-item>
+                    <el-descriptions-item label="关联单据">{{ trackResult.rel }}</el-descriptions-item>
+                  </el-descriptions>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:14px">
+              <div class="card-hd"><span class="title">作业轨迹时间线</span>
+                <span style="font-size:11.5px;color:var(--app-text-sec)">来源：OMS 接单 + 司机端上报 + GPS 定位</span></div>
+              <div class="card-bd">
+                <div class="dt-track">
+                  <div class="tk-node" v-for="(n,i) in trackResult.nodes" :key="i" :class="n.state">
+                    <div class="tk-dot"></div>
+                    <div class="tk-txt">
+                      <div class="t1">{{ n.title }}</div>
+                      <div class="t2">{{ n.desc }}</div>
+                      <div class="t3">{{ n.t }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- 在途预警：停车超 2 小时（剔除 00:00-04:00 法定停运） -->
+        <div v-else-if="currentPage === 'alert'" key="alert">
+          <div class="pro-page-header">
+            <div class="pro-page-title">在途异常预警</div>
+            <div class="pro-page-desc">车辆停车超 2 小时自动预警；凌晨 00:00-04:00 法定停运时段不计入停车时长</div>
+          </div>
+          <div class="box">
+            <div class="rule-box">
+              <div class="rule-main">
+                <b>预警规则</b><br>
+                1. 已发车、未关单的车辆静止不动 <b>≥ 120 分钟</b>触发预警，按超出时长分级：120-180 分钟「一般」，180-480 分钟「严重」，&gt; 480 分钟推送调度主管并生成工单。<br>
+                2. 每日 <b>00:00-04:00</b> 为法定停运时段，该时段停车不计入时长；跨零点停车自动顺延，只累计有效时段。<br>
+                3. 预警处理需回填原因（堵车 / 装卸等待 / 车辆故障 / 司机休息），结果回写发车单；超 8 小时未处理升级红色工单。
+              </div>
+              <div class="rule-calc">
+                <b style="color:var(--app-text)">停车时长计算（含法定停运剔除）</b><br>
+                <span class="f">有效停车 = 停车结束 − 停车开始 − 与 00:00~04:00 重叠时长</span><br>
+                示例：粤J·6M23Q 于 <b>06-02 22:40</b> 停车，至 <b>06-03 15:00</b> 仍未移动<br>
+                原始 16 小时 20 分 − 法定停运 4 小时 = <b style="color:#f56c6c">12 小时 20 分</b> → 严重预警
+              </div>
+            </div>
+            <div class="alert-kpi">
+              <div class="a"><small>预警中</small><b style="color:#f5222d">{{ alertActiveCount }}</b></div>
+              <div class="a"><small>今日已处理</small><b style="color:#52c41a">{{ alertDoneCount }}</b></div>
+              <div class="a"><small>最长停车（已剔除）</small><b>{{ alertMaxText }}</b></div>
+              <div class="a"><small>涉及车辆 / 发车单</small><b>{{ alertRows.length }} 台</b></div>
+            </div>
+            <div class="table-wrap">
+              <el-table :data="alertRows" border stripe style="width:100%">
+                <el-table-column prop="plate" label="车牌号" width="115" align="center"></el-table-column>
+                <el-table-column prop="dispatchNo" label="发车单号" width="160" align="center"></el-table-column>
+                <el-table-column prop="driver" label="司机" width="90" align="center"></el-table-column>
+                <el-table-column prop="addr" label="停车位置" min-width="190" align="center" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="parkFrom" label="停车开始" width="150" align="center"></el-table-column>
+                <el-table-column label="停车时长（已剔除 0-4 点）" width="205" align="center">
+                  <template #default="scope">
+                    <div class="dur-box"><b>{{ scope.row.minText }}</b>
+                      <small>原始 {{ scope.row.rawText }}{{ scope.row.crossNight ? ' · 跨法定停运' : '' }}</small></div>
+                  </template>
+                </el-table-column>
+                <el-table-column label="级别" width="85" align="center">
+                  <template #default="scope"><el-tag size="small" effect="light" :type="scope.row.levelTag">{{ scope.row.level }}</el-tag></template>
+                </el-table-column>
+                <el-table-column label="状态" width="95" align="center">
+                  <template #default="scope"><el-tag size="small" effect="light" :type="scope.row.statusTag">{{ scope.row.statusName }}</el-tag></template>
+                </el-table-column>
+                <el-table-column label="操作" width="120" align="center">
+                  <template #default="scope">
+                    <span v-if="scope.row.statusName === '预警中'" class="alink" @click="handleAlert(scope.row)">处理预警</span>
+                    <span v-else style="font-size:12px;color:var(--app-text-sec)">{{ scope.row.handleNote }}</span>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 司机端任务：提货→自动发车→配送→关单 -->
+        <div v-else-if="currentPage === 'driverApp'" key="driverApp">
+          <div class="pro-page-header">
+            <div class="pro-page-title">司机端任务</div>
+            <div class="pro-page-desc">发车单作业 · 逐票提货与配送，全部完成后发车单自动流转</div>
+          </div>
+          <div class="drv-flow">
+            <div class="drv-step" :class="driverSheet.phase === 'pick' ? 'active' : (driverSheet.phase !== 'pick' ? 'done' : '')">
+              <span class="num">1</span><span class="txt"><b>逐票提货</b><small>到客户仓库提货 · 拍照上传</small></span>
+            </div>
+            <span class="drv-arrow">→</span>
+            <div class="drv-step" :class="driverSheet.phase === 'deliver' ? 'active' : (driverSheet.phase === 'closed' ? 'done' : '')">
+              <span class="num">2</span><span class="txt"><b>自动发车</b><small>全票提货完成自动发车</small></span>
+            </div>
+            <span class="drv-arrow">→</span>
+            <div class="drv-step" :class="driverSheet.phase === 'deliver' ? 'active' : (driverSheet.phase === 'closed' ? 'done' : '')">
+              <span class="num">3</span><span class="txt"><b>按规划路径配送</b><small>一批批逐票送达 · 拍照上传</small></span>
+            </div>
+            <span class="drv-arrow">→</span>
+            <div class="drv-step" :class="driverSheet.phase === 'closed' ? 'done' : ''">
+              <span class="num">4</span><span class="txt"><b>发车单关闭</b><small>全票送达自动关单</small></span>
+            </div>
+          </div>
+
+          <div class="drv-meta">
+            <span>发车单号：<b>{{ driverSheet.no }}</b></span>
+            <span>车牌：<b>{{ driverSheet.plate }}</b></span>
+            <span>司机：<b>{{ driverSheet.driver }}</b></span>
+            <span>当前环节：<b>{{ driverSheet.phase === 'pick' ? '提货中' : (driverSheet.phase === 'deliver' ? '配送中' : '已关闭') }}</b></span>
+            <el-button size="small" @click="resetDriver"><el-icon><Refresh /></el-icon>重置演示</el-button>
+          </div>
+
+          <!-- 司机端：本趟运费（司机可见应付金额与结算状态） -->
+          <div class="drv-fee">
+            <div class="f-item"><span>本趟应付运费</span><b>¥{{ driverSheet.fee.amount }}</b></div>
+            <div class="f-item"><span>计价方式</span><b>{{ driverSheet.fee.mode }}</b></div>
+            <div class="f-item"><span>行驶里程</span><b>{{ driverSheet.fee.km }} km</b></div>
+            <div class="f-item"><span>结算状态</span><b style="color:#fa8c16">{{ driverSheet.fee.status }}</b></div>
+          </div>
+
+          <div v-if="driverSheet.phase === 'pick'" class="drv-card">
+            <div class="drv-card-hd">提货任务（{{ driverSheet.pickList.filter(r=>r.done).length }}/{{ driverSheet.pickList.length }}）
+              <span class="hint">每票提货完成后可拍照上传；全部提货完成自动发车</span></div>
+            <div class="drv-row" v-for="r in driverSheet.pickList" :key="r.orderId" :class="{ done: r.done }">
+              <span class="drv-idx">{{ r.cust.charAt(0) }}</span>
+              <div class="drv-main">
+                <div class="l1">{{ r.cust }} · {{ r.goods }}</div>
+                <div class="l2">提货地：{{ r.addr }}</div>
+                <div class="l2">发货人：<b>{{ r.contact }}</b>　<span class="dt-tel">{{ r.phone }}</span>　|　{{ r.window }}　|　{{ r.orderId }}　|　{{ r.cargo }}</div>
+              </div>
+              <span class="drv-badge" :class="r.done ? 'ok' : 'wait'">{{ r.done ? '已提货' : '待提货' }}</span>
+              <div class="drv-ops">
+                <el-button size="small" type="primary" plain :disabled="r.done" @click="pickDone(r)">提货完成</el-button>
+                <el-button size="small" :type="r.photo ? 'success' : 'default'" plain @click="pickPhoto(r)">
+                  <el-icon><Camera /></el-icon>{{ r.photo ? '已拍照' : '拍照上传' }}
+                </el-button>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="driverSheet.phase === 'deliver'" class="drv-card">
+            <div class="drv-card-hd">配送任务（按系统规划路径 · {{ driverSheet.deliverList.filter(r=>r.done).length }}/{{ driverSheet.deliverList.length }} 已送达）
+              <span class="hint">逐票配送完成并拍照；全部完成发车单自动关闭</span></div>
+            <div class="drv-row" v-for="r in driverSheet.deliverList" :key="r.orderId" :class="{ done: r.done }">
+              <span class="drv-idx">{{ r.seq }}</span>
+              <div class="drv-main">
+                <div class="l1">第 {{ r.seq }} 站 · {{ r.cust }}</div>
+                <div class="l2">送达地：{{ r.addr }}</div>
+                <div class="l2">收货人：<b>{{ r.contact }}</b>　<span class="dt-tel">{{ r.phone }}</span>　|　{{ r.window }}　|　{{ r.orderId }}</div>
+              </div>
+              <span class="drv-badge" :class="r.done ? 'ok' : 'wait'">{{ r.done ? '已送达' : '待配送' }}</span>
+              <div class="drv-ops">
+                <el-button size="small" type="primary" plain :disabled="r.done" @click="deliverDone(r)">配送完成</el-button>
+                <el-button size="small" :type="r.photo ? 'success' : 'default'" plain @click="deliverPhoto(r)">
+                  <el-icon><Camera /></el-icon>{{ r.photo ? '已拍照' : '拍照上传' }}
+                </el-button>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="driverSheet.phase === 'closed'" class="drv-card">
+            <div class="drv-card-hd">发车单已关闭
+              <span class="hint">{{ driverSheet.no }} · 全部票已提货并送达，影像齐全</span></div>
+            <div class="drv-row">
+              <div class="drv-main">
+                <div class="l1">作业完成，凭证已归集</div>
+                <div class="l2">提货影像 {{ driverSheet.pickList.filter(r=>r.photo).length }} 张 · 配送影像 {{ driverSheet.deliverList.filter(r=>r.photo).length }} 张 · 可进入「回单登记 → 运费计算 → 月度账单」</div>
+              </div>
+              <el-button type="primary" @click="goPage('pod')">去回单登记 →</el-button>
+            </div>
+          </div>
+
+          <!-- 司机端：我的发车单运费（每个发车单应付 / 已付 / 状态） -->
+          <div class="drv-card" style="margin-top:14px">
+            <div class="drv-card-hd">我的发车单运费
+              <span class="hint">司机可见 · 按发车单结算，付款后状态自动更新</span></div>
+            <div class="drv-row" v-for="f in driverMyFees" :key="f.no">
+              <span class="drv-idx"><el-icon><Wallet /></el-icon></span>
+              <div class="drv-main">
+                <div class="l1">{{ f.no }} · {{ f.trip }}</div>
+                <div class="l2">{{ f.date }} · {{ f.km }} km · {{ f.mode }} · 已付 ¥{{ f.paid }}</div>
+              </div>
+              <div style="text-align:right;margin-right:10px">
+                <div style="font-size:15px;font-weight:700;color:#1890ff">¥{{ f.amount }}</div>
+                <div style="font-size:11px;color:var(--app-text-sec)">应付</div>
+              </div>
+              <el-tag size="small" effect="light" :type="f.tag">{{ f.statusName }}</el-tag>
+            </div>
+          </div>
+        </div>
+
+        <div v-else :key="currentPage">
+          <div class="pro-page-header">
+            <div class="pro-page-title">{{ currentTitle }}</div>
+            <div class="pro-page-desc">数据管理 · 支持查询、新增、编辑与删除</div>
+          </div>
+          <div class="box">
+            <div class="search-bar">
+              <template v-for="f in (cfg.searchFields || [])" :key="f.key">
+                <el-input v-if="f.type === 'input'" v-model="search[f.key]" :placeholder="f.label" clearable style="width:190px" @keyup.enter="doSearch"></el-input>
+                <el-select v-else-if="f.type === 'select'" v-model="search[f.key]" :placeholder="f.label" clearable style="width:190px">
+                  <el-option v-for="o in f.options" :key="o.value" :label="o.label" :value="o.value"></el-option>
+                </el-select>
+              </template>
+              <el-button type="primary" @click="doSearch"><el-icon><Search></Search></el-icon>查询</el-button>
+              <el-button @click="resetSearch"><el-icon><Refresh /></el-icon>重置</el-button>
+              <span class="bar-divider"></span>
+              <el-button type="primary" plain @click="openAdd"><el-icon><Plus /></el-icon>新增</el-button>
+              <el-button type="success" plain @click="notify('导出功能已触发（演示）')"><el-icon><Download /></el-icon>导出</el-button>
+              <el-button type="danger" plain :disabled="!selected.length" @click="batchDelete">
+                <el-icon><Delete /></el-icon>批量删除<span v-if="selected.length">（{{ selected.length }}）</span>
+              </el-button>
+            </div>
+            <div class="table-wrap">
+              <el-table :data="pagedData" border stripe style="width:100%" @selection-change="v => selected = v" v-loading="loading">
+                <el-table-column type="selection" width="46" align="center"></el-table-column>
+                <el-table-column v-for="c in cfg.columns" :key="c.prop" :prop="c.prop" :label="c.label" :width="c.width" :min-width="c.minWidth" align="center" show-overflow-tooltip>
+                  <template #default="scope">
+                    <el-tag v-if="c.type === 'tag'" :type="scope.row[c.prop + 'Tag'] || 'info'" size="small" effect="light">{{ scope.row[c.prop] }}</el-tag>
+                    <el-tag v-else-if="c.type === 'doc'" :type="docStat(scope.row).tag" size="small" effect="light">{{ docStat(scope.row).text }}</el-tag>
+                    <span v-else-if="c.type === 'money'" class="money">{{ scope.row[c.prop] === '—' || scope.row[c.prop] === '' || scope.row[c.prop] == null ? '—' : '¥' + scope.row[c.prop] }}</span>
+                    <div v-else-if="c.type === 'contact'" class="cell-contact">
+                      <b>{{ scope.row[c.prop] || '—' }}</b>
+                      <small>{{ scope.row[c.phone] || '—' }}</small>
+                    </div>
+                    <span v-else>{{ scope.row[c.prop] }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="操作" :width="docTypes[currentPage] ? 205 : 158" align="center" fixed="right">
+                  <template #default="scope">
+                    <span class="alink" @click="openView(scope.row)">查看</span>
+                    <span class="alink" v-if="docTypes[currentPage]" @click="openDocs(scope.row)">证件</span>
+                    <span class="alink" @click="openEdit(scope.row)">编辑</span>
+                    <span class="alink danger" @click="deleteRow(scope.row)">删除</span>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+            <div class="pager">
+              <el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="filteredData.length" v-model:current-page="page" v-model:page-size="pageSize" :page-sizes="[10, 20, 50]"></el-pagination>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 单据详情：大弹窗 + 基本信息 / 货物明细 / 费用明细 / 作业轨迹 -->
+  <el-dialog v-model="viewVisible" :title="'单据详情 · ' + (detail.typeName || '')" width="1060px" top="6vh" class="detail-dlg" destroy-on-close>
+    <div class="dt-head">
+      <div class="dt-top">
+        <span class="dt-no">{{ detail.no }}</span>
+        <el-tag v-for="(t,i) in detail.tags" :key="i" size="small" effect="light" :type="t.type">{{ t.text }}</el-tag>
+      </div>
+      <div class="dt-kpis">
+        <div class="kpi" v-for="k in detail.kpis" :key="k.label"><span>{{ k.label }}</span><b>{{ k.value }}</b></div>
+      </div>
+      <div class="dt-addr" v-if="detail.addr">
+        <div class="pt" v-if="detail.addr.multi">
+          <div class="lb">提货 / 配送地址</div>
+          <div class="ad">{{ detail.addr.txt }}</div>
+        </div>
+        <template v-else>
+          <div class="pt">
+            <div class="lb">提货地址 · 发货方</div>
+            <div class="ad">{{ detail.addr.from.addr }}</div>
+            <div class="ct"><b>{{ detail.addr.from.name }}</b>{{ detail.addr.from.phone }}<span class="dt-win" style="margin-left:8px">{{ detail.addr.from.window }}</span></div>
+          </div>
+          <div class="ar">→</div>
+          <div class="pt">
+            <div class="lb">配送地址 · 收货方</div>
+            <div class="ad">{{ detail.addr.to.addr }}</div>
+            <div class="ct"><b>{{ detail.addr.to.name }}</b>{{ detail.addr.to.phone }}<span class="dt-win" style="margin-left:8px">{{ detail.addr.to.window }}</span></div>
+          </div>
+        </template>
+      </div>
+    </div>
+    <el-tabs v-model="detailTab">
+      <el-tab-pane label="基本信息" name="info">
+        <el-descriptions :column="2" border size="small">
+          <el-descriptions-item v-for="(f,i) in detail.info" :key="i" :label="f.label">
+            <el-tag v-if="f.type === 'tag'" size="small" effect="light" :type="f.tag">{{ f.value }}</el-tag>
+            <span v-else-if="f.money" class="money">{{ f.display }}</span>
+            <span v-else-if="f.tel">{{ f.value }} <span class="dt-tel">{{ f.tel }}</span></span>
+            <span v-else>{{ f.value }}</span>
+          </el-descriptions-item>
+        </el-descriptions>
+      </el-tab-pane>
+
+      <el-tab-pane v-if="detail.contact && detail.contact.length" :label="detail.contact.length > 1 ? ('收发货信息（' + detail.contact.length + ' 票）') : '收发货信息'" name="contact">
+        <div class="dt-ct-note" v-if="detail.contactNote">{{ detail.contactNote }}</div>
+        <div class="dt-contact" v-if="detail.contact.length === 1">
+          <div class="dt-cc">
+            <div class="dt-cc-hd send"><span>发货方 · 提货</span><span class="no">{{ detail.contact[0].orderId }}</span></div>
+            <div class="dt-cc-bd">
+              <div class="dt-cc-row"><span class="k">发货人</span><span class="v"><b>{{ detail.contact[0].sender }}</b>（{{ detail.contact[0].cust }}）</span></div>
+              <div class="dt-cc-row"><span class="k">联系电话</span><span class="v"><span class="dt-tel">{{ detail.contact[0].senderPhone }}</span></span></div>
+              <div class="dt-cc-row"><span class="k">提货地址</span><span class="v">{{ detail.contact[0].pickAddr }}</span></div>
+              <div class="dt-cc-row"><span class="k">提货时间</span><span class="v"><span class="dt-win">{{ detail.contact[0].pickWindow }}</span></span></div>
+              <div class="dt-cc-row"><span class="k">现场要求</span><span class="v">{{ detail.contact[0].pickNote }}</span></div>
+            </div>
+          </div>
+          <div class="dt-cc">
+            <div class="dt-cc-hd recv"><span>收货方 · 配送</span><span class="no">{{ detail.contact[0].orderId }}</span></div>
+            <div class="dt-cc-bd">
+              <div class="dt-cc-row"><span class="k">收货人</span><span class="v"><b>{{ detail.contact[0].receiver }}</b></span></div>
+              <div class="dt-cc-row"><span class="k">联系电话</span><span class="v"><span class="dt-tel">{{ detail.contact[0].receiverPhone }}</span></span></div>
+              <div class="dt-cc-row"><span class="k">配送地址</span><span class="v">{{ detail.contact[0].deliveryAddr }}</span></div>
+              <div class="dt-cc-row"><span class="k">送达时间</span><span class="v"><span class="dt-win">{{ detail.contact[0].deliveryWindow }}</span></span></div>
+              <div class="dt-cc-row"><span class="k">签收要求</span><span class="v">{{ detail.contact[0].deliverNote }}</span></div>
+            </div>
+          </div>
+        </div>
+        <el-table v-else :data="detail.contact" border size="small" class="dt-ct-table" style="width:100%">
+          <el-table-column prop="orderId" label="订单号" width="150" align="center"></el-table-column>
+          <el-table-column prop="cust" label="客户" width="70" align="center"></el-table-column>
+          <el-table-column label="发货人 / 电话" width="136" align="center">
+            <template #default="scope"><div class="cell-contact"><b>{{ scope.row.sender }}</b><small>{{ scope.row.senderPhone }}</small></div></template>
+          </el-table-column>
+          <el-table-column prop="pickAddr" label="提货地址" min-width="236" align="center"></el-table-column>
+          <el-table-column label="收货人 / 电话" width="136" align="center">
+            <template #default="scope"><div class="cell-contact"><b>{{ scope.row.receiver }}</b><small>{{ scope.row.receiverPhone }}</small></div></template>
+          </el-table-column>
+          <el-table-column prop="deliveryAddr" label="配送地址" min-width="236" align="center"></el-table-column>
+        </el-table>
+      </el-tab-pane>
+
+      <el-tab-pane v-if="detail.cargo.length" :label="'货物明细（' + detail.cargo.length + '）'" name="cargo">
+        <el-table :data="detail.cargo" border size="small" style="width:100%">
+          <el-table-column prop="orderId" label="所属订单" width="140" align="center"></el-table-column>
+          <el-table-column prop="name" label="货品名称" min-width="100" align="center"></el-table-column>
+          <el-table-column prop="spec" label="规格(长×宽×高)" width="128" align="center"></el-table-column>
+          <el-table-column prop="qty" label="数量" width="54" align="center"></el-table-column>
+          <el-table-column prop="gross" label="单件毛重" width="80" align="center"></el-table-column>
+          <el-table-column prop="totalGross" label="合计毛重" width="84" align="center"></el-table-column>
+          <el-table-column prop="volume" label="体积(m³)" width="72" align="center"></el-table-column>
+          <el-table-column label="货物类型" width="78" align="center">
+            <template #default="scope">
+              <el-tag size="small" effect="light" :type="scope.row.cargoTypeName === '重货' ? 'warning' : 'primary'">{{ scope.row.cargoTypeName }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="dangerName" label="危险等级" width="80" align="center"></el-table-column>
+          <el-table-column prop="storeTemp" label="存储温度" width="98" align="center"></el-table-column>
+          <el-table-column prop="batch" label="批次" width="82" align="center"></el-table-column>
+        </el-table>
+        <div class="dt-sum" v-if="detail.cargo.length">
+          <span>数量合计 <b>{{ detail.cargoSum.qty }} 件</b></span>
+          <span>毛重合计 <b>{{ detail.cargoSum.gross }} kg</b></span>
+          <span>体积合计 <b>{{ detail.cargoSum.volume }} m³</b></span>
+          <span>计费重（取大） <b>{{ detail.cargoSum.charge }} kg</b></span>
+        </div>
+      </el-tab-pane>
+
+      <el-tab-pane v-if="detail.fee" :label="detail.fee.title" name="fee">
+        <el-table :data="detail.fee.rows" border size="small" style="width:100%">
+          <el-table-column v-for="c in detail.fee.cols" :key="c.prop" :prop="c.prop" :label="c.label"
+            :width="c.width" :min-width="c.minWidth" align="center" show-overflow-tooltip>
+            <template #default="scope">
+              <span v-if="c.money" class="money">{{ scope.row[c.prop] === '—' || scope.row[c.prop] === '' || scope.row[c.prop] == null ? '—' : '¥' + scope.row[c.prop] }}</span>
+              <span v-else-if="c.diff" :style="{ color: Number(scope.row[c.prop]) > 0 ? '#f56c6c' : (Number(scope.row[c.prop]) < 0 ? '#52c41a' : 'var(--app-text-sec)'), fontWeight:600 }">{{ scope.row[c.prop] === '—' ? '—' : (Number(scope.row[c.prop]) > 0 ? '+' : '') + scope.row[c.prop] }}</span>
+              <span v-else>{{ scope.row[c.prop] }}</span>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div class="dt-sum" v-if="detail.fee.sum">
+          <span v-for="(s,i) in detail.fee.sum" :key="i">{{ s.label }} <b>{{ s.value }}</b></span>
+        </div>
+      </el-tab-pane>
+
+      <el-tab-pane v-if="detail.track.length" label="作业轨迹" name="track">
+        <div class="dt-track">
+          <div class="tk-node" v-for="(n,i) in detail.track" :key="i" :class="n.state">
+            <div class="tk-dot"></div>
+            <div class="tk-txt"><div class="t1">{{ n.title }}</div><div class="t2">{{ n.desc }}</div><div class="t3">{{ n.t }}</div></div>
+          </div>
+        </div>
+      </el-tab-pane>
+    </el-tabs>
+    <template #footer>
+      <el-button @click="viewVisible = false">关闭</el-button>
+      <el-button type="primary" @click="goTrackFromDetail">查看车辆轨迹</el-button>
+    </template>
+  </el-dialog>
+
+  <el-dialog v-model="formVisible" :title="(editMode ? '编辑' : '新增') + currentTitle" width="560px">
+    <el-form :model="form" label-width="96px" size="default">
+      <el-form-item v-for="f in (cfg.addFields || cfg.columns)" :key="f.prop" :label="f.label">
+        <el-input v-if="!f.type || f.type === 'text'" v-model="form[f.prop]" :placeholder="'请输入' + f.label"></el-input>
+        <el-input-number v-else-if="f.type === 'number'" v-model="form[f.prop]" style="width:100%" :min="0"></el-input>
+        <el-select v-else-if="f.type === 'select'" v-model="form[f.prop]" :placeholder="'请选择' + f.label" style="width:100%">
+          <el-option v-for="o in f.options" :key="o.value" :label="o.label" :value="o.value"></el-option>
+        </el-select>
+        <el-date-picker v-else-if="f.type === 'date'" v-model="form[f.prop]" type="datetime" placeholder="选择时间" style="width:100%" value-format="YYYY-MM-DD HH:mm"></el-date-picker>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="formVisible = false">取消</el-button>
+      <el-button type="primary" @click="saveForm">确定</el-button>
+    </template>
+  </el-dialog>
+
+  <!-- 证件资料上传（车辆：行驶证/保险单/营运证；司机：身份证/驾驶证） -->
+  <el-dialog v-model="docVisible" :title="docTitle" width="660px" top="8vh">
+    <div class="doc-subject">
+      <b>{{ docSubject }}</b>
+      <span>证件已上传 {{ docStat(docRow || {}, docPage).filled }} / {{ docStat(docRow || {}, docPage).total }} 项</span>
+    </div>
+    <div class="doc-grid" :class="{ two: docList.length === 2 }">
+      <div class="doc-item" v-for="d in docList" :key="d.key">
+        <div class="hd">
+          <span class="nm">{{ d.label }}</span>
+          <el-tag size="small" effect="light" :type="docOf(d.key) ? 'success' : 'danger'">{{ docOf(d.key) ? '已上传' : '未上传' }}</el-tag>
+        </div>
+        <el-upload drag :auto-upload="false" :show-file-list="false" accept="image/*,.pdf" :on-change="f => onDocChange(d, f)">
+          <div v-if="docOf(d.key)" class="doc-file">
+            <el-icon><Document></Document></el-icon>
+            <span class="fn">{{ docOf(d.key).name }}</span>
+            <span class="doc-time">{{ docOf(d.key).time }} · 点击重新上传</span>
+          </div>
+          <div v-else class="doc-empty">
+            <el-icon><upload-filled></upload-filled></el-icon>
+            <div>点击或拖拽上传{{ d.label }}</div>
+            <div class="t">支持 JPG / PNG / PDF，单份 ≤ 5MB</div>
+          </div>
+        </el-upload>
+        <el-button v-if="docOf(d.key)" class="doc-del" size="small" type="danger" link @click="removeDoc(d)">删除</el-button>
+      </div>
+    </div>
+    <template #footer>
+      <el-button @click="docVisible = false">关闭</el-button>
+      <el-button type="primary" @click="docVisible = false">保存</el-button>
+    </template>
+  </el-dialog>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/element-plus@2.9.1/dist/index.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@element-plus/icons-vue@2.3.1/dist/index.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+
+
+
+<script>
+(function () {
+  if (!window.Vue || !window.ElementPlus) {
+    var el = document.getElementById('app');
+    el.innerHTML =
+      '<div style="padding:60px;text-align:center;font-family:sans-serif">' +
+      '<h2 style="color:#f56c6c">演示资源加载失败</h2>' +
+      '<p>请刷新页面重试，或联系提供者获取完整离线版本。</p></div>';
+    return;
+  }
+
+  const { createApp, ref, reactive, computed, onMounted, nextTick, watch } = Vue;
+  const E = window.ElementPlus;
+  const icons = window.ElementPlusIconsVue;
+
+  /* ============ 状态字典（来自项目真实表注释） ============ */
+  const ORDER_STATUS = {
+    '新建': 'info', '已受理': 'primary', '已分配': 'warning', '运输中': 'success', '已签收': 'success', '已取消': 'danger'
+  };
+  const WAYBILL_STATUS = {
+    '新建': 'info', '已装车': 'warning', '到达': 'primary', '到达终端网点': 'primary', '已签收': 'success', '拒收': 'danger'
+  };
+  const TASK_STATUS = {
+    '待执行': 'info', '进行中': 'primary', '待确认': 'warning', '已完成': 'success', '已取消': 'danger'
+  };
+  const NORMAL_STATUS = { '正常': 'success', '禁用': 'danger' };
+  // 货品资料字典（货物类型决定计价口径：重货按吨、轻货/抛货按方）
+  const CARGO_TYPE = { '重货': 'warning', '轻货': 'primary' };
+  const DANGER_LEVEL = { '普货': 'info', '一般化工': 'warning', '危化品': 'danger', '冷链品': 'primary' };
+  // 调度配载 / 司机端 / 计费结算字典（按三方物流结算链规划补充）
+  const DISPATCH_STATUS = { '待派车': 'info', '已派车': 'primary', '提货中': 'warning', '运输中': 'warning', '配送中': 'primary', '已完成': 'success', '已关闭': 'info' };
+  const PICK_STATUS = { '待提货': 'info', '已提货': 'success', '异常': 'danger' };
+  const DELIVER_STATUS = { '待配送': 'info', '配送中': 'primary', '已送达': 'success', '异常': 'danger' };
+  // 计价模式：起步价+每公里（阶梯）/ 一口价（包干）；旧值保留兼容
+  const CHARGE_MODE = { '起步价+里程': 'warning', '一口价': 'success', '按吨': 'warning', '按方': 'primary', '包车': 'success', '按票': 'info' };
+  const PRICE_NATURE = { '合同价': 'success', '临时价': 'warning' };
+  const POD_STATUS = { '待回传': 'danger', '已回传': 'warning', '已核销': 'success', '待补录': 'danger' };
+  const BILL_STATUS = { '待出账': 'info', '已出账': 'primary', '对账中': 'warning', '已结清': 'success' };
+  const RECON_STATUS = { '对平': 'success', '有差异': 'danger', '待客户确认': 'warning' };
+  // 司机运费结算 / 停车预警字典（3PL 应付与在途风控）
+  const DRIVER_PAY = { '待结算': 'warning', '部分结算': 'primary', '已结算': 'success' };
+  const ALERT_LEVEL = { '提示': 'info', '一般': 'warning', '严重': 'danger' };
+  const ALERT_STATUS = { '预警中': 'danger', '已处理': 'success' };
+  const STATUS_DICT = {
+    order:ORDER_STATUS, waybill:WAYBILL_STATUS, task:TASK_STATUS, truck:NORMAL_STATUS, driver:NORMAL_STATUS,
+    line:NORMAL_STATUS, fleet:NORMAL_STATUS, trips:NORMAL_STATUS, goods:NORMAL_STATUS, product:NORMAL_STATUS,
+    dispatch:DISPATCH_STATUS, priceRule:NORMAL_STATUS, freight:BILL_STATUS, pod:POD_STATUS,
+    bill:BILL_STATUS, recon:RECON_STATUS, driverFee:DRIVER_PAY
+  };
+
+  function tagType(map, val) { return map[val] || 'info'; }
+  function mkRows(arr) {
+    return arr.map(r => {
+      const o = Object.assign({}, r);
+      Object.keys(o).forEach(k => {
+        if (/StatusName|Tag$/.test(k)) return;
+      });
+      return o;
+    });
+  }
+
+  /* ============ 模拟数据 ============ */
+  // 订单（含发货人/收货人联系方式 + 提货/配送地址与时间窗；3PL 司机按票上门提货、按站配送）
+  const orderRaw = [
+    { id:'DD202606030001', customer:'美的', senderName:'张伟', senderPhone:'138-0234-5678', receiverName:'李娜', receiverPhone:'139-2288-6611',
+      route:'佛山顺德 → 广州白云', orderTypeName:'同城', amount:'456.00', statusName:'运输中',
+      pickAddr:'佛山市顺德区北滘镇美的工业城 3 号仓 A 区 12-15 号月台', pickWindow:'08:00-11:00', pickNote:'需提前 30 分钟预约月台',
+      deliveryAddr:'广州市白云区太和镇兴太三路 128 号白云家电仓储中心 B2 库', deliveryWindow:'13:00-17:00', deliverNote:'小区限高 2.8m，需倒车入库' },
+    { id:'DD202606030002', customer:'立邦', senderName:'王芳', senderPhone:'137-1166-2288', receiverName:'陈静', receiverPhone:'136-8899-0022',
+      route:'佛山南海 → 深圳南山', orderTypeName:'城际', amount:'3200.00', statusName:'已受理',
+      pickAddr:'佛山市南海区狮山镇立邦涂料（佛山）有限公司 危化品专用仓', pickWindow:'09:00-12:00', pickNote:'危化品需查验运输资质与押运员证',
+      deliveryAddr:'深圳市南山区西丽街道留仙大道 1188 号万科云城 T3 栋负一层收货区', deliveryWindow:'14:00-18:00', deliverNote:'卸货需自带托盘，禁止落地堆放' },
+    { id:'DD202606030003', customer:'顾家', senderName:'刘洋', senderPhone:'135-6677-8899', receiverName:'赵敏', receiverPhone:'138-2200-3344',
+      route:'中山火炬 → 东莞长安', orderTypeName:'城际', amount:'1860.00', statusName:'新建',
+      pickAddr:'中山市火炬开发区兴业路 6 号顾家家居华南中心仓', pickWindow:'08:30-11:30', pickNote:'抛货，需 4.2 米以上厢车',
+      deliveryAddr:'东莞市长安镇乌沙兴发南路 12 号长安家居广场 3 号卸货口', deliveryWindow:'15:00-19:00', deliverNote:'商场白天禁货车，19:00 前必须离场' },
+    { id:'DD202606030004', customer:'美的', senderName:'黄强', senderPhone:'136-2288-7700', receiverName:'周婷', receiverPhone:'139-1122-5566',
+      route:'佛山高明 → 珠海香洲', orderTypeName:'城际', amount:'2800.00', statusName:'已签收',
+      pickAddr:'佛山市高明区杨和镇沧江工业园美的厨电仓（西门）', pickWindow:'07:30-10:30', pickNote:'进门需登记车牌+司机身份证',
+      deliveryAddr:'珠海市香洲区前山明珠北路 66 号珠海百货配送中心 2 楼月台', deliveryWindow:'13:30-17:30', deliverNote:'需百货收货单三联签字' },
+    { id:'DD202606030005', customer:'顾家', senderName:'吴磊', senderPhone:'137-8899-1122', receiverName:'郑爽', receiverPhone:'138-3344-7788',
+      route:'广州天河 → 佛山禅城', orderTypeName:'同城', amount:'980.00', statusName:'已分配',
+      pickAddr:'广州市天河区东圃大马路 88 号顾家家居广州旗舰店后仓', pickWindow:'10:00-12:00', pickNote:'门店卸货区仅 20 分钟停靠',
+      deliveryAddr:'佛山市禅城区季华五路 33 号印象城 B 座收货处', deliveryWindow:'14:00-16:00', deliverNote:'需商场物管陪同乘货梯' },
+    { id:'DD202606030006', customer:'巴斯夫', senderName:'徐静', senderPhone:'135-2211-3344', receiverName:'孙浩', receiverPhone:'136-7788-9900',
+      route:'江门蓬江 → 佛山顺德', orderTypeName:'城际', amount:'424.00', statusName:'运输中',
+      pickAddr:'江门市蓬江区棠下镇巴斯夫工业园 危化品仓 2 号库', pickWindow:'08:00-11:00', pickNote:'需危化品运输许可+应急器材检查',
+      deliveryAddr:'佛山市顺德区容桂街道细滘工业区 顺德化工原料仓 A3', deliveryWindow:'13:00-16:00', deliverNote:'收货方需核对 UN 编号与 MSDS' },
+    { id:'DD202606030007', customer:'顾家', senderName:'马超', senderPhone:'138-9900-2211', receiverName:'朱琳', receiverPhone:'137-5566-8899',
+      route:'佛山三水 → 惠州惠城', orderTypeName:'城际', amount:'276.00', statusName:'已签收',
+      pickAddr:'佛山市三水区乐平镇顾家家居华南生产基地 2 号仓', pickWindow:'09:00-12:00', pickNote:'仓库按单号放行，无单不装',
+      deliveryAddr:'惠州市惠城区水口街道龙湖大道 168 号惠州家居博览中心', deliveryWindow:'15:00-18:00', deliverNote:'到货前 1 小时电话预约' },
+    { id:'DD202606030008', customer:'海尔', senderName:'胡兵', senderPhone:'139-6677-0011', receiverName:'林芳', receiverPhone:'136-1122-3344',
+      route:'深圳龙岗 → 佛山南海', orderTypeName:'城际', amount:'1200.00', statusName:'已取消',
+      pickAddr:'深圳市龙岗区坂田街道海尔华南物流园 1 号门', pickWindow:'08:00-12:00', pickNote:'需物流园通行证',
+      deliveryAddr:'佛山市南海区大沥镇广佛智城 5 栋收货区', deliveryWindow:'14:00-18:00', deliverNote:'电梯限重 1.5 吨，分两趟上' }
+  ];
+  orderRaw.forEach(r => r.statusTag = tagType(ORDER_STATUS, r.statusName));
+
+  const waybillRaw = [
+    { id:'YD202606030001', orderId:'DD202606030001', route:'佛山顺德 → 广州白云', truckPlate:'粤A·8F62X', driverName:'陈志均', statusName:'已装车' },
+    { id:'YD202606030002', orderId:'DD202606030004', route:'佛山高明 → 珠海香洲', truckPlate:'粤C·3K91L', driverName:'杨东东', statusName:'已签收' },
+    { id:'YD202606030003', orderId:'DD202606030006', route:'江门蓬江 → 佛山顺德', truckPlate:'粤J·6M23Q', driverName:'谢阳', statusName:'到达' },
+    { id:'YD202606030004', orderId:'DD202606030007', route:'佛山三水 → 惠州惠城', truckPlate:'粤E·9P77B', driverName:'农银丽', statusName:'到达终端网点' },
+    { id:'YD202606030005', orderId:'DD202606030005', route:'广州天河 → 佛山禅城', truckPlate:'粤A·2R18D', driverName:'苏工', statusName:'新建' },
+    { id:'YD202606030006', orderId:'DD202606030008', route:'深圳龙岗 → 佛山南海', truckPlate:'粤B·5T34M', driverName:'陈伟城', statusName:'拒收' }
+  ];
+  waybillRaw.forEach(r => r.statusTag = tagType(WAYBILL_STATUS, r.statusName));
+
+  const truckRaw = [
+    { plate:'粤A·8F62X', brand:'解放J6', type:'厢式货车', fleet:'顺德车队', load:'8.0 吨', volume:'42 方', statusName:'正常' },
+    { plate:'粤C·3K91L', brand:'东风天锦', type:'高栏货车', fleet:'高明车队', load:'10.0 吨', volume:'55 方', statusName:'正常' },
+    { plate:'粤J·6M23Q', brand:'福田欧曼', type:'厢式货车', fleet:'江门车队', load:'6.0 吨', volume:'35 方', statusName:'正常' },
+    { plate:'粤E·9P77B', brand:'重汽豪沃', type:'平板货车', fleet:'三水车队', load:'12.0 吨', volume:'60 方', statusName:'正常' },
+    { plate:'粤A·2R18D', brand:'江淮帅铃', type:'厢式货车', fleet:'顺德车队', load:'4.5 吨', volume:'28 方', statusName:'禁用' },
+    { plate:'粤B·5T34M', brand:'五十铃', type:'冷藏货车', fleet:'深圳车队', load:'7.0 吨', volume:'40 方', statusName:'正常' }
+  ];
+  truckRaw.forEach(r => r.statusTag = tagType(NORMAL_STATUS, r.statusName));
+
+  const driverRaw = [
+    { name:'陈志均', phone:'138****2233', license:'A2', age:'38', drivingAge:'12 年', fleet:'顺德车队', statusName:'正常' },
+    { name:'杨东东', phone:'139****8891', license:'B2', age:'34', drivingAge:'9 年', fleet:'高明车队', statusName:'正常' },
+    { name:'谢阳', phone:'137****6650', license:'A1', age:'45', drivingAge:'18 年', fleet:'江门车队', statusName:'正常' },
+    { name:'农银丽', phone:'136****4472', license:'C1', age:'29', drivingAge:'6 年', fleet:'三水车队', statusName:'正常' },
+    { name:'苏工', phone:'135****1189', license:'A2', age:'41', drivingAge:'15 年', fleet:'顺德车队', statusName:'禁用' },
+    { name:'陈伟城', phone:'188****3376', license:'B2', age:'36', drivingAge:'10 年', fleet:'深圳车队', statusName:'正常' }
+  ];
+  driverRaw.forEach(r => r.statusTag = tagType(NORMAL_STATUS, r.statusName));
+
+  const lineRaw = [
+    { name:'佛山—广州专线', code:'LINE-GZ-001', start:'顺德网点', end:'白云网点', distance:'38 km', cost:'¥ 320', estimate:'60 分钟', statusName:'正常' },
+    { name:'佛山—深圳专线', code:'LINE-SZ-002', start:'南海网点', end:'南山网点', distance:'155 km', cost:'¥ 980', estimate:'180 分钟', statusName:'正常' },
+    { name:'中山—东莞专线', code:'LINE-DG-003', start:'火炬网点', end:'长安网点', distance:'92 km', cost:'¥ 650', estimate:'120 分钟', statusName:'正常' },
+    { name:'佛山—珠海专线', code:'LINE-ZH-004', start:'高明网点', end:'香洲网点', distance:'110 km', cost:'¥ 720', estimate:'140 分钟', statusName:'正常' },
+    { name:'江门—佛山专线', code:'LINE-JM-005', start:'蓬江网点', end:'顺德网点', distance:'65 km', cost:'¥ 450', estimate:'90 分钟', statusName:'禁用' }
+  ];
+  lineRaw.forEach(r => r.statusTag = tagType(NORMAL_STATUS, r.statusName));
+
+  const fleetRaw = [
+    { name:'顺德车队', manager:'梁经理', agency:'顺德分公司', trucks:'18', drivers:'22', statusName:'正常' },
+    { name:'高明车队', manager:'吴经理', agency:'高明分公司', trucks:'12', drivers:'15', statusName:'正常' },
+    { name:'江门车队', manager:'李经理', agency:'江门分公司', trucks:'9', drivers:'11', statusName:'正常' },
+    { name:'三水车队', manager:'张经理', agency:'三水分公司', trucks:'7', drivers:'9', statusName:'正常' },
+    { name:'深圳车队', manager:'陈经理', agency:'深圳分公司', trucks:'14', drivers:'17', statusName:'禁用' }
+  ];
+  fleetRaw.forEach(r => r.statusTag = tagType(NORMAL_STATUS, r.statusName));
+
+  const taskRaw = [
+    { id:'YS202606030001', trips:'佛山→广州 早班', route:'顺德网点 → 白云网点', truckPlate:'粤A·8F62X', statusName:'进行中' },
+    { id:'YS202606030002', trips:'佛山→珠海 午班', route:'高明网点 → 香洲网点', truckPlate:'粤C·3K91L', statusName:'已完成' },
+    { id:'YS202606030003', trips:'江门→佛山 晚班', route:'蓬江网点 → 顺德网点', truckPlate:'粤J·6M23Q', statusName:'待执行' },
+    { id:'YS202606030004', trips:'佛山→惠州 早班', route:'三水网点 → 惠城网点', truckPlate:'粤E·9P77B', statusName:'待确认' },
+    { id:'YS202606030005', trips:'深圳→佛山 午班', route:'龙岗网点 → 南海网点', truckPlate:'粤B·5T34M', statusName:'已取消' }
+  ];
+  taskRaw.forEach(r => r.statusTag = tagType(TASK_STATUS, r.statusName));
+
+  const goodsRaw = [
+    { name:'普通快件', weight:'5 kg', volume:'0.02 方', remark:'日常小件包裹', statusName:'正常' },
+    { name:'家电大件', weight:'25 kg', volume:'0.35 方', remark:'冰箱/洗衣机等', statusName:'正常' },
+    { name:'生鲜冷链', weight:'10 kg', volume:'0.08 方', remark:'需冷藏运输', statusName:'正常' },
+    { name:'贵重物品', weight:'3 kg', volume:'0.01 方', remark:'需保价', statusName:'正常' },
+    { name:'易碎品', weight:'8 kg', volume:'0.05 方', remark:'轻拿轻放', statusName:'禁用' }
+  ];
+  goodsRaw.forEach(r => r.statusTag = tagType(NORMAL_STATUS, r.statusName));
+
+  // 货品资料假数据（家电/化工/家居三类行业；字段含长宽高、净重毛重、货物类型、危险等级、存储温度）
+  const productRaw = [
+    { code:'HP01001', name:'滚筒洗衣机', brand:'美的', industry:'家电', length:'60', width:'60', height:'85', netWeight:'68', grossWeight:'75', cargoTypeName:'重货', dangerName:'普货', storeTemp:'常温 0~40℃', remark:'家电大件，按吨计价', statusName:'正常' },
+    { code:'HP01002', name:'对开门冰箱', brand:'海尔', industry:'家电', length:'91', width:'74', height:'178', netWeight:'105', grossWeight:'118', cargoTypeName:'重货', dangerName:'普货', storeTemp:'常温 0~40℃', remark:'需直立运输', statusName:'正常' },
+    { code:'HP02001', name:'乳胶漆（桶装）', brand:'立邦', industry:'化工', length:'38', width:'38', height:'42', netWeight:'20', grossWeight:'21', cargoTypeName:'重货', dangerName:'一般化工', storeTemp:'阴凉 ≤30℃', remark:'水性涂料，需防潮', statusName:'正常' },
+    { code:'HP02002', name:'工业稀释剂', brand:'华润', industry:'化工', length:'30', width:'30', height:'40', netWeight:'15', grossWeight:'16', cargoTypeName:'重货', dangerName:'危化品', storeTemp:'阴凉 ≤25℃', remark:'易燃液体，危险品资质', statusName:'正常' },
+    { code:'HP02003', name:'中间体试剂', brand:'巴斯夫', industry:'化工', length:'25', width:'25', height:'30', netWeight:'8', grossWeight:'9', cargoTypeName:'轻货', dangerName:'危化品', storeTemp:'冷藏 2~8℃', remark:'冷链危化，全程温控', statusName:'禁用' },
+    { code:'HP03001', name:'布艺沙发', brand:'顾家', industry:'家居', length:'220', width:'95', height:'85', netWeight:'45', grossWeight:'52', cargoTypeName:'轻货', dangerName:'普货', storeTemp:'常温 0~40℃', remark:'抛货，按方计价', statusName:'正常' },
+    { code:'HP03002', name:'弹簧床垫', brand:'慕思', industry:'家居', length:'200', width:'180', height:'25', netWeight:'32', grossWeight:'38', cargoTypeName:'轻货', dangerName:'普货', storeTemp:'常温 0~40℃', remark:'抛货，按方计价', statusName:'正常' },
+    { code:'HP03003', name:'实木餐桌', brand:'源氏木语', industry:'家居', length:'160', width:'90', height:'75', netWeight:'55', grossWeight:'62', cargoTypeName:'重货', dangerName:'普货', storeTemp:'常温 0~40℃', remark:'重货，按吨计价', statusName:'正常' }
+  ];
+  productRaw.forEach(r => {
+    r.statusTag = tagType(NORMAL_STATUS, r.statusName);
+    r.cargoTypeNameTag = tagType(CARGO_TYPE, r.cargoTypeName);
+    r.dangerNameTag = tagType(DANGER_LEVEL, r.dangerName);
+  });
+
+  const tripsRaw = [
+    { name:'佛山→广州 早班', code:'TRIP-GZ-01', line:'佛山—广州专线', depart:'08:00', period:'每日', statusName:'正常' },
+    { name:'佛山→广州 晚班', code:'TRIP-GZ-02', line:'佛山—广州专线', depart:'18:00', period:'每日', statusName:'正常' },
+    { name:'佛山→深圳 专线', code:'TRIP-SZ-01', line:'佛山—深圳专线', depart:'09:30', period:'每日', statusName:'正常' },
+    { name:'中山→东莞 专线', code:'TRIP-DG-01', line:'中山—东莞专线', depart:'07:30', period:'工作日', statusName:'正常' },
+    { name:'佛山→珠海 专线', code:'TRIP-ZH-01', line:'佛山—珠海专线', depart:'13:00', period:'每日', statusName:'禁用' }
+  ];
+  tripsRaw.forEach(r => r.statusTag = tagType(NORMAL_STATUS, r.statusName));
+
+  // ===== 结算链规划补充数据 =====
+  // 发车单（集拼派车结果：多客户/多订单拼一车，分别提货）
+  // custAmt=客户运费(应收) driverFee=司机运费(应付) profit=毛利；pct/eta/stop 用于在途运力监控
+  const dispatchRaw = [
+    { id:'FC202606030001', truckPlate:'粤A·8F62X', driverName:'陈志均', orderIds:['DD202606030001','DD202606030002','DD202606030003','DD202606030004','DD202606030005'],
+      orderCnt:'5', custCnt:'3', pickAddr:'顺德美的仓 / 南海立邦仓 / 龙江顾家仓', route:'佛山顺德 → 广州白云 → 佛山南海',
+      custAmt:'4820.00', driverFee:'3100.00', payStatus:'待结算', pct:62, eta:'14:20', stop:'第 2 站 / 共 3 站', statusName:'配送中' },
+    { id:'FC202606030002', truckPlate:'粤C·3K91L', driverName:'杨东东', orderIds:['DD202606030002','DD202606030006'],
+      orderCnt:'4', custCnt:'2', pickAddr:'高明华润仓 / 三水巴斯夫仓', route:'佛山高明 → 三水 → 深圳南山',
+      custAmt:'3960.00', driverFee:'2650.00', payStatus:'部分结算', pct:28, eta:'16:40', stop:'第 1 站 / 共 2 站', statusName:'提货中' },
+    { id:'FC202606030003', truckPlate:'粤J·6M23Q', driverName:'谢阳', orderIds:['DD202606030006','DD202606030007'],
+      orderCnt:'6', custCnt:'4', pickAddr:'江门顾家仓 / 中山慕思仓', route:'江门蓬江 → 佛山顺德 → 惠州惠城',
+      custAmt:'5240.00', driverFee:'3500.00', payStatus:'待结算', pct:45, eta:'15:40', stop:'第 2 站 / 共 4 站', statusName:'已派车' },
+    { id:'FC202606030004', truckPlate:'粤E·9P77B', driverName:'农银丽', orderIds:['DD202606030005','DD202606030008'],
+      orderCnt:'3', custCnt:'2', pickAddr:'顺德海尔仓 / 广州源氏仓', route:'顺德 → 广州 → 珠海',
+      custAmt:'2880.00', driverFee:'1900.00', payStatus:'待结算', pct:0, eta:'—', stop:'待发车', statusName:'待派车' },
+    { id:'FC202606030005', truckPlate:'粤B·5T34M', driverName:'陈伟城', orderIds:['DD202606030004'],
+      orderCnt:'2', custCnt:'1', pickAddr:'深圳立邦仓', route:'深圳龙岗 → 佛山南海',
+      custAmt:'1860.00', driverFee:'1200.00', payStatus:'已结算', pct:100, eta:'已完成', stop:'已关单', statusName:'已关闭' }
+  ];
+  dispatchRaw.forEach(r => {
+    r.statusTag = tagType(DISPATCH_STATUS, r.statusName);
+    r.payStatusTag = tagType(DRIVER_PAY, r.payStatus);
+    r.profit = (Number(r.custAmt) - Number(r.driverFee)).toFixed(2);
+    r.profitRate = r.custAmt ? (r.profit / Number(r.custAmt) * 100).toFixed(1) : '0.0';
+  });
+
+  // 计价规则（计价模式：起步价+里程 / 一口价；合同价免批、临时价必挂审批单号）
+  // 起步价模式：起步价含 N 公里，超出按每公里单价累进；一口价模式：固定包干价
+  const priceRuleRaw = [
+    { code:'JG-START-001', cargoTypeName:'重货', modeName:'起步价+里程', natureName:'合同价', basePrice:'200', inclKm:'10', perKm:'8', flatPrice:'—', customer:'美的', unit:'元/票', approveNo:'—', statusName:'正常' },
+    { code:'JG-START-002', cargoTypeName:'轻货', modeName:'起步价+里程', natureName:'合同价', basePrice:'180', inclKm:'10', perKm:'6', flatPrice:'—', customer:'顾家', unit:'元/票', approveNo:'—', statusName:'正常' },
+    { code:'JG-FLAT-001', cargoTypeName:'重货', modeName:'一口价', natureName:'合同价', basePrice:'—', inclKm:'—', perKm:'—', flatPrice:'2800', customer:'美的', unit:'元/车', approveNo:'—', statusName:'正常' },
+    { code:'JG-FLAT-002', cargoTypeName:'轻货', modeName:'一口价', natureName:'合同价', basePrice:'—', inclKm:'—', perKm:'—', flatPrice:'1200', customer:'顾家', unit:'元/车', approveNo:'—', statusName:'正常' },
+    { code:'JG-START-003', cargoTypeName:'重货', modeName:'起步价+里程', natureName:'临时价', basePrice:'260', inclKm:'8', perKm:'10', flatPrice:'—', customer:'海尔', unit:'元/票', approveNo:'SP20260601', statusName:'正常' },
+    { code:'JG-FLAT-003', cargoTypeName:'重货', modeName:'一口价', natureName:'临时价', basePrice:'—', inclKm:'—', perKm:'—', flatPrice:'3200', customer:'立邦', unit:'元/车', approveNo:'SP20260618', statusName:'禁用' }
+  ];
+  priceRuleRaw.forEach(r => {
+    r.statusTag = tagType(NORMAL_STATUS, r.statusName);
+    r.modeNameTag = tagType(CHARGE_MODE, r.modeName);
+    r.natureNameTag = tagType(PRICE_NATURE, r.natureName);
+  });
+
+  // 运费计算单（每单引用回单号；按计价规则算价）
+  // 起步价+里程：金额 = 起步价 + max(0, 实际里程-含里程)×每公里单价；一口价：金额 = 固定包干价
+  const freightRaw = [
+    { id:'FY202606030001', orderId:'DD202606030001', podNo:'YD202606030001-POD01', cargoTypeName:'重货', modeName:'起步价+里程', km:'42', formula:'200 + (42-10)×8', amount:'456.00', natureName:'合同价', ruleCode:'JG-START-001', statusName:'已出账' },
+    { id:'FY202606030002', orderId:'DD202606030004', podNo:'YD202606030002-POD01', cargoTypeName:'重货', modeName:'一口价', km:'—', formula:'包干价 2800', amount:'2800.00', natureName:'合同价', ruleCode:'JG-FLAT-001', statusName:'已出账' },
+    { id:'FY202606030003', orderId:'DD202606030007', podNo:'YD202606030004-POD01', cargoTypeName:'轻货', modeName:'起步价+里程', km:'26', formula:'180 + (26-10)×6', amount:'276.00', natureName:'合同价', ruleCode:'JG-START-002', statusName:'已出账' },
+    { id:'FY202606030004', orderId:'DD202606030006', podNo:'待回传', cargoTypeName:'重货', modeName:'起步价+里程', km:'38', formula:'200 + (38-10)×8', amount:'424.00', natureName:'合同价', ruleCode:'JG-START-001', statusName:'待出账' },
+    { id:'FY202606030005', orderId:'DD202606030002', podNo:'YD202606030005-POD01', cargoTypeName:'重货', modeName:'一口价', km:'—', formula:'包干价 3200（临时）', amount:'3200.00', natureName:'临时价', ruleCode:'JG-FLAT-003', statusName:'对账中' }
+  ];
+  freightRaw.forEach(r => {
+    r.cargoTypeNameTag = tagType(CARGO_TYPE, r.cargoTypeName);
+    r.modeNameTag = tagType(CHARGE_MODE, r.modeName);
+    r.natureNameTag = tagType(PRICE_NATURE, r.natureName);
+  });
+
+  // 回单登记（回单号=运单号-POD+两位序号；签收人+签收时间+影像三件套）
+  const podRaw = [
+    { podNo:'YD202606030001-POD01', orderId:'DD202606030001', signer:'李娜', signTime:'2026-06-03 14:20', hasPhoto:'是', channel:'司机拍照', statusName:'已核销' },
+    { podNo:'YD202606030002-POD01', orderId:'DD202606030004', signer:'周婷', signTime:'2026-06-03 16:05', hasPhoto:'是', channel:'司机拍照', statusName:'已核销' },
+    { podNo:'YD202606030004-POD01', orderId:'DD202606030007', signer:'朱琳', signTime:'2026-06-03 11:40', hasPhoto:'是', channel:'客户签收单', statusName:'已回传' },
+    { podNo:'YD202606030006-POD01', orderId:'DD202606030002', signer:'—', signTime:'—', hasPhoto:'否', channel:'—', statusName:'待回传' },
+    { podNo:'YD202606030003-POD01', orderId:'DD202606030006', signer:'孙浩', signTime:'2026-06-02 18:30', hasPhoto:'是', channel:'司机拍照', statusName:'待补录' }
+  ];
+  podRaw.forEach(r => r.statusTag = tagType(POD_STATUS, r.statusName));
+
+  // 月度账单（自然月 1-30/31 出账）
+  const billRaw = [
+    { billNo:'ZD2026060001', customer:'美的', period:'2026-06', orderCnt:'86', amount:'128600.00', podRate:'100%', statusName:'已出账' },
+    { billNo:'ZD2026060002', customer:'顾家', period:'2026-06', orderCnt:'54', amount:'74200.00', podRate:'98%', statusName:'对账中' },
+    { billNo:'ZD2026060003', customer:'立邦', period:'2026-06', orderCnt:'31', amount:'56800.00', podRate:'100%', statusName:'已出账' },
+    { billNo:'ZD2026060004', customer:'巴斯夫', period:'2026-06', orderCnt:'12', amount:'32400.00', podRate:'92%', statusName:'待出账' },
+    { billNo:'ZD2026050006', customer:'海尔', period:'2026-05', orderCnt:'47', amount:'61300.00', podRate:'100%', statusName:'已结清' }
+  ];
+  billRaw.forEach(r => r.statusTag = tagType(BILL_STATUS, r.statusName));
+
+  // 三方对账（运费单/回单/签收逐笔挂同一回单号）
+  const reconRaw = [
+    { id:'DZ2026060001', customer:'美的', period:'2026-06', orderCnt:'86', freightAmt:'128600.00', podAmt:'128600.00', diff:'0.00', statusName:'对平' },
+    { id:'DZ2026060002', customer:'顾家', period:'2026-06', orderCnt:'54', freightAmt:'74200.00', podAmt:'73120.00', diff:'1080.00', statusName:'有差异' },
+    { id:'DZ2026060003', customer:'立邦', period:'2026-06', orderCnt:'31', freightAmt:'56800.00', podAmt:'56800.00', diff:'0.00', statusName:'对平' },
+    { id:'DZ2026060004', customer:'巴斯夫', period:'2026-06', orderCnt:'12', freightAmt:'32400.00', podAmt:'32400.00', diff:'0.00', statusName:'待客户确认' }
+  ];
+  reconRaw.forEach(r => r.statusTag = tagType(RECON_STATUS, r.statusName));
+
+  /* ============ 3PL 运营数据：货品明细 / 逐票账单 / 对账 / 司机运费 / 轨迹 / 停车预警 ============ */
+  const NOW_DEMO = new Date('2026-06-03T15:00:00');
+  function pnum(v) { return Number(String(v == null ? 0 : v).replace(/[^\d.\-]/g, '')) || 0; }
+  function p2(n) { return (Math.round(n * 100) / 100).toFixed(2); }
+  function fmtMoney(v) {
+    if (v === '—' || v === '' || v == null) return '—';
+    return '¥' + pnum(v).toLocaleString('zh-CN', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  }
+  function fmtMin(m) {
+    m = Math.max(0, Math.round(m));
+    const h = Math.floor(m / 60), mm = m % 60;
+    return h ? h + ' 小时' + (mm ? ' ' + mm + ' 分' : '') : mm + ' 分钟';
+  }
+  // 停车时长：剔除每日 00:00-04:00 法定停运时段
+  function parkMinutes(fromStr, toStr) {
+    const s = new Date(String(fromStr).replace(' ', 'T'));
+    const e = toStr ? new Date(String(toStr).replace(' ', 'T')) : NOW_DEMO;
+    const raw = Math.max(0, Math.round((e - s) / 60000));
+    let off = 0;
+    let d = new Date(s.getFullYear(), s.getMonth(), s.getDate(), 0, 0, 0);
+    while (d.getTime() <= e.getTime()) {
+      const wS = d.getTime(), wE = d.getTime() + 4 * 3600 * 1000;
+      off += Math.max(0, Math.min(e.getTime(), wE) - Math.max(s.getTime(), wS));
+      d = new Date(d.getTime() + 24 * 3600 * 1000);
+    }
+    return { raw, net: Math.max(0, raw - Math.round(off / 60000)) };
+  }
+
+  // 货物明细：按订单维护，可被运单 / 发车单 / 回单 / 运费单复用
+  function cargoLine(code, qty, batch) {
+    const p = productRaw.find(x => x.code === code) || productRaw[0];
+    const vol = (Number(p.length) * Number(p.width) * Number(p.height) / 1000000 * qty).toFixed(2);
+    return {
+      code:p.code, name:p.name, spec:p.length + '×' + p.width + '×' + p.height + ' cm',
+      qty:String(qty), unit:'件', netWeight:p.netWeight, gross:p.grossWeight,
+      totalGross:(Number(p.grossWeight) * qty).toFixed(1), volume:vol,
+      cargoTypeName:p.cargoTypeName, dangerName:p.dangerName, storeTemp:p.storeTemp, batch:batch
+    };
+  }
+  const cargoDB = {
+    DD202606030001: [cargoLine('HP01001', 12, 'B20260601'), cargoLine('HP01002', 3, 'B20260601')],
+    DD202606030002: [cargoLine('HP02001', 30, 'B20260528')],
+    DD202606030003: [cargoLine('HP03001', 6, 'B20260530')],
+    DD202606030004: [cargoLine('HP03002', 8, 'B20260601')],
+    DD202606030005: [cargoLine('HP03003', 5, 'B20260529')],
+    DD202606030006: [cargoLine('HP02002', 20, 'B20260602')],
+    DD202606030007: [cargoLine('HP02003', 4, 'B20260602')],
+    DD202606030008: [cargoLine('HP01001', 2, 'B20260601')]
+  };
+
+  // 逐票账单 / 逐票对账（同源构造，保证合计与账单金额一致）
+  const BILL_ORDERS = {
+    'ZD2026060001': ['DD202606030001','DD202606030004','DD202606030005'],
+    'ZD2026060002': ['DD202606030003','DD202606030007'],
+    'ZD2026060003': ['DD202606030002'],
+    'ZD2026060004': ['DD202606030006'],
+    'ZD2026050006': ['DD202606030008']
+  };
+  function sampleTickets(ids, mode) {
+    const rows = []; let sum = 0;
+    ids.forEach(id => {
+      const o = orderRaw.find(x => x.id === id) || {};
+      const cg = (cargoDB[id] || [])[0] || {};
+      const amt = pnum(o.amount); sum += amt;
+      rows.push({
+        orderId:id, podNo:'YD' + id.slice(2) + '-POD01', goods:cg.name || '—',
+        qty:cg.qty || '—', gross:cg.totalGross || '—', volume:cg.volume || '—',
+        mode:mode || '合同价', amount:p2(amt), podAmount:p2(amt), diff:'0.00'
+      });
+    });
+    return { rows, sum };
+  }
+  function billTicketRows(bill) {
+    const ids = BILL_ORDERS[bill.billNo] || [];
+    const { rows, sum } = sampleTickets(ids, '合同价');
+    const restCnt = Math.max(0, pnum(bill.orderCnt) - ids.length);
+    const gap = bill.billNo === 'ZD2026060002' ? 1080 : 0;
+    if (restCnt > 0) {
+      const rest = pnum(bill.amount) - sum;
+      rows.push({
+        orderId:'其余 ' + restCnt + ' 票', podNo:'—', goods:'多品类合并', qty:'—', gross:'—', volume:'—',
+        mode:'合同价', amount:p2(rest), podAmount:p2(rest - gap), diff:p2(gap)
+      });
+    }
+    return rows;
+  }
+  const RECON_ORDERS = {
+    'DZ2026060001': ['DD202606030001','DD202606030004'],
+    'DZ2026060002': ['DD202606030003','DD202606030007'],
+    'DZ2026060003': ['DD202606030002'],
+    'DZ2026060004': ['DD202606030006']
+  };
+  function reconTicketRows(r) {
+    const ids = RECON_ORDERS[r.id] || [];
+    const { rows, sum } = sampleTickets(ids, '合同价');
+    const restCnt = Math.max(0, pnum(r.orderCnt) - ids.length);
+    const gap = pnum(r.diff);
+    if (restCnt > 0) {
+      const restF = pnum(r.freightAmt) - sum;
+      rows.push({
+        orderId:'其余 ' + restCnt + ' 票', podNo:'—', goods:'多品类合并', qty:'—', gross:'—', volume:'—',
+        mode:'合同价', amount:p2(restF), podAmount:p2(restF - gap), diff:p2(gap)
+      });
+    }
+    return rows.map(x => Object.assign({}, x, { result: pnum(x.diff) === 0 ? '对平' : '有差异' }));
+  }
+
+  // 司机运费（应付）：按发车单结算
+  const driverFeeRaw = [
+    { id:'YF2026060001', dispatchNo:'FC202606030001', driverName:'陈志均', plate:'粤A·8F62X', trip:'顺德→广州→南海 循环', km:'86', mode:'按趟包干', amount:'3100.00', paid:'0.00', unpaid:'3100.00', payDate:'—', statusName:'待结算' },
+    { id:'YF2026060002', dispatchNo:'FC202606030002', driverName:'杨东东', plate:'粤C·3K91L', trip:'高明→三水→深圳', km:'164', mode:'按趟包干 + 里程补贴', amount:'2650.00', paid:'1500.00', unpaid:'1150.00', payDate:'2026-06-05', statusName:'部分结算' },
+    { id:'YF2026060003', dispatchNo:'FC202606030003', driverName:'谢阳', plate:'粤J·6M23Q', trip:'江门→顺德→惠州', km:'212', mode:'按趟包干 + 里程补贴', amount:'3500.00', paid:'0.00', unpaid:'3500.00', payDate:'—', statusName:'待结算' },
+    { id:'YF2026060004', dispatchNo:'FC202606030004', driverName:'农银丽', plate:'粤E·9P77B', trip:'顺德→广州→珠海', km:'148', mode:'按公里 12 元/km', amount:'1900.00', paid:'0.00', unpaid:'1900.00', payDate:'—', statusName:'待结算' },
+    { id:'YF2026060005', dispatchNo:'FC202606030005', driverName:'陈伟城', plate:'粤B·5T34M', trip:'深圳龙岗→佛山南海', km:'96', mode:'按趟包干', amount:'1200.00', paid:'1200.00', unpaid:'0.00', payDate:'2026-06-02', statusName:'已结算' }
+  ];
+  driverFeeRaw.forEach(r => {
+    r.statusTag = tagType(DRIVER_PAY, r.statusName);
+    r.payDateTag = r.payDate === '—' ? 'info' : 'success';
+  });
+
+  // 停车超时预警（演示时钟 2026-06-03 15:00；时长已剔除 00:00-04:00）
+  const alertRaw = [
+    { id:'YJ20260603001', plate:'粤A·8F62X', dispatchNo:'FC202606030001', driver:'陈志均', parkFrom:'2026-06-03 12:10', parkTo:'', addr:'佛山顺德 · 北滘立交辅道', level:'一般', statusName:'预警中' },
+    { id:'YJ20260603002', plate:'粤C·3K91L', dispatchNo:'FC202606030002', driver:'杨东东', parkFrom:'2026-06-03 10:35', parkTo:'', addr:'佛山高明 · 杨和工业园', level:'严重', statusName:'预警中' },
+    { id:'YJ20260603003', plate:'粤J·6M23Q', dispatchNo:'FC202606030003', driver:'谢阳', parkFrom:'2026-06-02 22:40', parkTo:'', addr:'江门蓬江 · 棠下服务区', level:'严重', statusName:'预警中' },
+    { id:'YJ20260603004', plate:'粤E·9P77B', dispatchNo:'FC202606030004', driver:'农银丽', parkFrom:'2026-06-03 08:20', parkTo:'2026-06-03 11:05', addr:'佛山三水 · 乐平镇', level:'一般', statusName:'已处理' },
+    { id:'YJ20260603005', plate:'粤B·5T34M', dispatchNo:'FC202606030005', driver:'陈伟城', parkFrom:'2026-06-02 20:10', parkTo:'2026-06-03 06:30', addr:'深圳龙岗 · 横岗', level:'严重', statusName:'已处理' }
+  ];
+  alertRaw.forEach(r => {
+    const d = parkMinutes(r.parkFrom, r.parkTo);
+    r.rawText = fmtMin(d.raw);
+    r.minutes = d.net;
+    r.minText = fmtMin(d.net);
+    r.overText = d.net > 120 ? '超 ' + fmtMin(d.net - 120) : '—';
+    r.crossNight = d.raw !== d.net;
+    r.levelTag = tagType(ALERT_LEVEL, r.level);
+    r.statusTag = tagType(ALERT_STATUS, r.statusName);
+    r.handleNote = r.statusName === '已处理' ? '已处理' : '';
+  });
+
+  // 车辆轨迹 / 在途位置（订单 / 发车单维度）
+  const ROUTE_PTS = [[32,248],[96,206],[150,178],[208,140],[268,108],[340,56]];
+  function trackEntry(o) {
+    const pts = o.pts || ROUTE_PTS;
+    const idx = o.curIdx == null ? pts.length - 1 : o.curIdx;
+    return Object.assign({
+      path: pts.map(p => p.join(',')).join(' '),
+      pathDone: pts.slice(0, idx + 1).map(p => p.join(',')).join(' '),
+      startPt: pts[0], endPt: pts[pts.length - 1], curPt: pts[idx]
+    }, o);
+  }
+  const trackDB = {
+    'DD202606030001': trackEntry({
+      kind:'客户订单', no:'DD202606030001', plate:'粤A·8F62X', driver:'陈志均', phone:'138****2233',
+      from:'佛山顺德 · 北滘美的仓', to:'广州白云 · 太和镇', fromName:'张伟', fromPhone:'138-0234-5678', toName:'李娜', toPhone:'139-2288-6611',
+      km:42, doneKm:26, pct:62, curIdx:3,
+      curAddr:'佛山顺德 · 北滘立交 G1501', curTime:'2026-06-03 12:40', eta:'06-03 14:20',
+      temp:'常温 26℃', statusName:'运输中', rel:'YD202606030001 / FC202606030001',
+      nodes:[
+        { t:'2026-06-03 08:10', title:'OMS 订单受理', desc:'美的推送订单，货品 12 台洗衣机 + 3 台冰箱', state:'done' },
+        { t:'2026-06-03 09:30', title:'集拼派车', desc:'拼入发车单 FC202606030001 · 粤A·8F62X / 陈志均', state:'done' },
+        { t:'2026-06-03 10:05', title:'到达提货点', desc:'顺德北滘美的仓 3 号月台', state:'done' },
+        { t:'2026-06-03 10:40', title:'提货完成', desc:'12 台洗衣机装车，提货影像 2 张', state:'done' },
+        { t:'2026-06-03 11:20', title:'发车（自动）', desc:'发车单全票提货完成，系统自动发车', state:'done' },
+        { t:'2026-06-03 12:40', title:'在途 · 当前位置', desc:'北滘立交，已行驶 26 / 42 km', state:'active' },
+        { t:'预计 14:20', title:'送达签收', desc:'广州白云太和镇，签收后回传 POD', state:'' }
+      ]
+    }),
+    'FC202606030001': trackEntry({
+      kind:'发车单', no:'FC202606030001', plate:'粤A·8F62X', driver:'陈志均', phone:'138****2233',
+      from:'佛山顺德 · 北滘', to:'广州白云 · 太和镇', fromName:'张伟 等 3 人', fromPhone:'138-0234-5678', toName:'李娜 等 5 人', toPhone:'139-2288-6611',
+      km:42, doneKm:26, pct:62, curIdx:3,
+      curAddr:'佛山顺德 · 北滘立交 G1501', curTime:'2026-06-03 12:40', eta:'06-03 14:20',
+      temp:'常温 26℃', statusName:'配送中', rel:'5 票 / 3 客户',
+      nodes:[
+        { t:'2026-06-03 09:30', title:'派车', desc:'粤A·8F62X / 陈志均，拼单 5 票 3 客户', state:'done' },
+        { t:'2026-06-03 10:05', title:'第 1 提货点 · 顺德美的仓', desc:'提货 15 件（洗衣机 12 / 冰箱 3）', state:'done' },
+        { t:'2026-06-03 10:55', title:'第 2 提货点 · 南海立邦仓', desc:'提货 30 桶乳胶漆', state:'done' },
+        { t:'2026-06-03 11:30', title:'第 3 提货点 · 龙江顾家仓', desc:'提货 6 件布艺沙发', state:'done' },
+        { t:'2026-06-03 11:45', title:'全票提货完成 · 自动发车', desc:'5 票全部提货，发车单进入配送中', state:'done' },
+        { t:'2026-06-03 12:40', title:'在途 · 当前位置', desc:'北滘立交，前往第 1 站 广州白云', state:'active' },
+        { t:'预计 14:20', title:'第 1 站送达', desc:'广州白云太和镇 · 李娜签收', state:'' }
+      ]
+    }),
+    'FC202606030002': trackEntry({
+      kind:'发车单', no:'FC202606030002', plate:'粤C·3K91L', driver:'杨东东', phone:'139****8891',
+      from:'佛山高明 · 杨和', to:'深圳南山 · 科技园', fromName:'王芳 / 徐静', fromPhone:'137-1166-2288', toName:'陈静 / 孙浩', toPhone:'136-8899-0022',
+      km:164, doneKm:46, pct:28, curIdx:1,
+      curAddr:'佛山高明 · 杨和工业园（停车中）', curTime:'2026-06-03 10:35', eta:'06-03 16:40',
+      temp:'常温 28℃', statusName:'提货中', rel:'4 票 / 2 客户',
+      nodes:[
+        { t:'2026-06-03 08:50', title:'派车', desc:'粤C·3K91L / 杨东东，拼单 4 票', state:'done' },
+        { t:'2026-06-03 09:40', title:'第 1 提货点 · 高明华润仓', desc:'提货 30 桶乳胶漆（1/2）', state:'done' },
+        { t:'2026-06-03 10:35', title:'停车等待装卸（当前）', desc:'杨和工业园，已停车 4 小时 25 分，触发严重预警', state:'active' },
+        { t:'待执行', title:'第 2 提货点 · 三水巴斯夫仓', desc:'工业稀释剂 20 件，危化品资质车辆', state:'' },
+        { t:'预计 16:40', title:'送达深圳南山', desc:'2 票签收 + 回单上传', state:'' }
+      ]
+    }),
+    'FC202606030003': trackEntry({
+      kind:'发车单', no:'FC202606030003', plate:'粤J·6M23Q', driver:'谢阳', phone:'137****6650',
+      from:'江门蓬江 · 棠下', to:'惠州惠城 · 水口', fromName:'刘洋 / 马超', fromPhone:'135-6677-8899', toName:'赵敏 / 朱琳', toPhone:'138-2200-3344',
+      km:212, doneKm:96, pct:45, curIdx:2,
+      curAddr:'江门蓬江 · 棠下服务区', curTime:'2026-06-03 15:00', eta:'06-03 18:30',
+      temp:'冷藏 4℃', statusName:'已派车', rel:'6 票 / 4 客户',
+      nodes:[
+        { t:'2026-06-02 20:00', title:'派车', desc:'粤J·6M23Q / 谢阳，拼单 6 票 4 客户', state:'done' },
+        { t:'2026-06-02 22:10', title:'第 1 提货点 · 江门顾家仓', desc:'提货 4 件中间体试剂（冷链）', state:'done' },
+        { t:'2026-06-02 22:40', title:'棠下服务区停车（当前）', desc:'停车 12 小时 20 分（已剔除 00:00-04:00 共 4 小时）', state:'active' },
+        { t:'待执行', title:'中山慕思仓提货', desc:'床垫 8 件', state:'' },
+        { t:'预计 18:30', title:'送达惠州惠城', desc:'末站签收后自动关单', state:'' }
+      ]
+    })
+  };
+  const PLATE_ALIAS = { '粤A·8F62X':'FC202606030001', '粤C·3K91L':'FC202606030002', '粤J·6M23Q':'FC202606030003' };
+  const WAYBILL_TO_ORDER = { 'YD202606030001':'DD202606030001', 'YD202606030002':'DD202606030004', 'YD202606030003':'DD202606030006', 'YD202606030004':'DD202606030007' };
+
+  /* ============ 页面配置 ============ */
+  const statusOptions = [
+    { value:'正常', label:'正常' }, { value:'禁用', label:'禁用' }
+  ];
+  const cfg = {
+    order: {
+      title:'订单管理',
+      searchFields:[
+        { key:'id', label:'订单号', type:'input' },
+        { key:'customer', label:'客户', type:'input' },
+        { key:'senderName', label:'发货人', type:'input' },
+        { key:'receiverName', label:'收货人', type:'input' },
+        { key:'statusName', label:'订单状态', type:'select', options:Object.keys(ORDER_STATUS).map(v=>({value:v,label:v})) }
+      ],
+      columns:[
+        { prop:'id', label:'订单号', width:170 },
+        { prop:'customer', label:'客户', width:90 },
+        { prop:'senderName', label:'发货人 / 电话', width:136, type:'contact', phone:'senderPhone' },
+        { prop:'receiverName', label:'收货人 / 电话', width:136, type:'contact', phone:'receiverPhone' },
+        { prop:'route', label:'提货 → 配送', minWidth:170 },
+        { prop:'orderTypeName', label:'类型', width:80 },
+        { prop:'amount', label:'运费', width:90, type:'money' },
+        { prop:'statusName', label:'状态', width:100, type:'tag' }
+      ],
+      data:orderRaw
+    },
+    waybill: {
+      title:'运单管理',
+      searchFields:[
+        { key:'id', label:'运单号', type:'input' },
+        { key:'orderId', label:'关联订单号', type:'input' },
+        { key:'statusName', label:'运单状态', type:'select', options:Object.keys(WAYBILL_STATUS).map(v=>({value:v,label:v})) }
+      ],
+      columns:[
+        { prop:'id', label:'运单号', width:170 },
+        { prop:'orderId', label:'关联订单', width:170 },
+        { prop:'route', label:'运输路线', minWidth:180 },
+        { prop:'truckPlate', label:'车牌号', width:110 },
+        { prop:'driverName', label:'司机', width:90 },
+        { prop:'statusName', label:'运单状态', width:110, type:'tag' }
+      ],
+      data:waybillRaw
+    },
+    task: {
+      title:'运输任务',
+      searchFields:[
+        { key:'id', label:'任务编号', type:'input' },
+        { key:'statusName', label:'任务状态', type:'select', options:Object.keys(TASK_STATUS).map(v=>({value:v,label:v})) }
+      ],
+      columns:[
+        { prop:'id', label:'任务编号', width:170 },
+        { prop:'trips', label:'所属车次', width:170 },
+        { prop:'route', label:'起止网点', minWidth:190 },
+        { prop:'truckPlate', label:'车牌号', width:110 },
+        { prop:'statusName', label:'任务状态', width:100, type:'tag' }
+      ],
+      data:taskRaw
+    },
+    truck: {
+      title:'车辆管理',
+      searchFields:[
+        { key:'plate', label:'车牌号码', type:'input' },
+        { key:'brand', label:'品牌', type:'input' },
+        { key:'statusName', label:'状态', type:'select', options:statusOptions }
+      ],
+      columns:[
+        { prop:'plate', label:'车牌号码', width:120 },
+        { prop:'brand', label:'品牌型号', width:130 },
+        { prop:'type', label:'车辆类型', width:110 },
+        { prop:'fleet', label:'所属车队', width:110 },
+        { prop:'load', label:'准载重量', width:100 },
+        { prop:'volume', label:'准载体积', width:100 },
+        { prop:'docStat', label:'证件资料', width:110, type:'doc' },
+        { prop:'statusName', label:'状态', width:90, type:'tag' }
+      ],
+      data:truckRaw
+    },
+    driver: {
+      title:'司机管理',
+      searchFields:[
+        { key:'name', label:'司机姓名', type:'input' },
+        { key:'fleet', label:'所属车队', type:'input' },
+        { key:'statusName', label:'状态', type:'select', options:statusOptions }
+      ],
+      columns:[
+        { prop:'name', label:'姓名', width:90 },
+        { prop:'phone', label:'手机号', width:120 },
+        { prop:'license', label:'驾照类型', width:90 },
+        { prop:'age', label:'年龄', width:70 },
+        { prop:'drivingAge', label:'驾龄', width:90 },
+        { prop:'fleet', label:'所属车队', width:110 },
+        { prop:'docStat', label:'证件资料', width:110, type:'doc' },
+        { prop:'statusName', label:'状态', width:90, type:'tag' }
+      ],
+      data:driverRaw
+    },
+    line: {
+      title:'线路管理',
+      searchFields:[
+        { key:'name', label:'线路名称', type:'input' },
+        { key:'code', label:'线路编号', type:'input' },
+        { key:'statusName', label:'状态', type:'select', options:statusOptions }
+      ],
+      columns:[
+        { prop:'name', label:'线路名称', width:150 },
+        { prop:'code', label:'线路编号', width:130 },
+        { prop:'start', label:'起始地', width:110 },
+        { prop:'end', label:'目的地', width:110 },
+        { prop:'distance', label:'距离', width:100 },
+        { prop:'cost', label:'成本', width:100 },
+        { prop:'estimate', label:'预计时间', width:100 },
+        { prop:'statusName', label:'状态', width:90, type:'tag' }
+      ],
+      data:lineRaw
+    },
+    fleet: {
+      title:'车队管理',
+      searchFields:[
+        { key:'name', label:'车队名称', type:'input' },
+        { key:'manager', label:'负责人', type:'input' }
+      ],
+      columns:[
+        { prop:'name', label:'车队名称', width:130 },
+        { prop:'manager', label:'负责人', width:100 },
+        { prop:'agency', label:'所属机构', width:130 },
+        { prop:'trucks', label:'车辆数', width:90 },
+        { prop:'drivers', label:'司机数', width:90 },
+        { prop:'statusName', label:'状态', width:90, type:'tag' }
+      ],
+      data:fleetRaw
+    },
+    trips: {
+      title:'车次管理',
+      searchFields:[
+        { key:'name', label:'车次名称', type:'input' },
+        { key:'statusName', label:'状态', type:'select', options:statusOptions }
+      ],
+      columns:[
+        { prop:'name', label:'车次名称', width:160 },
+        { prop:'code', label:'车次编号', width:130 },
+        { prop:'line', label:'所属线路', width:160 },
+        { prop:'depart', label:'发车时间', width:100 },
+        { prop:'period', label:'周期', width:100 },
+        { prop:'statusName', label:'状态', width:90, type:'tag' }
+      ],
+      data:tripsRaw
+    },
+    goods: {
+      title:'货物类型',
+      searchFields:[
+        { key:'name', label:'类型名称', type:'input' }
+      ],
+      columns:[
+        { prop:'name', label:'类型名称', width:130 },
+        { prop:'weight', label:'默认重量', width:110 },
+        { prop:'volume', label:'默认体积', width:110 },
+        { prop:'remark', label:'说明', minWidth:180 },
+        { prop:'statusName', label:'状态', width:90, type:'tag' }
+      ],
+      data:goodsRaw
+    },
+    product: {
+      title:'货品资料',
+      searchFields:[
+        { key:'name', label:'货品名称', type:'input' },
+        { key:'code', label:'货品编码', type:'input' },
+        { key:'industry', label:'所属行业', type:'select', options:[
+          { value:'家电', label:'家电' }, { value:'化工', label:'化工' }, { value:'家居', label:'家居' }
+        ]},
+        { key:'cargoTypeName', label:'货物类型', type:'select', options:[
+          { value:'重货', label:'重货' }, { value:'轻货', label:'轻货' }
+        ]}
+      ],
+      columns:[
+        { prop:'code', label:'编码', width:100 },
+        { prop:'name', label:'货品名称', width:120 },
+        { prop:'brand', label:'品牌', width:88 },
+        { prop:'industry', label:'行业', width:66 },
+        { prop:'length', label:'长(cm)', width:70 },
+        { prop:'width', label:'宽(cm)', width:70 },
+        { prop:'height', label:'高(cm)', width:70 },
+        { prop:'netWeight', label:'净重(kg)', width:82 },
+        { prop:'grossWeight', label:'毛重(kg)', width:82 },
+        { prop:'cargoTypeName', label:'货物类型', width:82, type:'tag' },
+        { prop:'dangerName', label:'危险等级', width:88, type:'tag' },
+        { prop:'storeTemp', label:'存储温度', width:90 },
+        { prop:'statusName', label:'状态', width:72, type:'tag' }
+      ],
+      data:productRaw
+    },
+    dispatch: {
+      title:'发车单管理',
+      searchFields:[
+        { key:'id', label:'发车单号', type:'input' },
+        { key:'driverName', label:'司机', type:'input' },
+        { key:'payStatus', label:'司机结算', type:'select', options:Object.keys(DRIVER_PAY).map(v=>({value:v,label:v})) },
+        { key:'statusName', label:'状态', type:'select', options:Object.keys(DISPATCH_STATUS).map(v=>({value:v,label:v})) }
+      ],
+      columns:[
+        { prop:'id', label:'发车单号', width:150 },
+        { prop:'truckPlate', label:'车牌号', width:105 },
+        { prop:'driverName', label:'司机', width:75 },
+        { prop:'orderCnt', label:'票数', width:60 },
+        { prop:'custCnt', label:'客户', width:60 },
+        { prop:'custAmt', label:'客户运费(应收)', width:122, type:'money' },
+        { prop:'driverFee', label:'司机运费(应付)', width:122, type:'money' },
+        { prop:'profit', label:'毛利', width:95, type:'money' },
+        { prop:'payStatus', label:'司机结算', width:92, type:'tag' },
+        { prop:'statusName', label:'状态', width:88, type:'tag' }
+      ],
+      data:dispatchRaw
+    },
+    priceRule: {
+      title:'计价规则',
+      searchFields:[
+        { key:'code', label:'规则编号', type:'input' },
+        { key:'cargoTypeName', label:'货物类型', type:'select', options:[{value:'重货',label:'重货'},{value:'轻货',label:'轻货'}] },
+        { key:'natureName', label:'价格性质', type:'select', options:Object.keys(PRICE_NATURE).map(v=>({value:v,label:v})) }
+      ],
+      addFields:[
+        { prop:'code', label:'规则编号' },
+        { prop:'cargoTypeName', label:'货物类型', type:'select', options:[{value:'重货',label:'重货'},{value:'轻货',label:'轻货'}] },
+        { prop:'modeName', label:'计价模式', type:'select', options:[{value:'起步价+里程',label:'起步价+里程'},{value:'一口价',label:'一口价'}] },
+        { prop:'natureName', label:'价格性质', type:'select', options:[{value:'合同价',label:'合同价'},{value:'临时价',label:'临时价'}] },
+        { prop:'basePrice', label:'起步价(元)' },
+        { prop:'inclKm', label:'含里程(km)' },
+        { prop:'perKm', label:'超公里单价(元)' },
+        { prop:'flatPrice', label:'一口价(元)' },
+        { prop:'customer', label:'适用客户' },
+        { prop:'approveNo', label:'审批单号(临时价必填)' }
+      ],
+      columns:[
+        { prop:'code', label:'规则编号', width:120 },
+        { prop:'cargoTypeName', label:'货物类型', width:90, type:'tag' },
+        { prop:'modeName', label:'计价模式', width:108, type:'tag' },
+        { prop:'natureName', label:'价格性质', width:90, type:'tag' },
+        { prop:'basePrice', label:'起步价', width:82, type:'money' },
+        { prop:'inclKm', label:'含里程', width:80 },
+        { prop:'perKm', label:'超公里单价', width:100, type:'money' },
+        { prop:'flatPrice', label:'一口价', width:90, type:'money' },
+        { prop:'customer', label:'客户', width:88 },
+        { prop:'approveNo', label:'审批单', width:110 },
+        { prop:'statusName', label:'状态', width:80, type:'tag' }
+      ],
+      data:priceRuleRaw
+    },
+    freight: {
+      title:'运费计算单',
+      searchFields:[
+        { key:'id', label:'运费单号', type:'input' },
+        { key:'podNo', label:'回单号', type:'input' },
+        { key:'natureName', label:'价格性质', type:'select', options:Object.keys(PRICE_NATURE).map(v=>({value:v,label:v})) }
+      ],
+      columns:[
+        { prop:'id', label:'运费单号', width:138 },
+        { prop:'orderId', label:'关联订单', width:138 },
+        { prop:'podNo', label:'依据回单号', width:150 },
+        { prop:'cargoTypeName', label:'货物类型', width:76, type:'tag' },
+        { prop:'modeName', label:'计价模式', width:96, type:'tag' },
+        { prop:'km', label:'里程', width:62 },
+        { prop:'formula', label:'计价公式', minWidth:108 },
+        { prop:'amount', label:'金额', width:90, type:'money' },
+        { prop:'natureName', label:'性质', width:72, type:'tag' },
+        { prop:'ruleCode', label:'规则', width:112 }
+      ],
+      data:freightRaw
+    },
+    pod: {
+      title:'回单登记',
+      searchFields:[
+        { key:'podNo', label:'回单号', type:'input' },
+        { key:'orderId', label:'订单号', type:'input' },
+        { key:'statusName', label:'回单状态', type:'select', options:Object.keys(POD_STATUS).map(v=>({value:v,label:v})) }
+      ],
+      columns:[
+        { prop:'podNo', label:'回单号', width:200 },
+        { prop:'orderId', label:'关联订单', width:170 },
+        { prop:'signer', label:'签收人', width:90 },
+        { prop:'signTime', label:'签收时间', width:150 },
+        { prop:'hasPhoto', label:'影像', width:70 },
+        { prop:'channel', label:'来源', width:110 },
+        { prop:'statusName', label:'状态', width:100, type:'tag' }
+      ],
+      data:podRaw
+    },
+    bill: {
+      title:'月度账单',
+      searchFields:[
+        { key:'billNo', label:'账单号', type:'input' },
+        { key:'customer', label:'客户', type:'input' },
+        { key:'period', label:'账期', type:'input' },
+        { key:'statusName', label:'状态', type:'select', options:Object.keys(BILL_STATUS).map(v=>({value:v,label:v})) }
+      ],
+      columns:[
+        { prop:'billNo', label:'账单号', minWidth:150 },
+        { prop:'customer', label:'客户', width:110 },
+        { prop:'period', label:'账期', width:110 },
+        { prop:'orderCnt', label:'票数', width:80 },
+        { prop:'amount', label:'账单金额', width:130, type:'money' },
+        { prop:'podRate', label:'回单齐全率', width:110 },
+        { prop:'statusName', label:'状态', width:100, type:'tag' }
+      ],
+      data:billRaw
+    },
+    recon: {
+      title:'对账管理',
+      searchFields:[
+        { key:'id', label:'对账单号', type:'input' },
+        { key:'customer', label:'客户', type:'input' },
+        { key:'statusName', label:'状态', type:'select', options:Object.keys(RECON_STATUS).map(v=>({value:v,label:v})) }
+      ],
+      columns:[
+        { prop:'id', label:'对账单号', width:150 },
+        { prop:'customer', label:'客户', minWidth:110 },
+        { prop:'period', label:'账期', width:100 },
+        { prop:'orderCnt', label:'票数', width:70 },
+        { prop:'freightAmt', label:'运费金额', width:135, type:'money' },
+        { prop:'podAmt', label:'回单金额', width:135, type:'money' },
+        { prop:'diff', label:'差异', width:110, type:'money' },
+        { prop:'statusName', label:'状态', width:110, type:'tag' }
+      ],
+      data:reconRaw
+    },
+    driverFee: {
+      title:'司机运费',
+      searchFields:[
+        { key:'dispatchNo', label:'发车单号', type:'input' },
+        { key:'driverName', label:'司机', type:'input' },
+        { key:'statusName', label:'结算状态', type:'select', options:Object.keys(DRIVER_PAY).map(v=>({value:v,label:v})) }
+      ],
+      columns:[
+        { prop:'id', label:'运费单号', width:124 },
+        { prop:'dispatchNo', label:'发车单号', width:140 },
+        { prop:'driverName', label:'司机', width:78 },
+        { prop:'plate', label:'车牌', width:96 },
+        { prop:'trip', label:'趟次', minWidth:106 },
+        { prop:'km', label:'里程', width:60 },
+        { prop:'mode', label:'计价方式', width:104 },
+        { prop:'amount', label:'应付', width:94, type:'money' },
+        { prop:'paid', label:'已付', width:94, type:'money' },
+        { prop:'unpaid', label:'未付', width:94, type:'money' },
+        { prop:'statusName', label:'结算', width:86, type:'tag' }
+      ],
+      data:driverFeeRaw
+    }
+  };
+
+  /* ============ 菜单配置 ============ */
+  const menuGroups = [
+    { key:'dashboard', title:'工作台', icon:'Odometer' },
+    { title:'订单中心', icon:'Document', children:[
+      { key:'order', title:'订单管理' }, { key:'waybill', title:'运单管理' }, { key:'track', title:'单据查询' }
+    ]},
+    { title:'调度配载', icon:'Sort', children:[
+      { key:'dispatch', title:'发车单管理' }, { key:'driverApp', title:'司机端任务' }
+    ]},
+    { title:'运输作业', icon:'Van', children:[
+      { key:'task', title:'运输任务' }, { key:'alert', title:'在途预警' }
+    ]},
+    { title:'计费结算', icon:'Wallet', children:[
+      { key:'priceRule', title:'计价规则' }, { key:'freight', title:'运费计算单' }, { key:'driverFee', title:'司机运费' }
+    ]},
+    { title:'回单结算', icon:'Tickets', children:[
+      { key:'pod', title:'回单登记' }, { key:'bill', title:'月度账单' }, { key:'recon', title:'对账管理' }
+    ]},
+    { title:'基础数据', icon:'Files', children:[
+      { key:'truck', title:'车辆管理' }, { key:'driver', title:'司机管理' },
+      { key:'fleet', title:'车队管理' }, { key:'line', title:'线路管理' },
+      { key:'trips', title:'车次管理' }, { key:'goods', title:'货物类型' },
+      { key:'product', title:'货品资料' }
+    ]},
+    { key:'mobile', title:'移动端预览', icon:'Iphone' }
+  ];
+
+  /* ============ App ============ */
+  const app = createApp({
+    setup() {
+      const ready = ref(false);
+      const collapsed = ref(false);
+      /* ---------- 主题切换（高亮/暗黑），localStorage 持久化 ---------- */
+      const appTheme = ref(localStorage.getItem('tmsui_theme') || 'light');
+      if (appTheme.value !== 'light' && appTheme.value !== 'dark') appTheme.value = 'light';
+      watch(appTheme, v => {
+        localStorage.setItem('tmsui_theme', v);
+        document.documentElement.classList.toggle('dark', v === 'dark');
+        if (currentPage.value === 'dashboard') nextTick(initCharts);
+      });
+      const toggleTheme = () => { appTheme.value = appTheme.value === 'dark' ? 'light' : 'dark'; };
+      const currentPage = ref('dashboard');
+      const tags = ref([{ key:'dashboard', title:'工作台' }]);
+      const search = reactive({});
+      const selected = ref([]);
+      const loading = ref(false);
+      const page = ref(1);
+      const pageSize = ref(10);
+      const viewVisible = ref(false);
+      const viewRow = ref(null);
+      const formVisible = ref(false);
+      const editMode = ref(false);
+      const form = reactive({});
+      const trendType = ref('order');
+      const trendChart = ref(null);
+      const pieChart = ref(null);
+      let chartInstances = {};
+
+      const currentTitle = computed(() => {
+        if (currentPage.value === 'dashboard') return '工作台';
+        let t = '';
+        menuGroups.forEach(g => {
+          if (g.children) g.children.forEach(c => { if (c.key === currentPage.value) t = c.title; });
+          else if (g.key === currentPage.value) t = g.title;
+        });
+        return t || (cfg[currentPage.value] ? cfg[currentPage.value].title : '');
+      });
+      const cfgCur = computed(() => cfg[currentPage.value] || { columns:[], searchFields:[], data:[] });
+
+      const filteredData = computed(() => {
+        let list = cfgCur.value.data.slice();
+        Object.keys(search).forEach(k => {
+          const v = search[k];
+          if (v !== '' && v !== undefined && v !== null) {
+            list = list.filter(r => String(r[k]).toLowerCase().includes(String(v).toLowerCase()));
+          }
+        });
+        return list;
+      });
+      const pagedData = computed(() => {
+        const start = (page.value - 1) * pageSize.value;
+        return filteredData.value.slice(start, start + pageSize.value);
+      });
+
+      /* ---------- 3PL 工作台数据 ---------- */
+      const kpis = [
+        { label:'今日接单', num:'1,286', icon:'Document', color:'#1890ff', bg:'#e6f7ff', note:'较昨日 ▲ 12.5%' },
+        { label:'在途发车单', num:'24', icon:'Van', color:'#fa8c16', bg:'#fff7e6', note:'提货中 8 车 / 配送中 16 车' },
+        { label:'停车超时预警', num:'3', icon:'WarningFilled', color:'#f5222d', bg:'#fff1f0', note:'超 2 小时未移动' },
+        { label:'待回传回单', num:'18', icon:'Tickets', color:'#722ed1', bg:'#f9f0ff', note:'影响 6 月账单出账' },
+        { label:'本月应收', num:'¥29.11万', icon:'Wallet', color:'#13c2c2', bg:'#e6fffb', note:'86 票已出账 / 4 客户' },
+        { label:'本月应付司机', num:'¥18.64万', icon:'Money', color:'#52c41a', bg:'#f6ffed', note:'毛利 ¥10.47万（36.0%）' }
+      ];
+      const quickEntries = [
+        { title:'OMS 接单', sub:'今日 1,286 票', num:'12', page:'order', icon:'Document', color:'#1890ff', bg:'#e6f7ff' },
+        { title:'集拼派车', sub:'待派 6 车', num:'6', page:'dispatch', icon:'Sort', color:'#722ed1', bg:'#f9f0ff' },
+        { title:'司机提货', sub:'待提 8 票', num:'8', page:'driverApp', icon:'Van', color:'#fa8c16', bg:'#fff7e6' },
+        { title:'回单催收', sub:'待回传 18 票', num:'18', page:'pod', icon:'Tickets', color:'#f5222d', bg:'#fff1f0' },
+        { title:'运费计算', sub:'待出账 12 票', num:'12', page:'freight', icon:'Money', color:'#13c2c2', bg:'#e6fffb' },
+        { title:'月度结算', sub:'2026-06 账期', num:'¥29.11万', page:'bill', icon:'Wallet', color:'#52c41a', bg:'#f6ffed' }
+      ];
+      const wbFleet = dispatchRaw.filter(r => ['提货中','配送中','已派车'].indexOf(r.statusName) > -1);
+      const alertTop = alertRaw.filter(a => a.statusName === '预警中');
+      const todoList = [
+        { title:'待提货 / 待配送', desc:'8 票待提货 · 3 车 7 站待送达（含 1 票冷链）', num:'15 项', page:'driverApp', icon:'Van', color:'#fa8c16' },
+        { title:'待回传回单', desc:'影响 6 月出账，最迟 6 月 30 日补齐', num:'18 票', page:'pod', icon:'Tickets', color:'#f5222d' },
+        { title:'待对账客户', desc:'顾家有差异 ¥1,080 待客户确认', num:'2 家', page:'recon', icon:'DataAnalysis', color:'#722ed1' },
+        { title:'司机运费待结', desc:'3 张发车单未付款，合计 ¥8,500', num:'3 单', page:'driverFee', icon:'Money', color:'#52c41a' }
+      ];
+      const custTop = [
+        { name:'美的', amt:128600, color:'#1890ff' },
+        { name:'顾家', amt:74200, color:'#52c41a' },
+        { name:'海尔', amt:61300, color:'#13c2c2' },
+        { name:'立邦', amt:56800, color:'#fa8c16' },
+        { name:'巴斯夫', amt:32400, color:'#722ed1' }
+      ];
+      const custTopMax = Math.max.apply(null, custTop.map(c => c.amt));
+
+      /* ---------- 移动端：九宫格应用（点击进入手机内 APP 页面，不跳 PC 页） ---------- */
+      const mobileApps = [
+        { key:'order', title:'订单中心', icon:'Document', color:'#1890ff', bg:'#e6f7ff', badge:'',
+          mkey:'id', mstatus:'statusName',
+          mfields:[ { prop:'senderName', phone:'senderPhone', label:'发货人' },
+                    { prop:'receiverName', phone:'receiverPhone', label:'收货人' },
+                    { prop:'pickAddr', label:'提货地址' }, { prop:'deliveryAddr', label:'配送地址' },
+                    { prop:'route', label:'线路' }, { prop:'amount', label:'运费', money:true } ] },
+        { key:'dispatch', title:'发车单', icon:'Sort', color:'#722ed1', bg:'#f9f0ff', badge:'24',
+          mkey:'id', mstatus:'statusName',
+          mfields:[ { prop:'truckPlate', label:'车牌' }, { prop:'driverName', label:'司机' },
+                    { prop:'orderCnt', label:'拼单票数' }, { prop:'custCnt', label:'客户数' },
+                    { prop:'pickAddr', label:'提货点' } ] },
+        { key:'driverApp', title:'司机端', icon:'Van', color:'#fa8c16', bg:'#fff7e6', badge:'18',
+          mkey:'orderId', mstatus:'', mfields:[] },
+        { key:'waybill', title:'运单管理', icon:'Tickets', color:'#13c2c2', bg:'#e6fffb', badge:'',
+          mkey:'id', mstatus:'statusName',
+          mfields:[ { prop:'orderId', label:'订单号' }, { prop:'route', label:'线路' },
+                    { prop:'truckPlate', label:'车牌' }, { prop:'driverName', label:'司机' } ] },
+        { key:'priceRule', title:'计价规则', icon:'Money', color:'#52c41a', bg:'#f6ffed', badge:'',
+          mkey:'code', mstatus:'statusName',
+          mfields:[ { prop:'modeName', label:'计价模式' }, { prop:'basePrice', label:'起步价', money:true },
+                    { prop:'inclKm', label:'含里程(km)' }, { prop:'perKm', label:'每公里', money:true },
+                    { prop:'flatPrice', label:'一口价', money:true }, { prop:'customer', label:'客户' } ] },
+        { key:'freight', title:'运费计算', icon:'Wallet', color:'#eb2f96', bg:'#fff0f6', badge:'',
+          mkey:'id', mstatus:'statusName',
+          mfields:[ { prop:'orderId', label:'订单号' }, { prop:'formula', label:'计价公式' },
+                    { prop:'amount', label:'金额', money:true } ] },
+        { key:'pod', title:'回单登记', icon:'DocumentChecked', color:'#f5222d', bg:'#fff1f0', badge:'18',
+          mkey:'podNo', mstatus:'statusName',
+          mfields:[ { prop:'orderId', label:'订单号' }, { prop:'signer', label:'签收人' },
+                    { prop:'signTime', label:'签收时间' }, { prop:'channel', label:'回单渠道' } ] },
+        { key:'bill', title:'月度账单', icon:'Coin', color:'#2f54eb', bg:'#f0f5ff', badge:'',
+          mkey:'billNo', mstatus:'statusName',
+          mfields:[ { prop:'customer', label:'客户' }, { prop:'period', label:'账期' },
+                    { prop:'orderCnt', label:'票数' }, { prop:'amount', label:'金额', money:true },
+                    { prop:'podRate', label:'回单齐全率' } ] },
+        { key:'recon', title:'对账管理', icon:'DataAnalysis', color:'#a0d911', bg:'#fcffe6', badge:'',
+          mkey:'id', mstatus:'statusName',
+          mfields:[ { prop:'customer', label:'客户' }, { prop:'period', label:'账期' },
+                    { prop:'freightAmt', label:'运费金额', money:true }, { prop:'podAmt', label:'回单金额', money:true },
+                    { prop:'diff', label:'差异', money:true } ] }
+      ];
+
+      /* ---------- 证件资料（车辆三项 / 司机两项）：上传状态按行存储，列表列实时反映 ---------- */
+      const docTypes = {
+        truck: [
+          { key:'xsz', label:'行驶证' },
+          { key:'bxd', label:'保险单' },
+          { key:'yyz', label:'营运证' }
+        ],
+        driver: [
+          { key:'sfz', label:'身份证' },
+          { key:'jsz', label:'驾驶证' }
+        ]
+      };
+      const docStore = reactive({});
+      const docVisible = ref(false);
+      const docRow = ref(null);
+      const docPage = ref('truck');
+
+      /* ---------- 手机内 APP 页面：九宫格点击进入手机内部页，不跳 PC ---------- */
+      const mobileActive = ref('home');
+      function openMobileApp(key) { mobileActive.value = key; }
+      function closeMobileApp() { mobileActive.value = 'home'; }
+      const mobileApp = computed(() => mobileApps.find(a => a.key === mobileActive.value) || null);
+      const mobileList = computed(() => {
+        const k = mobileActive.value;
+        if (k === 'home' || k === 'driverApp') return [];
+        const t = cfg[k];
+        return t ? t.data : [];
+      });
+      function mobileRowKey(r) {
+        const k = mobileApp.value ? mobileApp.value.mkey : 'id';
+        return r[k] || r.id || r.code || r.name;
+      }
+      const mobileDriverCount = computed(() =>
+        driverSheet.phase === 'pick' ? '待提货 ' + driverSheet.pickList.filter(r => !r.done).length + ' 票'
+          : (driverSheet.phase === 'deliver' ? '待配送 ' + driverSheet.deliverList.filter(r => !r.done).length + ' 站' : '已关单'));
+
+      /* ---------- 证件上传：按行存储，列表列与弹窗共享同一份状态 ---------- */
+      const docList = computed(() => docTypes[docPage.value] || []);
+      const docTitle = computed(() => ((cfg[docPage.value] || {}).title || '') + ' · 证件资料');
+      const docSubject = computed(() => {
+        const r = docRow.value || {};
+        return [r.plate || r.name, r.brand, r.fleet].filter(Boolean).join(' · ');
+      });
+      function docKeyOf(page, row) {
+        if (!row) return page + '|_';
+        return page + '|' + (row.plate || row.phone || row.id || row.code || row.name || '');
+      }
+      function docBucket(page, row) {
+        const k = docKeyOf(page, row);
+        if (!docStore[k]) docStore[k] = {};
+        return docStore[k];
+      }
+      function docOf(key) {
+        if (!docRow.value) return null;
+        return (docStore[docKeyOf(docPage.value, docRow.value)] || {})[key] || null;
+      }
+      function docStat(row, page) {
+        const p = page || currentPage.value;
+        const types = docTypes[p] || [];
+        if (!types.length) return { total:0, filled:0, text:'—', tag:'info' };
+        const b = docStore[docKeyOf(p, row)] || {};
+        const filled = types.filter(t => b[t.key]).length;
+        return {
+          total: types.length,
+          filled,
+          text: filled === types.length ? '齐全' : (filled === 0 ? '未上传' : '缺' + (types.length - filled) + '项'),
+          tag: filled === types.length ? 'success' : (filled === 0 ? 'info' : 'warning')
+        };
+      }
+      function openDocs(row) {
+        docPage.value = currentPage.value;
+        docRow.value = row;
+        docVisible.value = true;
+      }
+      function nowText() {
+        const d = new Date();
+        const p = n => String(n).padStart(2, '0');
+        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+      }
+      function onDocChange(d, file) {
+        const row = docRow.value;
+        if (!row) return;
+        const raw = file && file.raw ? file.raw : file;
+        const sizeMB = raw && raw.size ? raw.size / 1048576 : 0;
+        if (sizeMB > 5) { E.ElMessage.error('单份证件不能超过 5MB'); return; }
+        const b = docBucket(docPage.value, row);
+        b[d.key] = { name: (raw && raw.name) || (d.label + '.jpg'), time: nowText() };
+        E.ElMessage.success(d.label + ' 上传成功（演示）');
+      }
+      function removeDoc(d) {
+        const row = docRow.value;
+        if (!row) return;
+        const b = docStore[docKeyOf(docPage.value, row)];
+        if (b) delete b[d.key];
+        E.ElMessage.info(d.label + ' 已删除（演示）');
+      }
+      // 预置部分证件状态，便于展示「齐全 / 缺项 / 未上传」
+      (function seedDocs() {
+        const seedTruck = [
+          { plate:'粤A·8F62X', docs:['xsz','bxd','yyz'] },
+          { plate:'粤C·3K91L', docs:['xsz','bxd','yyz'] },
+          { plate:'粤J·6M23Q', docs:['xsz','bxd'] },
+          { plate:'粤E·9P77B', docs:[] },
+          { plate:'粤A·2R18D', docs:['xsz','bxd','yyz'] },
+          { plate:'粤B·5T34M', docs:['xsz'] }
+        ];
+        seedTruck.forEach(x => {
+          const row = truckRaw.find(r => r.plate === x.plate);
+          if (!row) return;
+          const b = docBucket('truck', row);
+          x.docs.forEach(k => {
+            const t = docTypes.truck.find(d => d.key === k);
+            b[k] = { name: t.label + '_' + x.plate.replace(/·/g, '') + '.jpg', time:'2026-05-12 09:30' };
+          });
+        });
+        const seedDriver = [
+          { name:'陈志均', docs:['sfz','jsz'] },
+          { name:'杨东东', docs:['sfz','jsz'] },
+          { name:'谢阳', docs:['sfz'] },
+          { name:'农银丽', docs:[] },
+          { name:'苏工', docs:['sfz','jsz'] },
+          { name:'陈伟城', docs:['sfz'] }
+        ];
+        seedDriver.forEach(x => {
+          const row = driverRaw.find(r => r.name === x.name);
+          if (!row) return;
+          const b = docBucket('driver', row);
+          x.docs.forEach(k => {
+            const t = docTypes.driver.find(d => d.key === k);
+            b[k] = { name: t.label + '_' + x.name + '.jpg', time:'2026-04-08 14:10' };
+          });
+        });
+      })();
+
+
+      /* ---------- 单据详情：基本信息 / 货物明细 / 费用明细 / 作业轨迹 ---------- */
+      const detailTab = ref('info');
+      const detail = computed(() => buildDetail(currentPage.value, viewRow.value || {}));
+
+      function statusTagOf(page, val) {
+        const d = STATUS_DICT[page];
+        return d ? (d[val] || 'info') : 'info';
+      }
+      function orderIdsFor(page, row) {
+        if (!row) return [];
+        if (page === 'order') return [row.id];
+        if (page === 'waybill') return row.orderId ? [row.orderId] : [];
+        if (page === 'dispatch') return (row.orderIds || []).slice();
+        if (page === 'driverApp') return driverSheet.pickList.map(x => x.orderId);
+        if (page === 'bill') return (BILL_ORDERS[row.billNo] || []).slice();
+        if (page === 'recon') return (RECON_ORDERS[row.id] || []).slice();
+        if (page === 'driverFee') {
+          const d = dispatchRaw.filter(x => x.id === row.dispatchNo)[0];
+          return d ? (d.orderIds || []).slice() : [];
+        }
+        return row.orderId ? [row.orderId] : [];
+      }
+      function cargoFor(page, row) {
+        if (!row) return [];
+        let ids = [];
+        if (page === 'order') ids = [row.id];
+        else if (page === 'waybill') ids = [row.orderId];
+        else if (page === 'dispatch') ids = (row.orderIds || []).slice();
+        else if (page === 'driverApp') ids = driverSheet.pickList.map(x => x.orderId);
+        else if (row.orderId) ids = [row.orderId];
+        const out = [];
+        ids.forEach(id => (cargoDB[id] || []).forEach(c => out.push(Object.assign({ orderId:id }, c))));
+        return out;
+      }
+      function trackNodesFor(page, row) {
+        let key = row.id;
+        if (page === 'waybill') key = WAYBILL_TO_ORDER[row.id] || row.orderId;
+        const t = trackDB[key];
+        if (t) return t.nodes.map(n => Object.assign({}, n));
+        const done = ['已签收','已完成','已关闭','已结清'].indexOf(row.statusName) > -1;
+        return [
+          { t:'06-03 08:10', title:'订单受理', desc:'OMS 推送订单 ' + (row.orderId || row.id || ''), state:'done' },
+          { t:'06-03 09:30', title:'集拼派车', desc:(row.truckPlate || '—') + ' · ' + (row.driverName || '—'), state:'done' },
+          { t:'06-03 11:20', title:'发车', desc:'全票提货完成，系统自动发车', state:'done' },
+          { t:'06-03 12:40', title:'在途运输', desc:'当前位置：佛山顺德 · 北滘立交', state: done ? 'done' : 'active' },
+          { t:'预计 14:20', title:'送达签收', desc:'收货人签收 + 回单影像上传', state: done ? 'done' : '' }
+        ];
+      }
+      function buildDetail(page, row) {
+        const c = cfg[page] || { columns: [] };
+        const out = {
+          typeName: c.title || '', no: row.id || row.billNo || row.podNo || row.code || row.plate || row.name || '—',
+          tags: [], kpis: [], info: [], cargo: [], cargoSum: null, fee: null, track: [], contact: [], addr: null
+        };
+        if (row.statusName) out.tags.push({ text: row.statusName, type: statusTagOf(page, row.statusName) });
+        if (row.payStatus) out.tags.push({ text: '司机运费：' + row.payStatus, type: tagType(DRIVER_PAY, row.payStatus) });
+
+        (c.columns || []).forEach(col => {
+          if (col.prop === 'docStat') {
+            const s = docStat(row, page);
+            out.info.push({ label: col.label, value: s.text + '（' + s.filled + '/' + s.total + '）', type:'tag', tag:s.tag });
+            return;
+          }
+          const v = row[col.prop];
+          if (v === undefined) return;
+          if (col.type === 'tag') out.info.push({ label: col.label, value: v, type:'tag', tag: row[col.prop + 'Tag'] || statusTagOf(page, v) });
+          else if (col.type === 'money') out.info.push({ label: col.label, value: v, money: true, display: fmtMoney(v) });
+          else if (col.type === 'contact') out.info.push({ label: col.label.replace(' / 电话', ''), value: v, tel: row[col.phone] || '—' });
+          else out.info.push({ label: col.label, value: v });
+        });
+
+        // 补充关键字段（未在列表列中展示的）
+        if (page === 'dispatch') {
+          out.info.push({ label:'运输线路', value: row.route || '—' });
+          out.info.push({ label:'提货仓库', value: row.pickAddr || '—' });
+        }
+        if (page === 'order') {
+          const w = waybillRaw.filter(x => x.orderId === row.id)[0];
+          out.info.push({ label:'关联运单', value: w ? w.id : '—' });
+        }
+        if (page === 'driverFee') out.info.push({ label:'付款日期', value: row.payDate || '—' });
+
+        // 收发货信息：发货人/收货人电话 + 提货/配送地址（按票汇总）
+        out.contact = orderIdsFor(page, row)
+          .map(id => orderRaw.filter(o => o.id === id)[0]).filter(Boolean)
+          .map(o => ({
+            orderId:o.id, cust:o.customer,
+            sender:o.senderName, senderPhone:o.senderPhone, pickAddr:o.pickAddr, pickWindow:o.pickWindow, pickNote:o.pickNote,
+            receiver:o.receiverName, receiverPhone:o.receiverPhone, deliveryAddr:o.deliveryAddr, deliveryWindow:o.deliveryWindow, deliverNote:o.deliverNote
+          }));
+        if (out.contact.length === 1) {
+          const c0 = out.contact[0];
+          out.addr = {
+            from:{ name:c0.sender, phone:c0.senderPhone, addr:c0.pickAddr, window:c0.pickWindow },
+            to:{ name:c0.receiver, phone:c0.receiverPhone, addr:c0.deliveryAddr, window:c0.deliveryWindow }
+          };
+        } else if (out.contact.length > 1) {
+          const picks = Array.from(new Set(out.contact.map(c => c.pickAddr)));
+          const dels = Array.from(new Set(out.contact.map(c => c.deliveryAddr)));
+          out.addr = { multi:true, txt:`拼单 ${out.contact.length} 票 · ${picks.length} 个提货点 / ${dels.length} 个配送点，逐票地址与联系人见「收发货信息」页签` };
+        }
+        if (out.contact.length > 1 && (page === 'bill' || page === 'recon')) {
+          out.addr = { multi:true, txt:`本期共 ${row.orderCnt} 票 · 抽样 ${out.contact.length} 票已带出提货 / 配送地址，全量地址随运单存储（可在「单据查询」按运单号查看）` };
+          out.contactNote = `账单 / 对账单为汇总单据，此处仅展示抽样 ${out.contact.length} 票的收发货信息；其余 ${Math.max(0, pnum(row.orderCnt) - out.contact.length)} 票按运单号查询。`;
+        }
+        if (page === 'driverFee' && out.contact.length) {
+          out.addr = { multi:true, txt:`本趟发车单 ${row.dispatchNo} · ${out.contact.length} 票提货与配送地址（司机按票上门）` };
+        }
+
+        // 货物明细
+        out.cargo = cargoFor(page, row);
+        if (out.cargo.length) {
+          const qty = out.cargo.reduce((s, x) => s + pnum(x.qty), 0);
+          const gross = out.cargo.reduce((s, x) => s + pnum(x.totalGross), 0);
+          const vol = out.cargo.reduce((s, x) => s + pnum(x.volume), 0);
+          out.cargoSum = {
+            qty, gross: gross.toFixed(1), volume: vol.toFixed(2),
+            charge: Math.max(gross, vol * 250).toFixed(1)
+          };
+        }
+
+        // 关键指标 + 费用页签
+        if (page === 'order') {
+          out.kpis = [
+            { label:'客户', value: row.customer || '—' },
+            { label:'应收运费', value: fmtMoney(row.amount) },
+            { label:'货物', value: out.cargoSum ? out.cargoSum.qty + ' 件 / ' + out.cargoSum.gross + ' kg' : '—' },
+            { label:'计费重', value: out.cargoSum ? out.cargoSum.charge + ' kg' : '—' }
+          ];
+          out.track = trackNodesFor('order', row);
+        } else if (page === 'waybill') {
+          const o = orderRaw.filter(x => x.id === row.orderId)[0] || {};
+          out.kpis = [
+            { label:'客户', value: o.customer || '—' },
+            { label:'车牌 / 司机', value:(row.truckPlate || '—') + ' / ' + (row.driverName || '—') },
+            { label:'应收运费', value: fmtMoney(o.amount) },
+            { label:'货物', value: out.cargoSum ? out.cargoSum.qty + ' 件 / ' + out.cargoSum.gross + ' kg' : '—' }
+          ];
+          out.track = trackNodesFor('waybill', row);
+        } else if (page === 'dispatch') {
+          out.kpis = [
+            { label:'司机 / 车牌', value:(row.driverName || '—') + ' / ' + (row.truckPlate || '—') },
+            { label:'客户运费（应收）', value: fmtMoney(row.custAmt) },
+            { label:'司机运费（应付）', value: fmtMoney(row.driverFee) },
+            { label:'毛利', value: fmtMoney(row.profit) + '（' + row.profitRate + '%）' }
+          ];
+          out.fee = {
+            title:'应收 / 应付 / 毛利',
+            cols:[{ prop:'item', label:'项目', minWidth:170 },{ prop:'amt', label:'金额', width:150, money:true },{ prop:'note', label:'说明', minWidth:230 }],
+            rows:[
+              { item:'客户运费（应收）', amt: row.custAmt, note:'按计价规则 + 回单核销' },
+              { item:'司机运费（应付）', amt: row.driverFee, note:'按趟包干 / 里程补贴，结算状态：' + row.payStatus },
+              { item:'毛利', amt: row.profit, note:'毛利率 ' + row.profitRate + '%' }
+            ],
+            sum:[{ label:'毛利', value: fmtMoney(row.profit) },{ label:'毛利率', value: row.profitRate + '%' },{ label:'拼单', value: row.orderCnt + ' 票 / ' + row.custCnt + ' 客户' }]
+          };
+          out.track = trackNodesFor('dispatch', row);
+        } else if (page === 'freight') {
+          const rule = priceRuleRaw.filter(p => p.code === row.ruleCode)[0] || {};
+          const overKm = Math.max(0, pnum(row.km) - pnum(rule.inclKm));
+          out.kpis = [
+            { label:'应收金额', value: fmtMoney(row.amount) },
+            { label:'计价模式', value: row.modeName },
+            { label:'里程', value: row.km + ' km' },
+            { label:'依据回单', value: row.podNo }
+          ];
+          const rows = [];
+          if (row.modeName === '一口价') {
+            rows.push({ item:'一口价（包干）', calc:'固定总价', amt: rule.flatPrice || row.amount, note:'客户 ' + (rule.customer || '—') + ' · ' + (rule.natureName || '') });
+          } else {
+            rows.push({ item:'起步价', calc:'含 ' + (rule.inclKm || '—') + ' km', amt: rule.basePrice || '—', note:'规则 ' + row.ruleCode + ' · ' + (rule.natureName || '') });
+            rows.push({ item:'超公里运价', calc: overKm + ' km × ¥' + (rule.perKm || '—'), amt:'—', note:'实际里程 ' + row.km + ' km' });
+            rows.push({ item:'超公里金额', calc:'—', amt:(overKm * pnum(rule.perKm)).toFixed(2), note:'公式：' + row.formula });
+          }
+          rows.push({ item:'应收合计', calc:'—', amt: row.amount, note:'价格性质：' + row.natureName });
+          out.fee = {
+            title:'计价明细',
+            cols:[{ prop:'item', label:'计费项', minWidth:170 },{ prop:'calc', label:'算式 / 数量', width:170 },{ prop:'amt', label:'金额', width:140, money:true },{ prop:'note', label:'说明', minWidth:220 }],
+            rows, sum:[{ label:'应收合计', value: fmtMoney(row.amount) },{ label:'货物类型', value: row.cargoTypeName }]
+          };
+        } else if (page === 'bill') {
+          const rows = billTicketRows(row);
+          const sumF = rows.reduce((s, r) => s + pnum(r.amount), 0);
+          const sumP = rows.reduce((s, r) => s + pnum(r.podAmount), 0);
+          out.kpis = [
+            { label:'客户', value: row.customer },
+            { label:'账期', value: row.period + '（自然月 1-30/31）' },
+            { label:'总票数', value: row.orderCnt + ' 票' },
+            { label:'账单金额', value: fmtMoney(row.amount) }
+          ];
+          out.fee = {
+            title:'逐票账单明细（' + row.orderCnt + ' 票）',
+            cols:[
+              { prop:'orderId', label:'订单号', width:145 },{ prop:'podNo', label:'回单号', width:170 },
+              { prop:'goods', label:'货品', minWidth:110 },{ prop:'qty', label:'数量', width:62 },
+              { prop:'gross', label:'毛重(kg)', width:88 },{ prop:'mode', label:'计价', width:76 },
+              { prop:'amount', label:'运费', width:102, money:true },{ prop:'podAmount', label:'回单金额', width:112, money:true },
+              { prop:'diff', label:'差异', width:88, diff:true }
+            ],
+            rows,
+            sum:[{ label:'运费合计', value: fmtMoney(sumF) },{ label:'回单合计', value: fmtMoney(sumP) },{ label:'差异', value: fmtMoney(sumF - sumP) },{ label:'回单齐全率', value: row.podRate }]
+          };
+        } else if (page === 'recon') {
+          const rows = reconTicketRows(row);
+          const sumF = rows.reduce((s, r) => s + pnum(r.amount), 0);
+          const sumP = rows.reduce((s, r) => s + pnum(r.podAmount), 0);
+          out.kpis = [
+            { label:'客户', value: row.customer },
+            { label:'运费金额', value: fmtMoney(row.freightAmt) },
+            { label:'回单金额', value: fmtMoney(row.podAmt) },
+            { label:'差异', value: fmtMoney(row.diff) }
+          ];
+          out.fee = {
+            title:'逐票对账明细（' + row.orderCnt + ' 票）',
+            cols:[
+              { prop:'orderId', label:'订单号', width:145 },{ prop:'podNo', label:'回单号', width:170 },
+              { prop:'goods', label:'货品', minWidth:110 },{ prop:'qty', label:'数量', width:62 },
+              { prop:'amount', label:'运费金额', width:112, money:true },{ prop:'podAmount', label:'回单金额', width:112, money:true },
+              { prop:'diff', label:'差异', width:96, diff:true },{ prop:'result', label:'结论', width:86 }
+            ],
+            rows,
+            sum:[{ label:'运费合计', value: fmtMoney(sumF) },{ label:'回单合计', value: fmtMoney(sumP) },{ label:'差异合计', value: fmtMoney(sumF - sumP) },{ label:'票数', value: row.orderCnt + ' 票' }]
+          };
+        } else if (page === 'driverFee') {
+          const total = pnum(row.amount);
+          const base = p2(total * 0.85), allow = p2(total - pnum(base));
+          out.kpis = [
+            { label:'司机', value: row.driverName + ' / ' + row.plate },
+            { label:'应付', value: fmtMoney(row.amount) },
+            { label:'已付', value: fmtMoney(row.paid) },
+            { label:'未付', value: fmtMoney(row.unpaid) }
+          ];
+          out.fee = {
+            title:'司机运费构成',
+            cols:[{ prop:'item', label:'费用项', minWidth:180 },{ prop:'calc', label:'计算口径', width:180 },{ prop:'amt', label:'金额', width:140, money:true }],
+            rows:[
+              { item:'基础运费（按趟包干）', calc:'85% 基准', amt: base },
+              { item:'里程补贴 / 装卸费', calc:'15% 浮动', amt: allow },
+              { item:'已付款', calc: row.payDate, amt: row.paid },
+              { item:'未付余额', calc:'应付 − 已付', amt: row.unpaid }
+            ],
+            sum:[{ label:'应付合计', value: fmtMoney(row.amount) },{ label:'结算状态', value: row.statusName },{ label:'里程', value: row.km + ' km' }]
+          };
+        } else if (page === 'pod') {
+          out.kpis = [
+            { label:'签收人', value: row.signer },
+            { label:'签收时间', value: row.signTime },
+            { label:'影像', value: row.hasPhoto === '是' ? '已上传' : '缺失' },
+            { label:'来源', value: row.channel }
+          ];
+        } else if (page === 'priceRule') {
+          out.kpis = [
+            { label:'计价模式', value: row.modeName },
+            { label:'起步价 / 含里程', value:(row.basePrice === '—' ? '—' : '¥' + row.basePrice) + ' / ' + row.inclKm + ' km' },
+            { label:'超公里单价', value: row.perKm === '—' ? '—' : '¥' + row.perKm },
+            { label:'一口价', value: row.flatPrice === '—' ? '—' : '¥' + row.flatPrice }
+          ];
+        } else if (page === 'product') {
+          out.kpis = [
+            { label:'体积', value:(Number(row.length) * Number(row.width) * Number(row.height) / 1000000).toFixed(3) + ' m³' },
+            { label:'净重 / 毛重', value: row.netWeight + ' / ' + row.grossWeight + ' kg' },
+            { label:'货物类型', value: row.cargoTypeName },
+            { label:'危险等级', value: row.dangerName }
+          ];
+        }
+        return out;
+      }
+
+      /* ---------- 单据查询 / 车辆轨迹 ---------- */
+      const trackQ = ref('');
+      const trackResult = ref(null);
+      const trackHot = ['DD202606030001', 'YD202606030001', 'FC202606030001', 'FC202606030002', '粤J·6M23Q'];
+      function clearTrack() { trackQ.value = ''; trackResult.value = null; }
+      function doTrack() {
+        const raw = String(trackQ.value || '').trim();
+        if (!raw) { E.ElMessage.warning('请输入订单号 / 运单号 / 发车单号 / 车牌'); return; }
+        const q = raw.toUpperCase().replace(/[·\s\-]/g, '');
+        let key = '';
+        if (trackDB[raw.toUpperCase()]) key = raw.toUpperCase();
+        if (!key) {
+          const w = waybillRaw.filter(x => x.id.toUpperCase() === q)[0];
+          if (w) key = WAYBILL_TO_ORDER[w.id] || w.orderId;
+        }
+        if (!key) {
+          const o = orderRaw.filter(x => x.id.toUpperCase() === q)[0];
+          if (o) key = o.id;
+        }
+        if (!key) {
+          const d = dispatchRaw.filter(x => x.id.toUpperCase() === q)[0];
+          if (d) key = d.id;
+        }
+        if (!key) {
+          const pk = Object.keys(PLATE_ALIAS).filter(p => p.replace(/·/g, '').toUpperCase() === q)[0];
+          if (pk) key = PLATE_ALIAS[pk];
+        }
+        if (!key || !trackDB[key]) {
+          trackResult.value = null;
+          E.ElMessage.warning('未找到该单据的在途轨迹，可试试 ' + trackHot.slice(0, 3).join(' / '));
+          return;
+        }
+        trackResult.value = Object.assign({}, trackDB[key]);
+        E.ElMessage.success('已定位车辆 ' + trackResult.value.plate + '：' + trackResult.value.curAddr);
+      }
+      function goTrackFromDetail() {
+        const page = currentPage.value, row = viewRow.value || {};
+        let q = '';
+        if (page === 'order') q = row.id;
+        else if (page === 'waybill') q = row.orderId || row.id;
+        else if (page === 'dispatch') q = row.id;
+        else if (row.orderId) q = row.orderId;
+        if (!q) { E.ElMessage.info('该单据暂无在途轨迹'); return; }
+        viewVisible.value = false;
+        trackQ.value = q;
+        goPage('track');
+        nextTick(doTrack);
+      }
+
+      /* ---------- 在途预警：停车超 2 小时（剔除 0-4 点） ---------- */
+      const alertRows = reactive(alertRaw);
+      const alertActiveCount = computed(() => alertRows.filter(a => a.statusName === '预警中').length);
+      const alertDoneCount = computed(() => alertRows.filter(a => a.statusName === '已处理').length);
+      const alertMaxText = computed(() => {
+        const max = alertRows.reduce((m, a) => Math.max(m, a.minutes), 0);
+        return fmtMin(max);
+      });
+      function handleAlert(row) {
+        row.statusName = '已处理';
+        row.statusTag = 'success';
+        row.handleNote = '已处理';
+        E.ElMessage.success(row.plate + ' 预警已处理，处理结果已回写发车单 ' + row.dispatchNo);
+      }
+
+
+      /* ---------- 司机端：发车单状态机（提货→自动发车→配送→关单） + 本趟运费 ---------- */
+      const driverSheet = reactive({
+        no:'FC202606030001', plate:'粤A·8F62X', driver:'陈志均',
+        phase:'pick', // pick 提货 / deliver 配送 / closed 已关闭
+        fee:{ amount:'3,100.00', mode:'按趟包干 + 里程补贴', km:'86', status:'待结算' },
+        pickList:[
+          { orderId:'DD202606030001', cust:'美的', goods:'滚筒洗衣机 ×12', addr:'佛山市顺德区北滘镇美的工业城 3 号仓 A 区 12-15 号月台',
+            contact:'张伟', phone:'138-0234-5678', window:'08:00-11:00', note:'需提前 30 分钟预约月台', cargo:'重货', done:true,  photo:true },
+          { orderId:'DD202606030002', cust:'立邦', goods:'乳胶漆（桶装）×30', addr:'佛山市南海区狮山镇立邦涂料（佛山）有限公司 危化品专用仓',
+            contact:'王芳', phone:'137-1166-2288', window:'09:00-12:00', note:'需查验危化品运输资质', cargo:'重货', done:true,  photo:true },
+          { orderId:'DD202606030003', cust:'顾家', goods:'布艺沙发 ×6', addr:'中山市火炬开发区兴业路 6 号顾家家居华南中心仓',
+            contact:'刘洋', phone:'135-6677-8899', window:'08:30-11:30', note:'抛货，需 4.2 米以上厢车', cargo:'轻货', done:false, photo:false }
+        ],
+        deliverList:[
+          { seq:1, orderId:'DD202606030001', cust:'广州白云 · 李娜', addr:'广州市白云区太和镇兴太三路 128 号白云家电仓储中心 B2 库',
+            contact:'李娜', phone:'139-2288-6611', window:'13:00-17:00', note:'小区限高 2.8m，需倒车入库', done:true,  photo:true },
+          { seq:2, orderId:'DD202606030002', cust:'深圳南山 · 陈静', addr:'深圳市南山区西丽街道留仙大道 1188 号万科云城 T3 栋负一层收货区',
+            contact:'陈静', phone:'136-8899-0022', window:'14:00-18:00', note:'卸货需自带托盘', done:false, photo:false },
+          { seq:3, orderId:'DD202606030003', cust:'东莞长安 · 赵敏', addr:'东莞市长安镇乌沙兴发南路 12 号长安家居广场 3 号卸货口',
+            contact:'赵敏', phone:'138-2200-3344', window:'15:00-19:00', note:'19:00 前必须离场', done:false, photo:false }
+        ]
+      });
+      const allPicked = computed(() => driverSheet.pickList.every(r => r.done));
+      const allDelivered = computed(() => driverSheet.deliverList.every(r => r.done));
+      // 司机端可见：本人各发车单运费（应付 / 已付 / 结算状态）
+      const driverMyFees = [
+        { no:'FC202606030001', trip:'顺德→广州→南海 循环', date:'2026-06-03', km:'86', mode:'按趟包干', amount:'3,100.00', paid:'0.00', statusName:'待结算', tag:'warning' },
+        { no:'FC202605310012', trip:'顺德→珠海 往返', date:'2026-05-31', km:'132', mode:'按趟包干', amount:'3,600.00', paid:'3,600.00', statusName:'已结算', tag:'success' },
+        { no:'FC202605280008', trip:'佛山→深圳 往返', date:'2026-05-28', km:'188', mode:'按趟包干 + 里程补贴', amount:'4,200.00', paid:'2,000.00', statusName:'部分结算', tag:'primary' }
+      ];
+      function pickDone(r) { if (!r.done) { r.done = true; E.ElMessage.success(`${r.orderId} 提货完成`); } }
+      function pickPhoto(r) { r.photo = true; E.ElMessage.success(`${r.orderId} 提货照片已上传（演示）`); }
+      function deliverDone(r) { if (!r.done) { r.done = true; E.ElMessage.success(`第 ${r.seq} 站 ${r.cust} 配送完成`); } }
+      function deliverPhoto(r) { r.photo = true; E.ElMessage.success(`第 ${r.seq} 站 配送照片已上传（演示）`); }
+      function resetDriver() {
+        driverSheet.phase = 'pick';
+        driverSheet.pickList.forEach(r => { r.done = false; r.photo = false; });
+        driverSheet.deliverList.forEach(r => { r.done = false; r.photo = false; });
+        E.ElMessage.info('司机端演示已重置');
+      }
+      watch(allPicked, v => {
+        if (v && driverSheet.phase === 'pick') {
+          driverSheet.phase = 'deliver';
+          E.ElMessage.success('全部票已提货完成，发车单已自动发车，进入配送环节');
+        }
+      });
+      watch(allDelivered, v => {
+        if (v && driverSheet.phase === 'deliver') {
+          driverSheet.phase = 'closed';
+          E.ElMessage.success('全部票配送完成，发车单已关闭，可进入计费结算');
+        }
+      });
+
+      function goPage(key) {
+        currentPage.value = key;
+        if (key === 'mobile') mobileActive.value = 'home';
+        if (!tags.value.some(t => t.key === key)) {
+          tags.value.push({ key, title: currentTitle.value });
+        }
+        page.value = 1;
+        Object.keys(search).forEach(k => delete search[k]);
+        selected.value = [];
+        if (key === 'dashboard') nextTick(initCharts);
+      }
+      function closeTag(key) {
+        const i = tags.value.findIndex(t => t.key === key);
+        if (i > -1) tags.value.splice(i, 1);
+        if (currentPage.value === key) {
+          const last = tags.value[tags.value.length - 1] || { key:'dashboard' };
+          currentPage.value = last.key;
+          if (last.key === 'dashboard') nextTick(initCharts);
+        }
+      }
+      const tagMenu = ref({ visible: false, x: 0, y: 0, key: null, index: -1 });
+      function openTagMenu(e, t) {
+        const i = tags.value.findIndex(x => x.key === t.key);
+        tagMenu.value = { visible: true, x: e.clientX, y: e.clientY, key: t.key, index: i };
+      }
+      function closeTagMenu() { tagMenu.value.visible = false; }
+      function closeOtherTags() {
+        const keep = tagMenu.value.key;
+        tags.value = tags.value.filter(t => t.key === keep || t.key === 'dashboard');
+        if (currentPage.value !== keep) goPage(keep);
+        closeTagMenu();
+      }
+      function closeAllTags() {
+        tags.value = tags.value.filter(t => t.key === 'dashboard');
+        if (currentPage.value !== 'dashboard') goPage('dashboard');
+        closeTagMenu();
+      }
+      function closeTagsRight() {
+        const i = tagMenu.value.index;
+        tags.value = tags.value.slice(0, i + 1);
+        if (!tags.value.some(t => t.key === currentPage.value)) goPage(tags.value[tags.value.length - 1].key);
+        closeTagMenu();
+      }
+      function doSearch() { page.value = 1; loading.value = true; setTimeout(() => loading.value = false, 300); }
+      function resetSearch() { Object.keys(search).forEach(k => delete search[k]); page.value = 1; }
+      function openView(row) { viewRow.value = row; detailTab.value = 'info'; viewVisible.value = true; }
+      function openAdd() {
+        editMode.value = false;
+        Object.keys(form).forEach(k => delete form[k]);
+        (cfgCur.value.addFields || cfgCur.value.columns).forEach(f => form[f.prop] = '');
+        formVisible.value = true;
+      }
+      function openEdit(row) {
+        editMode.value = true;
+        Object.keys(form).forEach(k => delete form[k]);
+        Object.assign(form, row);
+        formVisible.value = true;
+      }
+      function saveForm() {
+        formVisible.value = false;
+        E.ElMessage.success(editMode.value ? '修改已保存（演示）' : '新增成功（演示）');
+      }
+      function deleteRow(row) {
+        E.ElMessageBox.confirm(`确定删除「${Object.values(row)[0]}」吗？`, '提示', { type:'warning' })
+          .then(() => E.ElMessage.success('删除成功（演示）')).catch(() => {});
+      }
+      function batchDelete() {
+        E.ElMessageBox.confirm(`确定删除选中的 ${selected.value.length} 条记录吗？`, '提示', { type:'warning' })
+          .then(() => { E.ElMessage.success('批量删除成功（演示）'); selected.value = []; }).catch(() => {});
+      }
+      function notify(msg) { E.ElMessage.info(msg); }
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      }
+
+      function initCharts() {
+        if (!trendChart.value || !pieChart.value) return;
+        const isDark = document.documentElement.classList.contains('dark');
+        const axisLine = isDark ? '#4c4d4f' : '#dcdfe6';
+        const axisLabel = isDark ? 'rgba(255,255,255,.55)' : '#909399';
+        const splitLine = isDark ? '#303030' : '#f0f2f5';
+        const legendColor = isDark ? 'rgba(255,255,255,.65)' : '#606266';
+        const pieBorder = isDark ? '#1f1f1f' : '#ffffff';
+        const brandColor = '#1890ff';
+        if (chartInstances.trend) chartInstances.trend.dispose();
+        if (chartInstances.pie) chartInstances.pie.dispose();
+        chartInstances.trend = echarts.init(trendChart.value);
+        chartInstances.pie = echarts.init(pieChart.value);
+
+        const days = ['06-27','06-28','06-29','06-30','07-01','07-02','07-03'];
+        const recv = [38200, 41400, 39800, 45600, 43100, 48900, 51200];
+        const pay = [24600, 26800, 25400, 29200, 27800, 31200, 32800];
+        const profit = recv.map((v, i) => v - pay[i]);
+        chartInstances.trend.setOption({
+          tooltip: { trigger:'axis', valueFormatter: v => '¥' + Number(v).toLocaleString() },
+          legend: { data:['客户应收','司机应付','毛利'], right:0, top:0, itemWidth:10, itemHeight:10, textStyle:{ color:legendColor, fontSize:11 } },
+          grid: { left:8, right:12, top:34, bottom:4, containLabel:true },
+          xAxis: { type:'category', data:days, axisLine:{ lineStyle:{ color:axisLine } }, axisLabel:{ color:axisLabel, fontSize:11 } },
+          yAxis: { type:'value', splitLine:{ lineStyle:{ color:splitLine } }, axisLabel:{ color:axisLabel, fontSize:11, formatter: v => (v / 10000) + '万' } },
+          series: [
+            { name:'客户应收', type:'bar', barWidth:10, itemStyle:{ color:'#1890ff', borderRadius:[3,3,0,0] }, data:recv },
+            { name:'司机应付', type:'bar', barWidth:10, itemStyle:{ color:'#ffc53d', borderRadius:[3,3,0,0] }, data:pay },
+            { name:'毛利', type:'line', smooth:true, symbolSize:6, itemStyle:{ color:'#52c41a' },
+              lineStyle:{ width:2.5, color:'#52c41a' }, data:profit }
+          ]
+        });
+        chartInstances.pie.setOption({
+          tooltip: { trigger:'item', formatter: '{b}：{c}%（{d}%）' },
+          legend: { bottom:0, left:'center', textStyle:{ color:legendColor, fontSize:11 }, itemWidth:10, itemHeight:10 },
+          series: [{
+            type:'pie', radius:['45%','68%'], center:['50%','44%'], avoidLabelOverlap:true,
+            itemStyle:{ borderColor:pieBorder, borderWidth:2 },
+            label:{ show:false },
+            data:[
+              { value:46, name:'家电', itemStyle:{ color:'#1890ff' } },
+              { value:31, name:'化工', itemStyle:{ color:'#fa8c16' } },
+              { value:18, name:'家居', itemStyle:{ color:'#52c41a' } },
+              { value:5, name:'其他', itemStyle:{ color:'#909399' } }
+            ]
+          }]
+        });
+      }
+      watch(trendType, () => { if (currentPage.value === 'dashboard') nextTick(initCharts); });
+      window.addEventListener('resize', () => {
+        Object.keys(chartInstances).forEach(k => { try { chartInstances[k] && chartInstances[k].resize(); } catch (e) {} });
+      });
+      onMounted(() => {
+        ready.value = true;
+        nextTick(initCharts);
+        window.addEventListener('resize', () => {
+          Object.values(chartInstances).forEach(c => c && c.resize());
+        });
+      });
+
+      return {
+        ready, collapsed, appTheme, toggleTheme,
+        currentPage, currentTitle, tags, cfg: cfgCur, menuGroups, tagMenu,
+        search, selected, loading, page, pageSize, viewVisible, viewRow,
+        formVisible, editMode, form, trendType, trendChart, pieChart,
+        kpis, quickEntries, wbFleet, alertTop, todoList, custTop, custTopMax,
+        detail, detailTab, trackQ, trackResult, trackHot,
+        alertRows, alertActiveCount, alertDoneCount, alertMaxText,
+        driverMyFees, filteredData, pagedData,
+        mobileApps, mobileActive, openMobileApp, closeMobileApp, mobileApp, mobileList, mobileRowKey, mobileDriverCount,
+        docTypes, docVisible, docRow, docPage, docList, docTitle, docSubject,
+        docOf, docStat, openDocs, onDocChange, removeDoc,
+        driverSheet, allPicked, allDelivered, pickDone, pickPhoto, deliverDone, deliverPhoto, resetDriver,
+        goPage, closeTag, openTagMenu, closeTagMenu, closeOtherTags, closeAllTags, closeTagsRight,
+        doSearch, resetSearch, openView, openAdd, openEdit,
+        doTrack, clearTrack, goTrackFromDetail, handleAlert,
+        saveForm, deleteRow, batchDelete, notify, toggleFullscreen
+      };
+    }
+  });
+
+  // 全局注册 Element Plus 图标组件，供 <component :is="..."> 使用
+  if (icons) {
+    Object.keys(icons).forEach(name => app.component(name, icons[name]));
+  }
+  // 挂载前按持久化主题设置 html.dark，避免首屏闪白
+  try {
+    if (localStorage.getItem('tmsui_theme') === 'dark') document.documentElement.classList.add('dark');
+  } catch (e) {}
+  app.use(E).mount('#app');
+})();
+
+</script>
+</body>
+</html>
