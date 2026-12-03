@@ -533,10 +533,17 @@
   .dt-sum { display:flex; gap:26px; flex-wrap:wrap; padding:10px 14px; background:var(--app-muted);
     border-radius:4px; margin-top:10px; font-size:12.5px; color:var(--app-text-sub); }
   .dt-sum b { color:var(--app-text); font-weight:600; }
-  /* 列表内“联系人 / 电话”双行单元 */
-  .cell-contact { display:flex; flex-direction:column; line-height:1.35; }
-  .cell-contact b { font-weight:600; font-size:12.5px; color:var(--app-text); }
-  .cell-contact small { font-size:11px; color:var(--app-text-sec); letter-spacing:.2px; }
+  /* 列表内“联系人 / 电话”单行单元 */
+  .cell-contact { display:flex; align-items:baseline; justify-content:center; gap:5px; line-height:1.4; }
+  .cell-contact b { font-weight:600; font-size:12.5px; color:var(--app-text); flex:none; }
+  .cell-contact .cc-sep { font-size:11.5px; color:var(--app-text-sub); flex:none; }
+  .cell-contact .cc-tel { font-size:11.5px; color:var(--app-text-sec); letter-spacing:.2px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* 列表内地址单元：最多两行，超出省略 */
+  .col-addr .cell { white-space:normal !important; word-break:break-all; }
+  .cell-addr { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    font-size:12px; line-height:1.5; color:var(--app-text-sub); text-align:left; }
+  .cell-addr.empty { color:var(--app-text-sec); text-align:center; }
   /* 详情顶部：提货 → 配送 地址条 */
   .dt-addr { display:flex; align-items:stretch; gap:10px; margin-top:10px; padding:9px 12px;
     background:var(--app-card); border:1px solid var(--app-border); border-radius:6px; }
@@ -1309,15 +1316,17 @@
             <div class="table-wrap">
               <el-table :data="pagedData" border stripe style="width:100%" @selection-change="v => selected = v" v-loading="loading">
                 <el-table-column type="selection" width="46" align="center"></el-table-column>
-                <el-table-column v-for="c in cfg.columns" :key="c.prop" :prop="c.prop" :label="c.label" :width="c.width" :min-width="c.minWidth" align="center" show-overflow-tooltip>
+                <el-table-column v-for="c in cfg.columns" :key="c.prop" :prop="c.prop" :label="c.label" :width="c.width" :min-width="c.minWidth" align="center" :class-name="c.type === 'addr' ? 'col-addr' : ''" :show-overflow-tooltip="c.type !== 'addr'">
                   <template #default="scope">
                     <el-tag v-if="c.type === 'tag'" :type="scope.row[c.prop + 'Tag'] || 'info'" size="small" effect="light">{{ scope.row[c.prop] }}</el-tag>
                     <el-tag v-else-if="c.type === 'doc'" :type="docStat(scope.row).tag" size="small" effect="light">{{ docStat(scope.row).text }}</el-tag>
                     <span v-else-if="c.type === 'money'" class="money">{{ scope.row[c.prop] === '—' || scope.row[c.prop] === '' || scope.row[c.prop] == null ? '—' : '¥' + scope.row[c.prop] }}</span>
                     <div v-else-if="c.type === 'contact'" class="cell-contact">
                       <b>{{ scope.row[c.prop] || '—' }}</b>
-                      <small>{{ scope.row[c.phone] || '—' }}</small>
+                      <span class="cc-sep">/</span>
+                      <span class="cc-tel">{{ scope.row[c.phone] || '—' }}</span>
                     </div>
+                    <div v-else-if="c.type === 'addr'" class="cell-addr" :class="{ empty: !scope.row[c.prop] }" :title="scope.row[c.prop] || '—'">{{ scope.row[c.prop] || '—' }}</div>
                     <span v-else>{{ scope.row[c.prop] }}</span>
                   </template>
                 </el-table-column>
@@ -2041,17 +2050,18 @@
         { key:'customer', label:'客户', type:'input' },
         { key:'senderName', label:'发货人', type:'input' },
         { key:'receiverName', label:'收货人', type:'input' },
+        { key:'orderTypeName', label:'订单类型', type:'select', options:[{value:'同城',label:'同城'},{value:'城际',label:'城际'}] },
         { key:'statusName', label:'订单状态', type:'select', options:Object.keys(ORDER_STATUS).map(v=>({value:v,label:v})) }
       ],
       columns:[
-        { prop:'id', label:'订单号', width:170 },
-        { prop:'customer', label:'客户', width:90 },
-        { prop:'senderName', label:'发货人 / 电话', width:136, type:'contact', phone:'senderPhone' },
-        { prop:'receiverName', label:'收货人 / 电话', width:136, type:'contact', phone:'receiverPhone' },
-        { prop:'route', label:'提货 → 配送', minWidth:170 },
-        { prop:'orderTypeName', label:'类型', width:80 },
-        { prop:'amount', label:'运费', width:90, type:'money' },
-        { prop:'statusName', label:'状态', width:100, type:'tag' }
+        { prop:'id', label:'订单号', width:150 },
+        { prop:'customer', label:'客户', width:70 },
+        { prop:'senderName', label:'发货人 / 电话', width:150, type:'contact', phone:'senderPhone' },
+        { prop:'pickAddr', label:'提货地址', width:212, type:'addr' },
+        { prop:'receiverName', label:'收货人 / 电话', width:150, type:'contact', phone:'receiverPhone' },
+        { prop:'deliveryAddr', label:'配送地址', width:212, type:'addr' },
+        { prop:'amount', label:'运费', width:88, type:'money' },
+        { prop:'statusName', label:'状态', width:86, type:'tag' }
       ],
       data:orderRaw
     },
