@@ -714,6 +714,72 @@
 
 </style>
 
+<!-- ===== 发车单打印纸样式（独立 style，打印时整体注入 iframe，保证纸张与预览一致） ===== -->
+<style id="printCss">
+  /* 预览层 */
+  .print-layer{position:fixed;inset:0;z-index:3000;display:flex;flex-direction:column;background:rgba(0,0,0,.6);}
+  .print-toolbar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--app-card,#fff);border-bottom:1px solid var(--app-border,#eee);color:var(--app-text,#262626);}
+  .print-toolbar .pt-title{font-size:14px;font-weight:600;}
+  .print-toolbar .pt-sub{font-size:12px;color:var(--app-text-sec,#8c8c8c);}
+  .print-toolbar .pt-sp{flex:1;}
+  .print-toolbar .pt-tip{font-size:11.5px;color:var(--app-text-sec,#8c8c8c);}
+  .print-stage{flex:1;overflow:auto;padding:22px 16px 46px;display:flex;flex-direction:column;align-items:center;gap:22px;}
+
+  /* A4 纸张：210×297mm */
+  .print-sheet{width:210mm;min-height:297mm;box-sizing:border-box;padding:10mm 9mm;background:#fff;color:#1a1a1a;box-shadow:0 10px 34px rgba(0,0,0,.38);font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;font-size:10.5px;line-height:1.5;}
+  /* 精简版：票据多时隐藏随车货物明细，保证一页放下（合计件数/毛重/体积仍在表头） */
+  .print-sheet.compact .ps-goods-wrap{display:none;}
+  .print-sheet.compact .ps-sec{margin:5px 0 2px;}
+  .print-sheet *{box-sizing:border-box;}
+
+  .ps-head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid #1a1a1a;padding-bottom:5px;}
+  .ps-brand{display:flex;align-items:center;gap:8px;}
+  .ps-mark{width:34px;height:34px;border:2px solid #1a1a1a;border-radius:3px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+  .ps-co{font-size:14px;font-weight:700;letter-spacing:.5px;}
+  .ps-co-sub{font-size:8.5px;color:#666;letter-spacing:1.2px;}
+  .ps-title{text-align:right;}
+  .ps-title h1{margin:0;font-size:19px;font-weight:700;letter-spacing:6px;}
+  .ps-title .ps-no{font-size:10px;color:#333;margin-top:1px;}
+
+  table.ps-grid{width:100%;border-collapse:collapse;margin-top:6px;table-layout:fixed;}
+  table.ps-grid th,table.ps-grid td{border:1px solid #1a1a1a;padding:1.5px 5px;font-size:9.6px;text-align:left;word-break:break-all;}
+  table.ps-grid th{background:#f1f1f1;font-weight:600;width:58px;white-space:nowrap;}
+
+  .ps-sec{margin:6px 0 2px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px;page-break-after:avoid;break-after:avoid;}
+  .ps-sec:before{content:'';width:3px;height:12px;background:#1a1a1a;}
+  .ps-sec .r{margin-left:auto;font-weight:400;font-size:8.8px;color:#666;}
+
+  table.ps-tb{width:100%;border-collapse:collapse;table-layout:fixed;}
+  table.ps-tb th{background:#f1f1f1;border:1px solid #1a1a1a;padding:1.5px 3px;font-size:9.2px;font-weight:600;text-align:center;line-height:1.3;}
+  table.ps-tb td{border:1px solid #1a1a1a;padding:1.5px 4px;font-size:9.2px;vertical-align:top;line-height:1.45;word-break:break-all;}
+  table.ps-tb tr{page-break-inside:avoid;break-inside:avoid;}
+  .ps-seq{text-align:center;font-weight:700;font-size:12px;line-height:1.2;}
+  .ps-sub{display:block;color:#555;font-size:8.3px;line-height:1.4;margin-top:1px;}
+  .ps-c{text-align:center;}
+  .ps-r{text-align:right;}
+  .ps-chk{display:inline-block;width:15px;height:15px;border:1.2px solid #555;border-radius:2px;vertical-align:middle;}
+  .ps-goods{font-weight:600;}
+  .ps-note{border:1px solid #1a1a1a;border-left-width:4px;background:#fafafa;padding:3px 6px;font-size:9.1px;margin-top:5px;line-height:1.45;}
+  .ps-hint{font-size:9px;color:#444;margin-top:4px;}
+  .ps-sign{display:flex;gap:16px;margin-top:10px;font-size:9.6px;align-items:flex-end;}
+  .ps-sign .s{flex:1;border-bottom:1px solid #1a1a1a;padding-bottom:10px;}
+  .ps-foot{margin-top:5px;border-top:1px dashed #999;padding-top:3px;font-size:8.2px;color:#666;display:flex;justify-content:space-between;}
+  .print-sheet + .print-sheet{margin-top:22px;}
+
+  /* 直接 Ctrl+P 打印本页时：只留纸张 */
+  @media print{
+    body{background:#fff!important;}
+    body>*:not(#app){display:none!important;}
+    #app>*:not(.print-layer){display:none!important;}
+    .print-layer{position:static!important;display:block!important;background:#fff!important;}
+    .print-toolbar{display:none!important;}
+    .print-stage{display:block!important;padding:0!important;overflow:visible!important;}
+    .print-sheet{width:auto!important;min-height:0!important;padding:0!important;box-shadow:none!important;margin:0!important;}
+    .print-sheet + .print-sheet{page-break-before:always;break-before:page;}
+    @page{size:A4 portrait;margin:8mm;}
+  }
+</style>
+
 </head>
 <body>
 <div id="app">
@@ -1209,6 +1275,7 @@
             <span>车牌：<b>{{ driverSheet.plate }}</b></span>
             <span>司机：<b>{{ driverSheet.driver }}</b></span>
             <span>当前环节：<b>{{ driverSheet.phase === 'pick' ? '提货中' : (driverSheet.phase === 'deliver' ? '配送中' : '已关闭') }}</b></span>
+            <el-button size="small" type="primary" plain @click="openPrintByNo(driverSheet.no)"><el-icon><printer></printer></el-icon>打印发车单</el-button>
             <el-button size="small" @click="resetDriver"><el-icon><Refresh /></el-icon>重置演示</el-button>
           </div>
 
@@ -1309,6 +1376,9 @@
               <span class="bar-divider"></span>
               <el-button type="primary" plain @click="openAdd"><el-icon><Plus /></el-icon>新增</el-button>
               <el-button type="success" plain @click="notify('导出功能已触发（演示）')"><el-icon><Download /></el-icon>导出</el-button>
+              <el-button v-if="currentPage === 'dispatch'" type="warning" plain :disabled="!selected.length" @click="openPrintBatch">
+                <el-icon><printer></printer></el-icon>打印发车单<span v-if="selected.length">（{{ selected.length }}）</span>
+              </el-button>
               <el-button type="danger" plain :disabled="!selected.length" @click="batchDelete">
                 <el-icon><Delete /></el-icon>批量删除<span v-if="selected.length">（{{ selected.length }}）</span>
               </el-button>
@@ -1330,9 +1400,10 @@
                     <span v-else>{{ scope.row[c.prop] }}</span>
                   </template>
                 </el-table-column>
-                <el-table-column label="操作" :width="docTypes[currentPage] ? 205 : 158" align="center" fixed="right">
+                <el-table-column label="操作" :width="docTypes[currentPage] ? 205 : (currentPage === 'dispatch' ? 205 : 158)" align="center" fixed="right">
                   <template #default="scope">
                     <span class="alink" @click="openView(scope.row)">查看</span>
+                    <span class="alink" v-if="currentPage === 'dispatch'" @click="openPrint(scope.row)">打印</span>
                     <span class="alink" v-if="docTypes[currentPage]" @click="openDocs(scope.row)">证件</span>
                     <span class="alink" @click="openEdit(scope.row)">编辑</span>
                     <span class="alink danger" @click="deleteRow(scope.row)">删除</span>
@@ -1535,6 +1606,25 @@
       <el-button type="primary" @click="docVisible = false">保存</el-button>
     </template>
   </el-dialog>
+
+  <!-- 发车单打印：纸面 1:1 预览（提货顺序 / 配送顺序 / 随车货物明细），A4 纵向直接打印 -->
+  <div class="print-layer" v-if="printVisible">
+    <div class="print-toolbar">
+      <span class="pt-title">发车单打印预览</span>
+      <span class="pt-sub">{{ printRows.length }} 张 · A4 纵向 · {{ printLayout === 'compact' ? '精简版（不含货物明细）' : '详细版（含随车货物明细）' }}</span>
+      <el-tag v-if="printPages > 1" size="small" type="warning" effect="light">本单约 {{ printPages }} 页</el-tag>
+      <el-tag v-else size="small" type="success" effect="light">单页可打完</el-tag>
+      <span class="pt-sp"></span>
+      <span class="pt-tip">打印建议：纸张 A4、边距默认、缩放 100%、关闭页眉页脚</span>
+      <el-radio-group v-model="printLayout" size="small">
+        <el-radio-button label="full">详细版</el-radio-button>
+        <el-radio-button label="compact">精简版</el-radio-button>
+      </el-radio-group>
+      <el-button size="small" @click="printVisible = false">关闭</el-button>
+      <el-button size="small" type="primary" @click="doPrint"><el-icon><printer></printer></el-icon>打印</el-button>
+    </div>
+    <div class="print-stage" v-html="printHtml"></div>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.js"></script>
@@ -1741,19 +1831,19 @@
   const dispatchRaw = [
     { id:'FC202606030001', truckPlate:'粤A·8F62X', driverName:'陈志均', orderIds:['DD202606030001','DD202606030002','DD202606030003','DD202606030004','DD202606030005'],
       orderCnt:'5', custCnt:'3', pickAddr:'顺德美的仓 / 南海立邦仓 / 龙江顾家仓', route:'佛山顺德 → 广州白云 → 佛山南海',
-      custAmt:'4820.00', driverFee:'3100.00', payStatus:'待结算', pct:62, eta:'14:20', stop:'第 2 站 / 共 3 站', statusName:'配送中' },
+      custAmt:'4820.00', driverFee:'3100.00', payStatus:'待结算', planTime:'2026-06-03 11:20', pct:62, eta:'14:20', stop:'第 2 站 / 共 3 站', statusName:'配送中' },
     { id:'FC202606030002', truckPlate:'粤C·3K91L', driverName:'杨东东', orderIds:['DD202606030002','DD202606030006'],
-      orderCnt:'4', custCnt:'2', pickAddr:'高明华润仓 / 三水巴斯夫仓', route:'佛山高明 → 三水 → 深圳南山',
-      custAmt:'3960.00', driverFee:'2650.00', payStatus:'部分结算', pct:28, eta:'16:40', stop:'第 1 站 / 共 2 站', statusName:'提货中' },
+      orderCnt:'2', custCnt:'2', pickAddr:'高明华润仓 / 三水巴斯夫仓', route:'佛山高明 → 三水 → 深圳南山',
+      custAmt:'3960.00', driverFee:'2650.00', payStatus:'部分结算', planTime:'2026-06-03 09:40', pct:28, eta:'16:40', stop:'第 1 站 / 共 2 站', statusName:'提货中' },
     { id:'FC202606030003', truckPlate:'粤J·6M23Q', driverName:'谢阳', orderIds:['DD202606030006','DD202606030007'],
-      orderCnt:'6', custCnt:'4', pickAddr:'江门顾家仓 / 中山慕思仓', route:'江门蓬江 → 佛山顺德 → 惠州惠城',
-      custAmt:'5240.00', driverFee:'3500.00', payStatus:'待结算', pct:45, eta:'15:40', stop:'第 2 站 / 共 4 站', statusName:'已派车' },
+      orderCnt:'2', custCnt:'2', pickAddr:'江门顾家仓 / 中山慕思仓', route:'江门蓬江 → 佛山顺德 → 惠州惠城',
+      custAmt:'5240.00', driverFee:'3500.00', payStatus:'待结算', planTime:'2026-06-03 07:50', pct:45, eta:'15:40', stop:'第 2 站 / 共 4 站', statusName:'已派车' },
     { id:'FC202606030004', truckPlate:'粤E·9P77B', driverName:'农银丽', orderIds:['DD202606030005','DD202606030008'],
-      orderCnt:'3', custCnt:'2', pickAddr:'顺德海尔仓 / 广州源氏仓', route:'顺德 → 广州 → 珠海',
-      custAmt:'2880.00', driverFee:'1900.00', payStatus:'待结算', pct:0, eta:'—', stop:'待发车', statusName:'待派车' },
+      orderCnt:'2', custCnt:'2', pickAddr:'顺德海尔仓 / 广州源氏仓', route:'顺德 → 广州 → 珠海',
+      custAmt:'2880.00', driverFee:'1900.00', payStatus:'待结算', planTime:'2026-06-04 08:00', pct:0, eta:'—', stop:'待发车', statusName:'待派车' },
     { id:'FC202606030005', truckPlate:'粤B·5T34M', driverName:'陈伟城', orderIds:['DD202606030004'],
-      orderCnt:'2', custCnt:'1', pickAddr:'深圳立邦仓', route:'深圳龙岗 → 佛山南海',
-      custAmt:'1860.00', driverFee:'1200.00', payStatus:'已结算', pct:100, eta:'已完成', stop:'已关单', statusName:'已关闭' }
+      orderCnt:'1', custCnt:'1', pickAddr:'深圳立邦仓', route:'深圳龙岗 → 佛山南海',
+      custAmt:'1860.00', driverFee:'1200.00', payStatus:'已结算', planTime:'2026-06-02 14:10', pct:100, eta:'已完成', stop:'已关单', statusName:'已关闭' }
   ];
   dispatchRaw.forEach(r => {
     r.statusTag = tagType(DISPATCH_STATUS, r.statusName);
@@ -2054,13 +2144,13 @@
         { key:'statusName', label:'订单状态', type:'select', options:Object.keys(ORDER_STATUS).map(v=>({value:v,label:v})) }
       ],
       columns:[
-        { prop:'id', label:'订单号', width:150 },
-        { prop:'customer', label:'客户', width:70 },
+        { prop:'id', label:'订单号', width:142 },
+        { prop:'customer', label:'客户', width:66 },
         { prop:'senderName', label:'发货人 / 电话', width:150, type:'contact', phone:'senderPhone' },
-        { prop:'pickAddr', label:'提货地址', width:212, type:'addr' },
+        { prop:'pickAddr', label:'提货地址', width:202, type:'addr' },
         { prop:'receiverName', label:'收货人 / 电话', width:150, type:'contact', phone:'receiverPhone' },
-        { prop:'deliveryAddr', label:'配送地址', width:212, type:'addr' },
-        { prop:'amount', label:'运费', width:88, type:'money' },
+        { prop:'deliveryAddr', label:'配送地址', width:202, type:'addr' },
+        { prop:'amount', label:'运费', width:84, type:'money' },
         { prop:'statusName', label:'状态', width:86, type:'tag' }
       ],
       data:orderRaw
@@ -3127,6 +3217,251 @@
         else document.exitFullscreen();
       }
 
+      /* ---------- 发车单打印：A4/A5 司机作业单（提货顺序 + 配送顺序 + 随车货物明细） ---------- */
+      const printVisible = ref(false);
+      const printRows = ref([]);
+      const printLayout = ref('full');   // full 详细版 / compact 精简版（票据多时一页打完）
+      const printPages = ref(1);
+
+      const pEsc = v => String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      function numFmt(n, d) {
+        const s = (Number(n) || 0).toFixed(d == null ? 1 : d).split('.');
+        s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return s.join('.');
+      }
+      function sheetOrders(row) {
+        return (row.orderIds || []).map(id => orderRaw.find(o => o.id === id)).filter(Boolean);
+      }
+      // 按地址合并成站（提货站 / 配送站），顺序沿用派车时的票据顺序
+      function groupStops(orders, key) {
+        const out = [];
+        orders.forEach(o => {
+          let g = out.find(x => x.addr === o[key]);
+          if (!g) { g = { addr:o[key] || '—', orders:[] }; out.push(g); }
+          g.orders.push(o);
+        });
+        return out.map((g, i) => Object.assign(g, { seq:i + 1 }));
+      }
+      const cargoOf = id => cargoDB[id] || [];
+      const cargoText = id => cargoOf(id).map(c => c.name + '×' + c.qty).join('、') || '—';
+      const qtyOf = id => cargoOf(id).reduce((n, c) => n + (Number(c.qty) || 0), 0);
+
+      function buildSheet(row) {
+        const orders = sheetOrders(row);
+        const truck = truckRaw.find(t => t.plate === row.truckPlate) || {};
+        const drv = driverRaw.find(d => d.name === row.driverName) || {};
+        const picks = groupStops(orders, 'pickAddr');
+        const dels = groupStops(orders, 'deliveryAddr');
+        const tot = orders.reduce((a, o) => {
+          cargoOf(o.id).forEach(c => {
+            a.qty += Number(c.qty) || 0;
+            a.gross += Number(c.totalGross) || 0;
+            a.vol += Number(c.volume) || 0;
+            a.lines += 1;
+          });
+          return a;
+        }, { qty:0, gross:0, vol:0, lines:0 });
+        const hazmat = orders.some(o => cargoOf(o.id).some(c => c.dangerName === '危化品'));
+        const cold = orders.some(o => cargoOf(o.id).some(c => /冷藏|冷链|2~8/.test(c.storeTemp)));
+        const now = new Date();
+        const printTime = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' +
+          String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+        // 提货顺序：一票一行（同地址合并为一站，站内多票换行显示）
+        const pickRows = picks.map(g => {
+          const ids = g.orders.map(o => '<div><b>' + pEsc(o.id) + '</b> <span class="ps-sub" style="display:inline">' + pEsc(o.customer) + '</span></div>').join('');
+          const cts = g.orders.map(o => '<div>' + pEsc(o.senderName) + '<span class="ps-sub" style="display:inline"> / ' + pEsc(o.senderPhone) + '</span></div>').join('');
+          const wins = g.orders.map(o => pEsc(o.pickWindow)).join('<br>');
+          const gds = g.orders.map(o => '<div><span class="ps-goods">' + pEsc(cargoText(o.id)) + '</span><span class="ps-sub" style="display:inline">（' + qtyOf(o.id) + '件）</span></div>').join('');
+          const notes = g.orders.filter(o => o.pickNote).map(o => '<span class="ps-sub">※ ' + pEsc(o.pickNote) + '</span>').join('');
+          return '<tr>' +
+            '<td class="ps-seq">' + g.seq + '</td>' +
+            '<td><b>第 ' + g.seq + ' 站</b><span class="ps-sub">' + pEsc(g.addr) + '</span>' + notes + '</td>' +
+            '<td>' + ids + '</td>' +
+            '<td>' + cts + '</td>' +
+            '<td class="ps-c">' + wins + '</td>' +
+            '<td>' + gds + '</td>' +
+            '<td class="ps-c"><span class="ps-chk"></span></td>' +
+          '</tr>';
+        }).join('');
+
+        // 配送顺序：一站一行（同地址多票合并签收）
+        const delRows = dels.map(g => {
+          const ids = g.orders.map(o => '<div><b>' + pEsc(o.id) + '</b> <span class="ps-sub" style="display:inline">' + pEsc(o.customer) + '</span></div>').join('');
+          const cts = g.orders.map(o => '<div>' + pEsc(o.receiverName) + '<span class="ps-sub" style="display:inline"> / ' + pEsc(o.receiverPhone) + '</span></div>').join('');
+          const wins = g.orders.map(o => pEsc(o.deliveryWindow)).join('<br>');
+          const gds = g.orders.map(o => '<div>' + pEsc(cargoText(o.id)) + '<span class="ps-sub" style="display:inline">（' + qtyOf(o.id) + '件）</span></div>').join('');
+          const notes = g.orders.filter(o => o.deliverNote).map(o => '<span class="ps-sub">※ ' + pEsc(o.deliverNote) + '</span>').join('');
+          return '<tr>' +
+            '<td class="ps-seq">' + g.seq + '</td>' +
+            '<td><b>第 ' + g.seq + ' 站</b><span class="ps-sub">' + pEsc(g.addr) + '</span>' + notes + '</td>' +
+            '<td>' + ids + '</td>' +
+            '<td>' + cts + '</td>' +
+            '<td class="ps-c">' + wins + '</td>' +
+            '<td>' + gds + '</td>' +
+            '<td></td><td></td>' +
+          '</tr>';
+        }).join('');
+
+        // 随车货物明细（逐票逐货品行，点数用）
+        let gseq = 0;
+        const goodsRows = orders.map(o => cargoOf(o.id).map(c =>
+          '<tr>' +
+            '<td class="ps-seq">' + (++gseq) + '</td>' +
+            '<td>' + pEsc(o.id) + '</td>' +
+            '<td>' + pEsc(c.name) + '</td>' +
+            '<td class="ps-c">' + pEsc(c.spec) + '</td>' +
+            '<td class="ps-c">' + pEsc(c.qty) + '</td>' +
+            '<td class="ps-r">' + pEsc(c.gross) + '</td>' +
+            '<td class="ps-r">' + pEsc(c.totalGross) + '</td>' +
+            '<td class="ps-r">' + pEsc(c.volume) + '</td>' +
+            '<td class="ps-c">' + pEsc(c.cargoTypeName) + (c.dangerName && c.dangerName !== '普货' ? ' / ' + pEsc(c.dangerName) : '') + '</td>' +
+            '<td class="ps-c">' + pEsc(c.batch) + '</td>' +
+          '</tr>').join('')).join('');
+
+        const tips = [];
+        tips.push('按「提货顺序」逐站上门提货，提完一票在对应行打勾并拍照上传，全部提齐后自动发车。');
+        tips.push('按「配送顺序」逐站卸货，收货人签收后回收回单并拍照；有差异当场备注，异常第一时间联系调度。');
+        if (hazmat) tips.push('本单含危化品票：须查验运输资质、押运员证与随车应急器材，危化品单独固定、不与普货混堆。');
+        if (cold) tips.push('本单含冷链/控温货：装卸时缩短开门时间，全程保持温控并记录温度。');
+
+        return '<div class="print-sheet' + (printLayout.value === 'compact' ? ' compact' : '') + '">' +
+          '<div class="ps-head">' +
+            '<div class="ps-brand">' +
+              '<div class="ps-mark">平达</div>' +
+              '<div><div class="ps-co">平达三方物流有限公司</div><div class="ps-co-sub">PINGDA 3PL · TMS 运输管理系统</div></div>' +
+            '</div>' +
+            '<div class="ps-title"><h1>发 车 单</h1><div class="ps-no">No. ' + pEsc(row.id) + ' · 司机作业单</div></div>' +
+          '</div>' +
+
+          '<table class="ps-grid">' +
+            '<tr><th>发车单号</th><td>' + pEsc(row.id) + '</td><th>计划发车</th><td>' + pEsc(row.planTime || '—') + '</td></tr>' +
+            '<tr><th>车牌 / 车型</th><td>' + pEsc(row.truckPlate) + (truck.type ? ' · ' + pEsc(truck.type) + '（' + pEsc(truck.load) + ' / ' + pEsc(truck.volume) + '）' : '') + '</td>' +
+                '<th>司机 / 电话</th><td>' + pEsc(row.driverName) + ' · ' + pEsc(drv.phone || '—') + '</td></tr>' +
+            '<tr><th>客户 / 票数</th><td>' + orders.filter((o, i, arr) => arr.findIndex(x => x.customer === o.customer) === i).length + ' 家 / ' + orders.length + ' 票</td>' +
+                '<th>件数 / 毛重 / 体积</th><td>' + tot.qty + ' 件 / ' + numFmt(tot.gross, 1) + ' kg / ' + numFmt(tot.vol, 2) + ' m³</td></tr>' +
+            '<tr><th>运输路线</th><td colspan="3">' + pEsc(row.route || '—') + '　（提货 ' + picks.length + ' 站 / 配送 ' + dels.length + ' 站）</td></tr>' +
+            '<tr><th>本趟运费</th><td>¥' + pEsc(row.driverFee) + '（应付 · ' + pEsc(row.payStatus) + '）</td>' +
+                '<th>单据状态</th><td>' + pEsc(row.statusName) + '</td></tr>' +
+          '</table>' +
+
+          '<div class="ps-sec">一、提货顺序<span class="r">按序上门提货 · 提完一票打勾并拍照</span></div>' +
+          '<table class="ps-tb">' +
+            '<colgroup><col style="width:4%"><col style="width:32%"><col style="width:15%"><col style="width:16%"><col style="width:10%"><col style="width:19%"><col style="width:4%"></colgroup>' +
+            '<thead><tr><th>序</th><th>提货地址 / 注意事项</th><th>订单 · 客户</th><th>发货人 / 电话</th><th>时间窗</th><th>货物（件数）</th><th>确认</th></tr></thead>' +
+            '<tbody>' + (pickRows || '<tr><td colspan="7" class="ps-c">本单无提货票</td></tr>') + '</tbody>' +
+          '</table>' +
+
+          '<div class="ps-sec">二、配送顺序<span class="r">按序逐站卸货 · 收货人签收并回收回单</span></div>' +
+          '<table class="ps-tb">' +
+            '<colgroup><col style="width:4%"><col style="width:30%"><col style="width:15%"><col style="width:16%"><col style="width:10%"><col style="width:15%"><col style="width:6%"><col style="width:4%"></colgroup>' +
+            '<thead><tr><th>序</th><th>配送地址 / 注意事项</th><th>订单 · 客户</th><th>收货人 / 电话</th><th>时间窗</th><th>货物（件数）</th><th>签收</th><th>时间</th></tr></thead>' +
+            '<tbody>' + (delRows || '<tr><td colspan="8" class="ps-c">本单无配送票</td></tr>') + '</tbody>' +
+          '</table>' +
+
+          '<div class="ps-goods-wrap">' +
+          '<div class="ps-sec">三、随车货物明细<span class="r">共 ' + tot.lines + ' 行 · ' + tot.qty + ' 件 · 装卸点数用</span></div>' +
+          '<table class="ps-tb">' +
+            '<colgroup><col style="width:4%"><col style="width:15%"><col style="width:15%"><col style="width:14%"><col style="width:5%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:11%"><col style="width:10%"></colgroup>' +
+            '<thead><tr><th>序</th><th>订单号</th><th>货品名称</th><th>规格(长×宽×高)</th><th>件数</th><th>单件毛重</th><th>合计毛重</th><th>体积m³</th><th>类型 / 危险</th><th>批次</th></tr></thead>' +
+            '<tbody>' + goodsRows + '</tbody>' +
+            '<tfoot><tr><td class="ps-c" colspan="4"><b>合计</b></td><td class="ps-c"><b>' + tot.qty + '</b></td><td></td>' +
+              '<td class="ps-r"><b>' + numFmt(tot.gross, 1) + '</b></td><td class="ps-r"><b>' + numFmt(tot.vol, 2) + '</b></td><td colspan="2"></td></tr></tfoot>' +
+          '</table></div>' +
+
+          '<div class="ps-note">' + tips.map(t => '※ ' + pEsc(t)).join('<br>') + '</div>' +
+
+          '<div class="ps-sign">' +
+            '<div class="s">司机签字</div><div class="s">仓库复核</div><div class="s">调度确认</div><div class="s">日期</div>' +
+          '</div>' +
+          '<div class="ps-foot"><span>本单由 TMS 运输管理系统自动生成 · 平达三方物流 调度中心 0757-8888 6666</span><span>打印时间 ' + printTime + '</span></div>' +
+        '</div>';
+      }
+
+      const printHtml = computed(() => printRows.value.map(r => buildSheet(r)).join(''));
+
+      // 纸张 A4 纵向；内容超出一页时提示改用精简版（隐藏货物明细）
+      function measurePages() {
+        nextTick(() => {
+          const sheets = document.querySelectorAll('.print-stage .print-sheet');
+          let pages = 0;
+          sheets.forEach(sh => {
+            const foot = sh.querySelector('.ps-foot');
+            if (!foot) { pages += 1; return; }
+            const sr = sh.getBoundingClientRect();
+            const need = foot.getBoundingClientRect().bottom - sr.top + (parseFloat(getComputedStyle(sh).paddingBottom) || 0);
+            const mm = need / (sr.width / 210);
+            pages += Math.max(1, Math.ceil(Math.max(0, mm - 2) / 281));
+          });
+          printPages.value = pages || 1;
+        });
+      }
+      watch(printLayout, () => { measurePages(); scrollPrintTop(); });
+      watch(printVisible, v => {
+        if (v) { scrollPrintTop(); document.addEventListener('keydown', printEsc); }
+        else document.removeEventListener('keydown', printEsc);
+      });
+      function printEsc(e) { if (e.key === 'Escape') printVisible.value = false; }
+      function scrollPrintTop() {
+        nextTick(() => {
+          const st = document.querySelector('.print-stage');
+          if (st) st.scrollTop = 0;
+        });
+      }
+
+      function openPrint(row) {
+        if (!row) return;
+        printRows.value = [row];
+        printLayout.value = 'full';
+        printVisible.value = true;
+        measurePages();
+      }
+      function openPrintBatch() {
+        if (!selected.value.length) { E.ElMessage.warning('请先勾选要打印的发车单'); return; }
+        printRows.value = selected.value.slice();
+        printLayout.value = 'full';
+        printVisible.value = true;
+        measurePages();
+      }
+      function openPrintByNo(no) {
+        const row = dispatchRaw.find(r => r.id === no);
+        if (row) openPrint(row);
+      }
+      // 打印走隐藏 iframe：只输出纸面，不受系统菜单/弹窗干扰
+      function doPrint() {
+        if (!printRows.value.length) return;
+        const cssEl = document.getElementById('printCss');
+        const css = cssEl ? cssEl.textContent : '';
+        const pageSize = 'A4';
+        const doc = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">' +
+          '<title>' + pEsc(printRows.value[0].id) + ' 发车单</title>' +
+          '<style>' + css + '</style>' +
+          '<style>body{margin:0;background:#fff;}body>*:not(#app){display:block!important;}.print-sheet{width:auto!important;min-height:0!important;padding:0!important;box-shadow:none!important;margin:0!important;}' +
+          '@media print{body>*:not(#app){display:block!important;}}' +
+          '@page{size:' + pageSize + ' portrait;margin:8mm;}</style></head><body>' +
+          printHtml.value + '</body></html>';
+
+        const old = document.getElementById('printFrame');
+        if (old) old.remove();
+        const f = document.createElement('iframe');
+        f.id = 'printFrame';
+        f.setAttribute('aria-hidden', 'true');
+        f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none;';
+        document.body.appendChild(f);
+        const d = f.contentWindow.document;
+        d.open(); d.write(doc); d.close();
+        setTimeout(() => {
+          try {
+            f.contentWindow.focus();
+            f.contentWindow.print();
+            E.ElMessage.success({ message:'已调起打印：纸张 ' + pageSize + ' 纵向 · 缩放 100% · 关闭页眉页脚', zIndex:4000 });
+          } catch (err) {
+            E.ElMessage.warning({ message:'浏览器拦截了打印窗口，请按 Ctrl+P 打印当前页面', zIndex:4000 });
+          }
+        }, 350);
+      }
+
       function initCharts() {
         if (!trendChart.value) return;
         const isDark = document.documentElement.classList.contains('dark');
@@ -3181,6 +3516,7 @@
         goPage, closeTag, openTagMenu, closeTagMenu, closeOtherTags, closeAllTags, closeTagsRight,
         doSearch, resetSearch, openView, openAdd, openEdit,
         doTrack, clearTrack, goTrackFromDetail, handleAlert,
+        printVisible, printRows, printLayout, printPages, printHtml, openPrint, openPrintBatch, openPrintByNo, doPrint,
         saveForm, deleteRow, batchDelete, notify, toggleFullscreen
       };
     }
