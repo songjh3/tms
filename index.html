@@ -1900,13 +1900,13 @@
   ];
   podRaw.forEach(r => r.statusTag = tagType(POD_STATUS, r.statusName));
 
-  // 月度账单（自然月 1-30/31 出账）
+  // 月度账单（自然月 1-30/31 出账；已收/未收与「客户收款」核销联动）
   const billRaw = [
-    { billNo:'ZD2026060001', customer:'美的', period:'2026-06', orderCnt:'86', amount:'128600.00', podRate:'100%', statusName:'已出账' },
-    { billNo:'ZD2026060002', customer:'顾家', period:'2026-06', orderCnt:'54', amount:'74200.00', podRate:'98%', statusName:'对账中' },
-    { billNo:'ZD2026060003', customer:'立邦', period:'2026-06', orderCnt:'31', amount:'56800.00', podRate:'100%', statusName:'已出账' },
-    { billNo:'ZD2026060004', customer:'巴斯夫', period:'2026-06', orderCnt:'12', amount:'32400.00', podRate:'92%', statusName:'待出账' },
-    { billNo:'ZD2026050006', customer:'海尔', period:'2026-05', orderCnt:'47', amount:'61300.00', podRate:'100%', statusName:'已结清' }
+    { billNo:'ZD2026060001', customer:'美的', period:'2026-06', orderCnt:'86', amount:'128600.00', received:'128600.00', unreceived:'0.00', podRate:'100%', statusName:'已出账' },
+    { billNo:'ZD2026060002', customer:'顾家', period:'2026-06', orderCnt:'54', amount:'74200.00', received:'37100.00', unreceived:'37100.00', podRate:'98%', statusName:'对账中' },
+    { billNo:'ZD2026060003', customer:'立邦', period:'2026-06', orderCnt:'31', amount:'56800.00', received:'56800.00', unreceived:'0.00', podRate:'100%', statusName:'已出账' },
+    { billNo:'ZD2026060004', customer:'巴斯夫', period:'2026-06', orderCnt:'12', amount:'32400.00', received:'0.00', unreceived:'32400.00', podRate:'92%', statusName:'待出账' },
+    { billNo:'ZD2026050006', customer:'海尔', period:'2026-05', orderCnt:'47', amount:'61300.00', received:'61300.00', unreceived:'0.00', podRate:'100%', statusName:'已结清' }
   ];
   billRaw.forEach(r => r.statusTag = tagType(BILL_STATUS, r.statusName));
 
@@ -1953,6 +1953,19 @@
     r.statusTag = tagType(EXCEPTION_STATUS, r.statusName);
     r.typeNameTag = tagType(EXCEPTION_TYPE, r.typeName);
     r.levelTag = tagType(EXCEPTION_LEVEL, r.level);
+  });
+
+  /* ============ 客户收款（应收核销闭环：收款登记 → 核销账单 → 未核销余额跟踪） ============ */
+  const RECEIPT_WAY = { '银行转账': 'primary', '承兑汇票': 'warning', '现金': 'info', '网银': 'success' };
+  const receiptRaw = [
+    { id:'SK202606030001', customer:'美的', billNo:'ZD2026060001', period:'2026-06', amount:'128600.00', checked:'128600.00', unchecked:'0.00', way:'银行转账', payTime:'2026-06-28 10:20', statusName:'已核销' },
+    { id:'SK202606030002', customer:'立邦', billNo:'ZD2026060003', period:'2026-06', amount:'56800.00', checked:'56800.00', unchecked:'0.00', way:'银行转账', payTime:'2026-06-27 15:40', statusName:'已核销' },
+    { id:'SK202606030003', customer:'顾家', billNo:'ZD2026060002', period:'2026-06', amount:'74200.00', checked:'37100.00', unchecked:'37100.00', way:'承兑汇票', payTime:'2026-06-30 09:10', statusName:'部分核销' },
+    { id:'SK202606030004', customer:'巴斯夫', billNo:'ZD2026060004', period:'2026-06', amount:'32400.00', checked:'0.00', unchecked:'32400.00', way:'—', payTime:'—', statusName:'待核销' }
+  ];
+  receiptRaw.forEach(r => {
+    r.statusTag = tagType(RECEIPT_STATUS, r.statusName);
+    r.wayTag = tagType(RECEIPT_WAY, r.way);
   });
 
   /* ============ 3PL 运营数据：货品明细 / 逐票账单 / 对账 / 司机运费 / 轨迹 / 停车预警 ============ */
@@ -2692,6 +2705,8 @@
         { prop:'period', label:'账期', width:110 },
         { prop:'orderCnt', label:'票数', width:80 },
         { prop:'amount', label:'账单金额', width:130, type:'money' },
+        { prop:'received', label:'已收金额', width:120, type:'money' },
+        { prop:'unreceived', label:'未收金额', width:120, type:'money' },
         { prop:'podRate', label:'回单齐全率', width:110 },
         { prop:'statusName', label:'状态', width:100, type:'tag' }
       ],
@@ -2701,6 +2716,8 @@
         { prop:'period', label:'账期', hint:'格式：YYYY-MM，自然月出账' },
         { prop:'orderCnt', label:'票数', type:'number' },
         { prop:'amount', label:'账单金额', type:'money' },
+        { prop:'received', label:'已收金额', type:'money', hint:'与「客户收款」核销记录联动' },
+        { prop:'unreceived', label:'未收金额', type:'auto', hint:'未收 = 账单金额 − 已收金额' },
         { prop:'podRate', label:'回单齐全率' },
         { prop:'statusName', label:'状态', type:'select', options:Object.keys(BILL_STATUS).map(v=>({value:v,label:v})) }
       ],
@@ -2734,6 +2751,40 @@
         { prop:'statusName', label:'状态', type:'select', options:Object.keys(RECON_STATUS).map(v=>({value:v,label:v})) }
       ],
       data:reconRaw
+    },
+    receipt: {
+      title:'客户收款',
+      searchFields:[
+        { key:'id', label:'收款单号', type:'input' },
+        { key:'customer', label:'客户', type:'input' },
+        { key:'billNo', label:'关联账单', type:'input' },
+        { key:'statusName', label:'核销状态', type:'select', options:Object.keys(RECEIPT_STATUS).map(v=>({value:v,label:v})) }
+      ],
+      columns:[
+        { prop:'id', label:'收款单号', width:150 },
+        { prop:'customer', label:'客户', width:90 },
+        { prop:'billNo', label:'关联账单', width:150 },
+        { prop:'period', label:'账期', width:100 },
+        { prop:'amount', label:'收款金额', width:120, type:'money' },
+        { prop:'checked', label:'已核销', width:120, type:'money' },
+        { prop:'unchecked', label:'未核销', width:120, type:'money' },
+        { prop:'way', label:'收款方式', width:110, type:'tag' },
+        { prop:'payTime', label:'收款时间', width:150 },
+        { prop:'statusName', label:'状态', width:100, type:'tag' }
+      ],
+      addFields:[
+        { prop:'id', label:'收款单号' },
+        { prop:'customer', label:'客户', type:'select', options:() => customerRaw.map(c => ({ value:c.name, label:c.name + '（' + c.settleMode + '）' })) },
+        { prop:'billNo', label:'关联账单' },
+        { prop:'period', label:'账期' },
+        { prop:'amount', label:'收款金额', type:'money' },
+        { prop:'checked', label:'本次核销', type:'money', hint:'本次核销金额，不得超过收款金额' },
+        { prop:'unchecked', label:'未核销', type:'auto', hint:'未核销 = 收款金额 − 已核销；未核销余额自动挂应收' },
+        { prop:'way', label:'收款方式', type:'select', options:Object.keys(RECEIPT_WAY).map(v=>({value:v,label:v})) },
+        { prop:'payTime', label:'收款时间', type:'date' },
+        { prop:'statusName', label:'状态', type:'select', options:Object.keys(RECEIPT_STATUS).map(v=>({value:v,label:v})) }
+      ],
+      data:receiptRaw
     },
     driverFee: {
       title:'司机运费',
@@ -2786,7 +2837,7 @@
       { key:'task', title:'运输任务' }, { key:'alert', title:'在途预警' }, { key:'exception', title:'异常工单' }
     ]},
     { title:'计费结算', icon:'Wallet', children:[
-      { key:'priceRule', title:'计价规则' }, { key:'freight', title:'运费计算单' }, { key:'driverFee', title:'司机运费' }
+      { key:'priceRule', title:'计价规则' }, { key:'freight', title:'运费计算单' }, { key:'driverFee', title:'司机运费' }, { key:'receipt', title:'客户收款' }
     ]},
     { title:'回单结算', icon:'Tickets', children:[
       { key:'pod', title:'回单登记' }, { key:'bill', title:'月度账单' }, { key:'recon', title:'对账管理' }
