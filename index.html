@@ -681,6 +681,9 @@
   .dash .hd-note { font-size:11.5px; color:var(--app-text-sec); }
   .dash .dash-empty { padding:26px 0; text-align:center; font-size:12px; color:var(--app-text-sec); }
 
+  /* ===== 表单字段提示 ===== */
+  .form-hint { font-size:11.5px; color:var(--app-text-sec); line-height:1.5; margin-top:2px; }
+
   /* ===== 总经理驾驶舱 ===== */
   .gm-grid { grid-template-columns: repeat(6, 1fr); }
   .gm-eq { grid-template-columns: 1fr 1fr; }
@@ -1547,15 +1550,18 @@
     </template>
   </el-dialog>
 
-  <el-dialog v-model="formVisible" :title="(editMode ? '编辑' : '新增') + currentTitle" width="560px">
+  <el-dialog v-model="formVisible" :title="(editMode ? '编辑' : '新增') + currentTitle" width="640px">
     <el-form :model="form" label-width="96px" size="default">
-      <el-form-item v-for="f in (cfg.addFields || cfg.columns)" :key="f.prop" :label="f.label">
+      <el-form-item v-for="f in cfg.formFields" :key="f.prop" :label="f.label">
         <el-input v-if="!f.type || f.type === 'text'" v-model="form[f.prop]" :placeholder="'请输入' + f.label"></el-input>
-        <el-input-number v-else-if="f.type === 'number'" v-model="form[f.prop]" style="width:100%" :min="0"></el-input>
+        <el-input-number v-else-if="f.type === 'number'" v-model="form[f.prop]" style="width:100%" :min="0"></el-input-number>
+        <el-input-number v-else-if="f.type === 'money'" v-model="form[f.prop]" style="width:100%" :min="0" :precision="2" :controls="false" placeholder="请输入金额"></el-input-number>
+        <el-input v-else-if="f.type === 'auto'" v-model="form[f.prop]" disabled placeholder="选择计价规则并填写里程后自动计算"></el-input>
         <el-select v-else-if="f.type === 'select'" v-model="form[f.prop]" :placeholder="'请选择' + f.label" style="width:100%">
-          <el-option v-for="o in f.options" :key="o.value" :label="o.label" :value="o.value"></el-option>
+          <el-option v-for="o in (typeof f.options === 'function' ? f.options() : f.options)" :key="o.value" :label="o.label" :value="o.value"></el-option>
         </el-select>
         <el-date-picker v-else-if="f.type === 'date'" v-model="form[f.prop]" type="datetime" placeholder="选择时间" style="width:100%" value-format="YYYY-MM-DD HH:mm"></el-date-picker>
+        <div v-if="f.hint" class="form-hint">{{ f.hint }}</div>
       </el-form-item>
     </el-form>
     <template #footer>
@@ -1843,19 +1849,24 @@
   });
 
   // 计价规则（计价模式：起步价+里程 / 一口价；合同价免批、临时价必挂审批单号）
-  // 起步价模式：起步价含 N 公里，超出按每公里单价累进；一口价模式：固定包干价
+  // 价格对象双轨：客户价（订单接入→应收客户运费）/ 司机价（排车派单→应付司机运费）
+  const RULE_OWNER = { '客户价': 'primary', '司机价': 'success' };
   const priceRuleRaw = [
-    { code:'JG-START-001', cargoTypeName:'重货', modeName:'起步价+里程', natureName:'合同价', basePrice:'200', inclKm:'10', perKm:'8', flatPrice:'—', customer:'美的', unit:'元/票', approveNo:'—', statusName:'正常' },
-    { code:'JG-START-002', cargoTypeName:'轻货', modeName:'起步价+里程', natureName:'合同价', basePrice:'180', inclKm:'10', perKm:'6', flatPrice:'—', customer:'顾家', unit:'元/票', approveNo:'—', statusName:'正常' },
-    { code:'JG-FLAT-001', cargoTypeName:'重货', modeName:'一口价', natureName:'合同价', basePrice:'—', inclKm:'—', perKm:'—', flatPrice:'2800', customer:'美的', unit:'元/车', approveNo:'—', statusName:'正常' },
-    { code:'JG-FLAT-002', cargoTypeName:'轻货', modeName:'一口价', natureName:'合同价', basePrice:'—', inclKm:'—', perKm:'—', flatPrice:'1200', customer:'顾家', unit:'元/车', approveNo:'—', statusName:'正常' },
-    { code:'JG-START-003', cargoTypeName:'重货', modeName:'起步价+里程', natureName:'临时价', basePrice:'260', inclKm:'8', perKm:'10', flatPrice:'—', customer:'海尔', unit:'元/票', approveNo:'SP20260601', statusName:'正常' },
-    { code:'JG-FLAT-003', cargoTypeName:'重货', modeName:'一口价', natureName:'临时价', basePrice:'—', inclKm:'—', perKm:'—', flatPrice:'3200', customer:'立邦', unit:'元/车', approveNo:'SP20260618', statusName:'禁用' }
+    { code:'JG-START-001', ownerName:'客户价', cargoTypeName:'重货', modeName:'起步价+里程', natureName:'合同价', basePrice:'200', inclKm:'10', perKm:'8', flatPrice:'—', customer:'美的', unit:'元/票', approveNo:'—', statusName:'正常' },
+    { code:'JG-START-002', ownerName:'客户价', cargoTypeName:'轻货', modeName:'起步价+里程', natureName:'合同价', basePrice:'180', inclKm:'10', perKm:'6', flatPrice:'—', customer:'顾家', unit:'元/票', approveNo:'—', statusName:'正常' },
+    { code:'JG-FLAT-001', ownerName:'客户价', cargoTypeName:'重货', modeName:'一口价', natureName:'合同价', basePrice:'—', inclKm:'—', perKm:'—', flatPrice:'2800', customer:'美的', unit:'元/车', approveNo:'—', statusName:'正常' },
+    { code:'JG-FLAT-002', ownerName:'客户价', cargoTypeName:'轻货', modeName:'一口价', natureName:'合同价', basePrice:'—', inclKm:'—', perKm:'—', flatPrice:'1200', customer:'顾家', unit:'元/车', approveNo:'—', statusName:'正常' },
+    { code:'JG-START-003', ownerName:'客户价', cargoTypeName:'重货', modeName:'起步价+里程', natureName:'临时价', basePrice:'260', inclKm:'8', perKm:'10', flatPrice:'—', customer:'海尔', unit:'元/票', approveNo:'SP20260601', statusName:'正常' },
+    { code:'JG-FLAT-003', ownerName:'客户价', cargoTypeName:'重货', modeName:'一口价', natureName:'临时价', basePrice:'—', inclKm:'—', perKm:'—', flatPrice:'3200', customer:'立邦', unit:'元/车', approveNo:'SP20260618', statusName:'禁用' },
+    { code:'SJ-KM-001', ownerName:'司机价', cargoTypeName:'整车', modeName:'起步价+里程', natureName:'合同价', basePrice:'150', inclKm:'10', perKm:'5.5', flatPrice:'—', customer:'自有车队', unit:'元/趟', approveNo:'—', statusName:'正常' },
+    { code:'SJ-KM-002', ownerName:'司机价', cargoTypeName:'冷链整车', modeName:'起步价+里程', natureName:'合同价', basePrice:'260', inclKm:'8', perKm:'7', flatPrice:'—', customer:'外协车队', unit:'元/趟', approveNo:'—', statusName:'正常' },
+    { code:'SJ-FLAT-001', ownerName:'司机价', cargoTypeName:'整车', modeName:'一口价', natureName:'临时价', basePrice:'—', inclKm:'—', perKm:'—', flatPrice:'2200', customer:'外协车队', unit:'元/车', approveNo:'SP20260528', statusName:'正常' }
   ];
   priceRuleRaw.forEach(r => {
     r.statusTag = tagType(NORMAL_STATUS, r.statusName);
     r.modeNameTag = tagType(CHARGE_MODE, r.modeName);
     r.natureNameTag = tagType(PRICE_NATURE, r.natureName);
+    r.ownerNameTag = tagType(RULE_OWNER, r.ownerName);
   });
 
   // 运费计算单（每单引用回单号；按计价规则算价）
@@ -2122,6 +2133,7 @@
   const statusOptions = [
     { value:'正常', label:'正常' }, { value:'禁用', label:'禁用' }
   ];
+  const CUSTOMERS = ['美的','顾家','海尔','立邦','巴斯夫','慕思','源氏'];
   const cfg = {
     order: {
       title:'订单管理',
@@ -2143,6 +2155,30 @@
         { prop:'amount', label:'运费', width:84, type:'money' },
         { prop:'statusName', label:'状态', width:86, type:'tag' }
       ],
+      addFields:[
+        { prop:'id', label:'订单号' },
+        { prop:'orderDate', label:'订单日期', type:'date' },
+        { prop:'customer', label:'客户', type:'select', options:() => CUSTOMERS.map(v => ({ value:v, label:v })) },
+        { prop:'orderTypeName', label:'订单类型', type:'select', options:[{value:'同城',label:'同城'},{value:'城际',label:'城际'}] },
+        { prop:'route', label:'线路' },
+        { prop:'cargoTypeName', label:'货物类型', type:'select', options:[{value:'重货',label:'重货'},{value:'轻货',label:'轻货'}] },
+        { prop:'packages', label:'件数', type:'number' },
+        { prop:'weightKg', label:'重量(kg)', type:'number' },
+        { prop:'volumeM3', label:'体积(m³)', type:'number' },
+        { prop:'senderName', label:'发货人' },
+        { prop:'senderPhone', label:'发货电话' },
+        { prop:'pickAddr', label:'提货地址' },
+        { prop:'pickWindow', label:'提货时段' },
+        { prop:'receiverName', label:'收货人' },
+        { prop:'receiverPhone', label:'收货电话' },
+        { prop:'deliveryAddr', label:'送达地址' },
+        { prop:'deliveryWindow', label:'送达时段' },
+        { prop:'km', label:'里程(km)', type:'number' },
+        { prop:'ruleCode', label:'客户计价', type:'select', hint:'选择客户价规则并填里程，自动试算应收运费（订单接入即报价）',
+          options:() => priceRuleRaw.filter(r => r.ownerName === '客户价' && r.statusName === '正常').map(r => ({ value:r.code, label:r.code + ' · ' + r.customer + ' · ' + r.modeName })) },
+        { prop:'amount', label:'应收运费', type:'auto', hint:'应收 = 起步价 + max(0, 里程 − 含里程) × 每公里；一口价 = 包干价' },
+        { prop:'remark', label:'备注' }
+      ],
       data:orderRaw
     },
     waybill: {
@@ -2160,6 +2196,16 @@
         { prop:'driverName', label:'司机', width:90 },
         { prop:'statusName', label:'运单状态', width:110, type:'tag' }
       ],
+      addFields:[
+        { prop:'id', label:'运单号' },
+        { prop:'orderId', label:'关联订单号' },
+        { prop:'route', label:'运输路线' },
+        { prop:'cargoTypeName', label:'货物类型', type:'select', options:[{value:'重货',label:'重货'},{value:'轻货',label:'轻货'}] },
+        { prop:'packages', label:'件数', type:'number' },
+        { prop:'truckPlate', label:'车牌号' },
+        { prop:'driverName', label:'司机' },
+        { prop:'statusName', label:'运单状态', type:'select', options:Object.keys(WAYBILL_STATUS).map(v=>({value:v,label:v})) }
+      ],
       data:waybillRaw
     },
     task: {
@@ -2174,6 +2220,15 @@
         { prop:'route', label:'起止网点', minWidth:190 },
         { prop:'truckPlate', label:'车牌号', width:110 },
         { prop:'statusName', label:'任务状态', width:100, type:'tag' }
+      ],
+      addFields:[
+        { prop:'id', label:'任务编号' },
+        { prop:'trips', label:'所属车次' },
+        { prop:'route', label:'起止网点' },
+        { prop:'truckPlate', label:'车牌号' },
+        { prop:'driverName', label:'司机' },
+        { prop:'planTime', label:'计划时间', type:'date' },
+        { prop:'statusName', label:'任务状态', type:'select', options:Object.keys(TASK_STATUS).map(v=>({value:v,label:v})) }
       ],
       data:taskRaw
     },
@@ -2194,6 +2249,17 @@
         { prop:'docStat', label:'证件资料', width:110, type:'doc' },
         { prop:'statusName', label:'状态', width:90, type:'tag' }
       ],
+      addFields:[
+        { prop:'plate', label:'车牌号码' },
+        { prop:'brand', label:'品牌型号' },
+        { prop:'type', label:'车辆类型', type:'select', options:[{value:'厢式货车',label:'厢式货车'},{value:'高栏车',label:'高栏车'},{value:'冷藏车',label:'冷藏车'},{value:'平板车',label:'平板车'}] },
+        { prop:'fleet', label:'所属车队' },
+        { prop:'load', label:'准载重量(t)' },
+        { prop:'volume', label:'准载体积(m³)' },
+        { prop:'insuranceExpire', label:'保险到期', type:'date' },
+        { prop:'checkExpire', label:'年检到期', type:'date' },
+        { prop:'statusName', label:'状态', type:'select', options:statusOptions }
+      ],
       data:truckRaw
     },
     driver: {
@@ -2212,6 +2278,18 @@
         { prop:'fleet', label:'所属车队', width:110 },
         { prop:'docStat', label:'证件资料', width:110, type:'doc' },
         { prop:'statusName', label:'状态', width:90, type:'tag' }
+      ],
+      addFields:[
+        { prop:'name', label:'姓名' },
+        { prop:'phone', label:'手机号' },
+        { prop:'idCard', label:'身份证号' },
+        { prop:'license', label:'驾照类型', type:'select', options:[{value:'A1',label:'A1'},{value:'A2',label:'A2'},{value:'B1',label:'B1'},{value:'B2',label:'B2'},{value:'C1',label:'C1'}] },
+        { prop:'licenseNo', label:'驾驶证证号' },
+        { prop:'age', label:'年龄', type:'number' },
+        { prop:'drivingAge', label:'驾龄(年)', type:'number' },
+        { prop:'fleet', label:'所属车队' },
+        { prop:'settleMode', label:'结算方式', type:'select', options:[{value:'月结',label:'月结'},{value:'趟结',label:'趟结'},{value:'保底+提成',label:'保底+提成'}] },
+        { prop:'statusName', label:'状态', type:'select', options:statusOptions }
       ],
       data:driverRaw
     },
@@ -2247,6 +2325,15 @@
         { prop:'trucks', label:'车辆数', width:90 },
         { prop:'drivers', label:'司机数', width:90 },
         { prop:'statusName', label:'状态', width:90, type:'tag' }
+      ],
+      addFields:[
+        { prop:'name', label:'车队名称' },
+        { prop:'manager', label:'负责人' },
+        { prop:'managerPhone', label:'负责人电话' },
+        { prop:'agency', label:'所属机构' },
+        { prop:'trucks', label:'车辆数', type:'number' },
+        { prop:'drivers', label:'司机数', type:'number' },
+        { prop:'statusName', label:'状态', type:'select', options:statusOptions }
       ],
       data:fleetRaw
     },
@@ -2329,17 +2416,38 @@
         { prop:'payStatus', label:'司机结算', width:92, type:'tag' },
         { prop:'statusName', label:'状态', width:88, type:'tag' }
       ],
+      addFields:[
+        { prop:'id', label:'发车单号' },
+        { prop:'truckPlate', label:'车牌号', type:'select', options:() => truckRaw.map(t => ({ value:t.plate, label:t.plate + ' · ' + (t.fleet || '') })) },
+        { prop:'driverName', label:'司机', type:'select', options:() => driverRaw.map(d => ({ value:d.name, label:d.name + '（' + (d.fleet || '') + '）' })) },
+        { prop:'route', label:'线路' },
+        { prop:'planTime', label:'计划发车', type:'date' },
+        { prop:'orderCnt', label:'票数', type:'number' },
+        { prop:'custCnt', label:'客户数', type:'number' },
+        { prop:'pickAddr', label:'提货点' },
+        { prop:'custAmt', label:'客户应收', type:'money', hint:'本单各票订单应收客户运费合计' },
+        { prop:'ruleCode', label:'司机计价', type:'select', hint:'选择司机价规则并填里程，自动试算应付司机运费（排车后即出应付）',
+          options:() => priceRuleRaw.filter(r => r.ownerName === '司机价' && r.statusName === '正常').map(r => ({ value:r.code, label:r.code + ' · ' + r.customer + ' · ' + r.modeName })) },
+        { prop:'km', label:'里程(km)', type:'number' },
+        { prop:'driverFee', label:'司机应付', type:'auto', hint:'应付 = 起步价 + max(0, 里程 − 含里程) × 每公里；一口价 = 包干价' },
+        { prop:'profit', label:'毛利', type:'auto', hint:'毛利 = 客户应收 − 司机应付' },
+        { prop:'payStatus', label:'司机结算', type:'select', options:Object.keys(DRIVER_PAY).map(v=>({value:v,label:v})) },
+        { prop:'statusName', label:'状态', type:'select', options:Object.keys(DISPATCH_STATUS).map(v=>({value:v,label:v})) }
+      ],
       data:dispatchRaw
     },
     priceRule: {
       title:'计价规则',
       searchFields:[
         { key:'code', label:'规则编号', type:'input' },
+        { key:'ownerName', label:'价格对象', type:'select', options:[{value:'客户价',label:'客户价'},{value:'司机价',label:'司机价'}] },
         { key:'cargoTypeName', label:'货物类型', type:'select', options:[{value:'重货',label:'重货'},{value:'轻货',label:'轻货'}] },
         { key:'natureName', label:'价格性质', type:'select', options:Object.keys(PRICE_NATURE).map(v=>({value:v,label:v})) }
       ],
       addFields:[
         { prop:'code', label:'规则编号' },
+        { prop:'ownerName', label:'价格对象', type:'select', hint:'客户价用于订单应收试算；司机价用于排车应付试算',
+          options:[{value:'客户价',label:'客户价（应收客户运费）'},{value:'司机价',label:'司机价（应付司机运费）'}] },
         { prop:'cargoTypeName', label:'货物类型', type:'select', options:[{value:'重货',label:'重货'},{value:'轻货',label:'轻货'}] },
         { prop:'modeName', label:'计价模式', type:'select', options:[{value:'起步价+里程',label:'起步价+里程'},{value:'一口价',label:'一口价'}] },
         { prop:'natureName', label:'价格性质', type:'select', options:[{value:'合同价',label:'合同价'},{value:'临时价',label:'临时价'}] },
@@ -2347,11 +2455,13 @@
         { prop:'inclKm', label:'含里程(km)' },
         { prop:'perKm', label:'超公里单价(元)' },
         { prop:'flatPrice', label:'一口价(元)' },
-        { prop:'customer', label:'适用客户' },
-        { prop:'approveNo', label:'审批单号(临时价必填)' }
+        { prop:'unit', label:'计价单位', type:'select', options:[{value:'元/票',label:'元/票'},{value:'元/车',label:'元/车'},{value:'元/趟',label:'元/趟'}] },
+        { prop:'customer', label:'适用客户/车队' },
+        { prop:'approveNo', label:'审批单号', hint:'价格性质 = 临时价时必填，否则审批不通过' }
       ],
       columns:[
         { prop:'code', label:'规则编号', width:120 },
+        { prop:'ownerName', label:'价格对象', width:90, type:'tag' },
         { prop:'cargoTypeName', label:'货物类型', width:90, type:'tag' },
         { prop:'modeName', label:'计价模式', width:108, type:'tag' },
         { prop:'natureName', label:'价格性质', width:90, type:'tag' },
@@ -2384,6 +2494,17 @@
         { prop:'natureName', label:'性质', width:72, type:'tag' },
         { prop:'ruleCode', label:'规则', width:112 }
       ],
+      addFields:[
+        { prop:'id', label:'运费单号' },
+        { prop:'orderId', label:'关联订单' },
+        { prop:'podNo', label:'依据回单号' },
+        { prop:'cargoTypeName', label:'货物类型', type:'select', options:[{value:'重货',label:'重货'},{value:'轻货',label:'轻货'}] },
+        { prop:'km', label:'里程(km)', type:'number' },
+        { prop:'ruleCode', label:'计价规则', type:'select', hint:'选择客户价规则并填里程，自动出金额',
+          options:() => priceRuleRaw.filter(r => r.ownerName === '客户价' && r.statusName === '正常').map(r => ({ value:r.code, label:r.code + ' · ' + r.customer + ' · ' + r.modeName })) },
+        { prop:'amount', label:'金额', type:'auto' },
+        { prop:'statusName', label:'状态', type:'select', options:[{value:'待出账',label:'待出账'},{value:'已出账',label:'已出账'},{value:'对账中',label:'对账中'}] }
+      ],
       data:freightRaw
     },
     pod: {
@@ -2401,6 +2522,14 @@
         { prop:'hasPhoto', label:'影像', width:70 },
         { prop:'channel', label:'来源', width:110 },
         { prop:'statusName', label:'状态', width:100, type:'tag' }
+      ],
+      addFields:[
+        { prop:'podNo', label:'回单号' },
+        { prop:'orderId', label:'关联订单' },
+        { prop:'signer', label:'签收人' },
+        { prop:'signTime', label:'签收时间', type:'date' },
+        { prop:'channel', label:'来源', type:'select', options:[{value:'司机拍照',label:'司机拍照'},{value:'客户签收单',label:'客户签收单'},{value:'网点回传',label:'网点回传'},{value:'EDI对接',label:'EDI对接'}] },
+        { prop:'statusName', label:'状态', type:'select', options:Object.keys(POD_STATUS).map(v=>({value:v,label:v})) }
       ],
       data:podRaw
     },
@@ -2421,6 +2550,15 @@
         { prop:'podRate', label:'回单齐全率', width:110 },
         { prop:'statusName', label:'状态', width:100, type:'tag' }
       ],
+      addFields:[
+        { prop:'billNo', label:'账单号' },
+        { prop:'customer', label:'客户', type:'select', options:() => CUSTOMERS.map(v => ({ value:v, label:v })) },
+        { prop:'period', label:'账期', hint:'格式：YYYY-MM，自然月出账' },
+        { prop:'orderCnt', label:'票数', type:'number' },
+        { prop:'amount', label:'账单金额', type:'money' },
+        { prop:'podRate', label:'回单齐全率' },
+        { prop:'statusName', label:'状态', type:'select', options:Object.keys(BILL_STATUS).map(v=>({value:v,label:v})) }
+      ],
       data:billRaw
     },
     recon: {
@@ -2439,6 +2577,16 @@
         { prop:'podAmt', label:'回单金额', width:135, type:'money' },
         { prop:'diff', label:'差异', width:110, type:'money' },
         { prop:'statusName', label:'状态', width:110, type:'tag' }
+      ],
+      addFields:[
+        { prop:'id', label:'对账单号' },
+        { prop:'customer', label:'客户', type:'select', options:() => CUSTOMERS.map(v => ({ value:v, label:v })) },
+        { prop:'period', label:'账期' },
+        { prop:'orderCnt', label:'票数', type:'number' },
+        { prop:'freightAmt', label:'运费金额', type:'money' },
+        { prop:'podAmt', label:'回单金额', type:'money' },
+        { prop:'diff', label:'差异', type:'auto', hint:'差异 = 运费金额 − 回单金额，不为 0 时标记有差异' },
+        { prop:'statusName', label:'状态', type:'select', options:Object.keys(RECON_STATUS).map(v=>({value:v,label:v})) }
       ],
       data:reconRaw
     },
@@ -2461,6 +2609,20 @@
         { prop:'paid', label:'已付', width:94, type:'money' },
         { prop:'unpaid', label:'未付', width:94, type:'money' },
         { prop:'statusName', label:'结算', width:86, type:'tag' }
+      ],
+      addFields:[
+        { prop:'id', label:'运费单号' },
+        { prop:'dispatchNo', label:'发车单号' },
+        { prop:'driverName', label:'司机' },
+        { prop:'plate', label:'车牌' },
+        { prop:'trip', label:'趟次' },
+        { prop:'km', label:'里程(km)', type:'number' },
+        { prop:'ruleCode', label:'司机计价', type:'select', hint:'选择司机价规则 + 填里程，自动试算应付',
+          options:() => priceRuleRaw.filter(r => r.ownerName === '司机价' && r.statusName === '正常').map(r => ({ value:r.code, label:r.code + ' · ' + r.customer + ' · ' + r.modeName })) },
+        { prop:'amount', label:'应付', type:'money' },
+        { prop:'paid', label:'已付', type:'money' },
+        { prop:'unpaid', label:'未付', type:'auto', hint:'未付 = 应付 − 已付' },
+        { prop:'statusName', label:'结算', type:'select', options:Object.keys(DRIVER_PAY).map(v=>({value:v,label:v})) }
       ],
       data:driverFeeRaw
     }
@@ -2534,7 +2696,11 @@
         });
         return t || (cfg[currentPage.value] ? cfg[currentPage.value].title : '');
       });
-      const cfgCur = computed(() => cfg[currentPage.value] || { columns:[], searchFields:[], data:[] });
+      const cfgCur = computed(() => {
+        const c = cfg[currentPage.value] || { columns:[], searchFields:[], data:[] };
+        if (!c.formFields) c.formFields = c.addFields || c.columns.filter(f => f.type !== 'doc');
+        return c;
+      });
 
       const filteredData = computed(() => {
         let list = cfgCur.value.data.slice();
@@ -3180,18 +3346,55 @@
       function doSearch() { page.value = 1; loading.value = true; setTimeout(() => loading.value = false, 300); }
       function resetSearch() { Object.keys(search).forEach(k => delete search[k]); page.value = 1; }
       function openView(row) { viewRow.value = row; detailTab.value = 'info'; viewVisible.value = true; }
+      const formFieldsOf = c => c.addFields || c.columns.filter(f => f.type !== 'doc');
       function openAdd() {
         editMode.value = false;
         Object.keys(form).forEach(k => delete form[k]);
-        (cfgCur.value.addFields || cfgCur.value.columns).forEach(f => form[f.prop] = '');
+        formFieldsOf(cfgCur.value).forEach(f => form[f.prop] = (f.type === 'money' || f.type === 'number') ? undefined : '');
         formVisible.value = true;
       }
       function openEdit(row) {
         editMode.value = true;
         Object.keys(form).forEach(k => delete form[k]);
         Object.assign(form, row);
+        formFieldsOf(cfgCur.value).forEach(f => {
+          if ((f.type === 'money' || f.type === 'number') && form[f.prop] !== undefined && form[f.prop] !== '') {
+            const n = parseFloat(form[f.prop]);
+            if (!isNaN(n)) form[f.prop] = n;
+          }
+        });
         formVisible.value = true;
       }
+      /* ---------- 计费联动：客户价规则 → 订单应收试算；司机价规则 → 排车应付试算 ---------- */
+      const num0 = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+      function calcFreight(rule, km) {
+        if (!rule) return '';
+        if (rule.modeName === '一口价') return num0(rule.flatPrice).toFixed(2);
+        return (num0(rule.basePrice) + Math.max(0, num0(km) - num0(rule.inclKm)) * num0(rule.perKm)).toFixed(2);
+      }
+      watch(() => [currentPage.value, form.ruleCode, form.km, form.custAmt, form.amount, form.paid, form.freightAmt, form.podAmt], () => {
+        const pg = currentPage.value;
+        const rule = priceRuleRaw.find(r => r.code === form.ruleCode);
+        if (rule && form.km !== undefined && form.km !== '' && form.km !== null) {
+          const v = calcFreight(rule, form.km);
+          if (pg === 'order' || pg === 'freight') form.amount = v;
+          if (pg === 'dispatch') {
+            form.driverFee = v;
+            if (form.custAmt !== undefined && form.custAmt !== '' && form.custAmt !== null) {
+              form.profit = (num0(form.custAmt) - num0(v)).toFixed(2);
+            }
+          }
+        }
+        if (pg === 'dispatch' && form.custAmt !== undefined && form.custAmt !== '' && form.driverFee) {
+          form.profit = (num0(form.custAmt) - num0(form.driverFee)).toFixed(2);
+        }
+        if (pg === 'driverFee' && form.amount !== undefined && form.amount !== '' && form.paid !== undefined && form.paid !== '' && form.paid !== null) {
+          form.unpaid = (num0(form.amount) - num0(form.paid)).toFixed(2);
+        }
+        if (pg === 'recon' && form.freightAmt !== undefined && form.freightAmt !== '' && form.podAmt !== undefined && form.podAmt !== '') {
+          form.diff = (num0(form.freightAmt) - num0(form.podAmt)).toFixed(2);
+        }
+      });
       function saveForm() {
         formVisible.value = false;
         E.ElMessage.success(editMode.value ? '修改已保存（演示）' : '新增成功（演示）');
