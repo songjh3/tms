@@ -1919,6 +1919,42 @@
   ];
   reconRaw.forEach(r => r.statusTag = tagType(RECON_STATUS, r.statusName));
 
+  /* ============ 客户管理（3PL 接入客户档案：应收计费、结算方式、账期信用） ============ */
+  const customerRaw = [
+    { code:'KH-001', name:'美的', industry:'家电', contact:'张伟', phone:'138-0234-5678', settleMode:'月结', credit:'¥500,000', balance:'¥328,600', orderCnt:'86', statusName:'正常' },
+    { code:'KH-002', name:'顾家', industry:'家居', contact:'刘洋', phone:'135-6677-8899', settleMode:'月结', credit:'¥300,000', balance:'¥201,500', orderCnt:'54', statusName:'正常' },
+    { code:'KH-003', name:'海尔', industry:'家电', contact:'胡兵', phone:'139-6677-0011', settleMode:'票结', credit:'¥200,000', balance:'¥61,300', orderCnt:'47', statusName:'正常' },
+    { code:'KH-004', name:'立邦', industry:'化工', contact:'王芳', phone:'137-1166-2288', settleMode:'月结', credit:'¥300,000', balance:'¥156,800', orderCnt:'31', statusName:'正常' },
+    { code:'KH-005', name:'巴斯夫', industry:'化工', contact:'徐静', phone:'135-2211-3344', settleMode:'票结', credit:'¥150,000', balance:'¥32,400', orderCnt:'12', statusName:'正常' }
+  ];
+  customerRaw.forEach(r => r.statusTag = tagType(NORMAL_STATUS, r.statusName));
+
+  /* ============ 承运商管理（自有车队 + 外协承运商：应付结算、月度运费、准时率考核） ============ */
+  const CARRIER_TYPE = { '自有车队': 'primary', '外协承运商': 'warning' };
+  const carrierRaw = [
+    { code:'CY-001', name:'自有车队·顺德', typeName:'自有车队', contact:'陈志均', phone:'137-0000-1111', trucks:'12', drivers:'14', settleMode:'月结', monthAmt:'¥86,400', ontime:'96.5%', statusName:'正常' },
+    { code:'CY-002', name:'顺程物流', typeName:'外协承运商', contact:'李强', phone:'139-8222-3344', trucks:'8', drivers:'9', settleMode:'趟结', monthAmt:'¥41,200', ontime:'93.2%', statusName:'正常' },
+    { code:'CY-003', name:'安达冷链', typeName:'外协承运商', contact:'赵鹏', phone:'136-5566-7788', trucks:'5', drivers:'6', settleMode:'月结', monthAmt:'¥28,700', ontime:'97.8%', statusName:'正常' },
+    { code:'CY-004', name:'粤顺速运', typeName:'外协承运商', contact:'孙敏', phone:'138-9900-1122', trucks:'6', drivers:'7', settleMode:'趟结', monthAmt:'¥19,500', ontime:'89.4%', statusName:'禁用' }
+  ];
+  carrierRaw.forEach(r => {
+    r.statusTag = tagType(NORMAL_STATUS, r.statusName);
+    r.typeNameTag = tagType(CARRIER_TYPE, r.typeName);
+  });
+
+  /* ============ 异常工单（异常处理闭环：受理 → 处理 → 责任判定 → 赔付 → 关闭） ============ */
+  const EXCEPTION_LEVEL = { '一般': 'info', '重大': 'warning', '紧急': 'danger' };
+  const exceptionRaw = [
+    { id:'YC202606030001', refNo:'FC202606030001', typeName:'运输延迟', level:'一般', desc:'广州白云站卸货排队约 2 小时，配送延迟', handler:'宋建合', action:'协调收货方延时收货，后续错峰进场', loss:'0.00', duty:'不可抗力', statusName:'处理中' },
+    { id:'YC202606030002', refNo:'DD202606030002', typeName:'拒收退回', level:'重大', desc:'巴斯夫收货方 UN 编号核对不符拒收', handler:'吴国峰', action:'货物回仓待检，已通知客户补正危险品资料', loss:'320.00', duty:'客户', statusName:'处理中' },
+    { id:'YC202606020003', refNo:'DD202606020007', typeName:'货损货差', level:'重大', desc:'外包装破损 2 件，内容物经检完好', handler:'宋建合', action:'拍照留证已归档，按合同 70% 赔付协商中', loss:'560.00', duty:'承运方', statusName:'已闭环' }
+  ];
+  exceptionRaw.forEach(r => {
+    r.statusTag = tagType(EXCEPTION_STATUS, r.statusName);
+    r.typeNameTag = tagType(EXCEPTION_TYPE, r.typeName);
+    r.levelTag = tagType(EXCEPTION_LEVEL, r.level);
+  });
+
   /* ============ 3PL 运营数据：货品明细 / 逐票账单 / 对账 / 司机运费 / 轨迹 / 停车预警 ============ */
   const NOW_DEMO = new Date('2026-06-03T15:00:00');
   function pnum(v) { return Number(String(v == null ? 0 : v).replace(/[^\d.\-]/g, '')) || 0; }
@@ -2237,6 +2273,107 @@
         { prop:'statusName', label:'任务状态', type:'select', options:Object.keys(TASK_STATUS).map(v=>({value:v,label:v})) }
       ],
       data:taskRaw
+    },
+    customer: {
+      title:'客户管理',
+      searchFields:[
+        { key:'code', label:'客户编码', type:'input' },
+        { key:'name', label:'客户名称', type:'input' },
+        { key:'industry', label:'所属行业', type:'select', options:[{value:'家电',label:'家电'},{value:'家居',label:'家居'},{value:'化工',label:'化工'}] },
+        { key:'settleMode', label:'结算方式', type:'select', options:[{value:'月结',label:'月结'},{value:'票结',label:'票结'},{value:'预付',label:'预付'}] }
+      ],
+      columns:[
+        { prop:'code', label:'客户编码', width:100 },
+        { prop:'name', label:'客户名称', width:110 },
+        { prop:'industry', label:'所属行业', width:90 },
+        { prop:'contact', label:'联系人 / 电话', width:170, type:'contact', phone:'phone' },
+        { prop:'settleMode', label:'结算方式', width:90 },
+        { prop:'credit', label:'信用额度', width:110 },
+        { prop:'balance', label:'应收余额', width:110 },
+        { prop:'orderCnt', label:'在途票数', width:90 },
+        { prop:'statusName', label:'状态', width:90, type:'tag' }
+      ],
+      addFields:[
+        { prop:'code', label:'客户编码' },
+        { prop:'name', label:'客户名称' },
+        { prop:'industry', label:'所属行业', type:'select', options:[{value:'家电',label:'家电'},{value:'家居',label:'家居'},{value:'化工',label:'化工'},{value:'快消',label:'快消'},{value:'医药',label:'医药'}] },
+        { prop:'contact', label:'联系人' },
+        { prop:'phone', label:'联系电话' },
+        { prop:'settleMode', label:'结算方式', type:'select', options:[{value:'月结',label:'月结'},{value:'票结',label:'票结'},{value:'预付',label:'预付'}], hint:'月结客户按自然月出账单；票结客户逐票收款' },
+        { prop:'credit', label:'信用额度' },
+        { prop:'balance', label:'应收余额' },
+        { prop:'orderCnt', label:'在途票数', type:'number' },
+        { prop:'statusName', label:'状态', type:'select', options:statusOptions }
+      ],
+      data:customerRaw
+    },
+    carrier: {
+      title:'承运商管理',
+      searchFields:[
+        { key:'code', label:'承运商编码', type:'input' },
+        { key:'name', label:'承运商名称', type:'input' },
+        { key:'typeName', label:'类型', type:'select', options:[{value:'自有车队',label:'自有车队'},{value:'外协承运商',label:'外协承运商'}] },
+        { key:'statusName', label:'状态', type:'select', options:statusOptions }
+      ],
+      columns:[
+        { prop:'code', label:'承运商编码', width:110 },
+        { prop:'name', label:'承运商名称', width:130 },
+        { prop:'typeName', label:'类型', width:110, type:'tag' },
+        { prop:'contact', label:'联系人 / 电话', width:170, type:'contact', phone:'phone' },
+        { prop:'trucks', label:'车辆数', width:80 },
+        { prop:'drivers', label:'司机数', width:80 },
+        { prop:'settleMode', label:'结算方式', width:90 },
+        { prop:'monthAmt', label:'本月运费', width:110 },
+        { prop:'ontime', label:'准时率', width:90 },
+        { prop:'statusName', label:'状态', width:90, type:'tag' }
+      ],
+      addFields:[
+        { prop:'code', label:'承运商编码' },
+        { prop:'name', label:'承运商名称' },
+        { prop:'typeName', label:'类型', type:'select', options:[{value:'自有车队',label:'自有车队'},{value:'外协承运商',label:'外协承运商'}], hint:'与司机价计价规则中的「适用客户/车队」对应' },
+        { prop:'contact', label:'联系人' },
+        { prop:'phone', label:'联系电话' },
+        { prop:'trucks', label:'车辆数', type:'number' },
+        { prop:'drivers', label:'司机数', type:'number' },
+        { prop:'settleMode', label:'结算方式', type:'select', options:[{value:'月结',label:'月结'},{value:'趟结',label:'趟结'}] },
+        { prop:'monthAmt', label:'本月运费' },
+        { prop:'ontime', label:'准时率', hint:'月度考核指标，低于 90% 触发整改约谈' },
+        { prop:'statusName', label:'状态', type:'select', options:statusOptions }
+      ],
+      data:carrierRaw
+    },
+    exception: {
+      title:'异常工单',
+      searchFields:[
+        { key:'id', label:'工单编号', type:'input' },
+        { key:'refNo', label:'关联单号', type:'input' },
+        { key:'typeName', label:'异常类型', type:'select', options:Object.keys(EXCEPTION_TYPE).map(v=>({value:v,label:v})) },
+        { key:'statusName', label:'状态', type:'select', options:Object.keys(EXCEPTION_STATUS).map(v=>({value:v,label:v})) }
+      ],
+      columns:[
+        { prop:'id', label:'工单编号', width:150 },
+        { prop:'refNo', label:'关联单号', width:150 },
+        { prop:'typeName', label:'异常类型', width:100, type:'tag' },
+        { prop:'level', label:'级别', width:80, type:'tag' },
+        { prop:'desc', label:'异常描述', minWidth:210 },
+        { prop:'handler', label:'处理人', width:90 },
+        { prop:'loss', label:'损失金额', width:100, type:'money' },
+        { prop:'duty', label:'责任方', width:90 },
+        { prop:'statusName', label:'状态', width:90, type:'tag' }
+      ],
+      addFields:[
+        { prop:'id', label:'工单编号' },
+        { prop:'refNo', label:'关联单号', hint:'支持订单号 / 运单号 / 发车单号' },
+        { prop:'typeName', label:'异常类型', type:'select', options:Object.keys(EXCEPTION_TYPE).map(v=>({value:v,label:v})) },
+        { prop:'level', label:'级别', type:'select', options:[{value:'一般',label:'一般'},{value:'重大',label:'重大'},{value:'紧急',label:'紧急'}], hint:'紧急/重大需 2 小时内响应并上报' },
+        { prop:'desc', label:'异常描述' },
+        { prop:'handler', label:'处理人' },
+        { prop:'action', label:'处理措施' },
+        { prop:'loss', label:'损失金额', type:'money' },
+        { prop:'duty', label:'责任方', type:'select', options:[{value:'3PL方',label:'3PL方'},{value:'承运方',label:'承运方'},{value:'客户',label:'客户'},{value:'不可抗力',label:'不可抗力'}] },
+        { prop:'statusName', label:'状态', type:'select', options:Object.keys(EXCEPTION_STATUS).map(v=>({value:v,label:v})) }
+      ],
+      data:exceptionRaw
     },
     truck: {
       title:'车辆管理',
@@ -2646,7 +2783,7 @@
       { key:'dispatch', title:'发车单管理' }, { key:'driverApp', title:'司机端任务' }
     ]},
     { title:'运输作业', icon:'Van', children:[
-      { key:'task', title:'运输任务' }, { key:'alert', title:'在途预警' }
+      { key:'task', title:'运输任务' }, { key:'alert', title:'在途预警' }, { key:'exception', title:'异常工单' }
     ]},
     { title:'计费结算', icon:'Wallet', children:[
       { key:'priceRule', title:'计价规则' }, { key:'freight', title:'运费计算单' }, { key:'driverFee', title:'司机运费' }
@@ -2655,6 +2792,7 @@
       { key:'pod', title:'回单登记' }, { key:'bill', title:'月度账单' }, { key:'recon', title:'对账管理' }
     ]},
     { title:'基础数据', icon:'Files', children:[
+      { key:'customer', title:'客户管理' }, { key:'carrier', title:'承运商管理' },
       { key:'truck', title:'车辆管理' }, { key:'driver', title:'司机管理' },
       { key:'fleet', title:'车队管理' }, { key:'line', title:'线路管理' },
       { key:'trips', title:'车次管理' }, { key:'goods', title:'货物类型' },
