@@ -1429,10 +1429,11 @@
                     <span v-else>{{ scope.row[c.prop] }}</span>
                   </template>
                 </el-table-column>
-                <el-table-column label="操作" :width="docTypes[currentPage] ? 205 : (currentPage === 'dispatch' ? 205 : 158)" align="center" fixed="right">
+                <el-table-column label="操作" :width="docTypes[currentPage] ? 205 : (currentPage === 'dispatch' || currentPage === 'order' ? 205 : 158)" align="center" fixed="right">
                   <template #default="scope">
                     <span class="alink" @click="openView(scope.row)">查看</span>
                     <span class="alink" v-if="currentPage === 'dispatch'" @click="openPrint(scope.row)">打印</span>
+                    <span class="alink" v-if="currentPage === 'order' && canGenWaybill(scope.row)" @click="genWaybill(scope.row)">生成运单</span>
                     <span class="alink" v-if="docTypes[currentPage]" @click="openDocs(scope.row)">证件</span>
                     <span class="alink" @click="openEdit(scope.row)">编辑</span>
                     <span class="alink danger" @click="deleteRow(scope.row)">删除</span>
@@ -1779,7 +1780,11 @@
     { id:'YD202606030005', orderId:'DD202606030005', route:'广州天河 → 佛山禅城', truckPlate:'粤A·2R18D', driverName:'苏工', statusName:'新建' },
     { id:'YD202606030006', orderId:'DD202606030008', route:'深圳龙岗 → 佛山南海', truckPlate:'粤B·5T34M', driverName:'陈伟城', statusName:'拒收' }
   ];
-  waybillRaw.forEach(r => r.statusTag = tagType(WAYBILL_STATUS, r.statusName));
+  waybillRaw.forEach(r => {
+    r.statusTag = tagType(WAYBILL_STATUS, r.statusName);
+    const od = orderRaw.find(o => o.id === r.orderId);
+    if (od) r.customer = od.customer;
+  });
 
   const truckRaw = [
     { plate:'粤A·8F62X', brand:'解放J6', type:'厢式货车', fleet:'顺德车队', load:'8.0 吨', volume:'42 方', statusName:'正常' },
@@ -2282,6 +2287,7 @@
       columns:[
         { prop:'id', label:'运单号', width:170 },
         { prop:'orderId', label:'关联订单', width:170 },
+        { prop:'customer', label:'客户', width:80 },
         { prop:'route', label:'运输路线', minWidth:180 },
         { prop:'truckPlate', label:'车牌号', width:110 },
         { prop:'driverName', label:'司机', width:90 },
@@ -2289,7 +2295,7 @@
       ],
       addFields:[
         { prop:'id', label:'运单号' },
-        { prop:'orderId', label:'关联订单号' },
+        { prop:'orderId', label:'关联订单', type:'select', hint:'运单是订单的承运执行载体：1 张订单可拆 1..N 张运单，运单是调度派车与回单结算的最小单元', options:() => orderRaw.filter(o => !waybillRaw.some(w => w.orderId === o.id) && ['新建','已受理','已分配'].indexOf(o.statusName) > -1).map(o => ({ value:o.id, label:o.id + '（' + o.customer + ' · ' + o.route + '）' })) },
         { prop:'route', label:'运输路线' },
         { prop:'cargoTypeName', label:'货物类型', type:'select', options:[{value:'重货',label:'重货'},{value:'轻货',label:'轻货'}] },
         { prop:'packages', label:'件数', type:'number' },
@@ -2873,13 +2879,13 @@
       { key:'task', title:'运输任务' }, { key:'alert', title:'在途预警' }, { key:'exception', title:'异常工单' }
     ]},
     { title:'计费结算', icon:'Wallet', children:[
-      { key:'priceRule', title:'计价规则' }, { key:'freight', title:'运费计算单' }, { key:'driverFee', title:'司机运费' }, { key:'receipt', title:'客户收款' }
+      { key:'freight', title:'运费计算单' }, { key:'driverFee', title:'司机运费' }
     ]},
     { title:'回单结算', icon:'Tickets', children:[
-      { key:'pod', title:'回单登记' }, { key:'bill', title:'月度账单' }, { key:'recon', title:'对账管理' }
+      { key:'pod', title:'回单登记' }, { key:'bill', title:'月度账单' }, { key:'recon', title:'对账管理' }, { key:'receipt', title:'客户收款' }
     ]},
     { title:'基础数据', icon:'Files', children:[
-      { key:'customer', title:'客户管理' }, { key:'carrier', title:'承运商管理' },
+      { key:'customer', title:'客户管理' }, { key:'priceRule', title:'计价规则' }, { key:'carrier', title:'承运商管理' },
       { key:'truck', title:'车辆管理' }, { key:'driver', title:'司机管理' },
       { key:'fleet', title:'车队管理' }, { key:'line', title:'线路管理' },
       { key:'trips', title:'车次管理' }, { key:'goods', title:'货物类型' },
@@ -3584,6 +3590,23 @@
       function doSearch() { page.value = 1; loading.value = true; setTimeout(() => loading.value = false, 300); }
       function resetSearch() { Object.keys(search).forEach(k => delete search[k]); page.value = 1; }
       function openView(row) { viewRow.value = row; detailTab.value = 'info'; viewVisible.value = true; }
+      /* ---------- 订单 → 运单：一键生成承运执行单 ---------- */
+      const canGenWaybill = row => ['新建','已受理','已分配'].indexOf(row.statusName) > -1
+        && !waybillRaw.some(w => w.orderId === row.id);
+      function genWaybill(row) {
+        if (!canGenWaybill(row)) { E.ElMessage.warning('该订单已生成运单或当前状态不可生成'); return; }
+        const maxId = waybillRaw.reduce((m, w) => { const n = parseInt(String(w.id).slice(2)); return isNaN(n) ? m : Math.max(m, n); }, 0);
+        const newId = 'YD' + String(maxId + 1).padStart(10, '0');
+        waybillRaw.push({
+          id:newId, orderId:row.id, customer:row.customer, route:row.route,
+          truckPlate:'待分配', driverName:'待分配', statusName:'新建', statusTag:tagType(WAYBILL_STATUS, '新建')
+        });
+        if (['新建','已受理'].indexOf(row.statusName) > -1) {
+          row.statusName = '已分配';
+          row.statusTag = tagType(ORDER_STATUS, '已分配');
+        }
+        E.ElMessage.success('运单 ' + newId + ' 已生成（待调度配载），订单状态已更新为"已分配"');
+      }
       const formFieldsOf = c => c.addFields || c.columns.filter(f => f.type !== 'doc');
       function openAdd() {
         editMode.value = false;
@@ -4089,7 +4112,7 @@
         docOf, docStat, openDocs, onDocChange, removeDoc,
         driverSheet, allPicked, allDelivered, pickDone, pickPhoto, deliverDone, deliverPhoto, resetDriver,
         goPage, closeTag, openTagMenu, closeTagMenu, closeOtherTags, closeAllTags, closeTagsRight,
-        doSearch, resetSearch, openView, openAdd, openEdit,
+        doSearch, resetSearch, openView, openAdd, openEdit, canGenWaybill, genWaybill,
         doTrack, clearTrack, goTrackFromDetail, handleAlert,
         printVisible, printRows, printLayout, printPages, printHtml, openPrint, openPrintBatch, openPrintByNo, doPrint,
         saveForm, deleteRow, batchDelete, notify, toggleFullscreen
