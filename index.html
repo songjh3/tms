@@ -642,76 +642,69 @@
     .alert-kpi { grid-template-columns:repeat(2,1fr); }
   }
 
-  /* ================= 工作台：1080 屏高一屏适配（不翻页） ================= */
-  @media (max-height: 1200px) {
-    .dash { height:100%; display:flex; flex-direction:column; min-height:0; justify-content:space-between; }
-    .dash > .stat-grid, .dash > .wb-quick, .dash > .wb-row { flex:none; }
-    .dash > .chart-grid { flex:1 1 auto; min-height:150px; max-height:320px; margin-bottom:0; }
-    .dash > .chart-grid > .card { display:flex; flex-direction:column; min-height:0; }
-    .dash > .chart-grid .card-hd { flex:none; }
-    .dash > .chart-grid .card-bd { flex:1 1 auto; min-height:0; display:flex; }
-    .dash > .chart-grid .chart { flex:1 1 auto; height:auto; min-height:110px; }
-    .dash > .pro-page-header { margin-bottom: 8px; }
-    .dash .pro-page-title { font-size: 19px; }
-    .dash .pro-page-desc { font-size: 11.5px; margin-top: 1px; }
-    .dash .stat-grid.six { gap: 10px; }
-    .dash .stat-grid.six .stat-card { padding: 8px 12px; gap: 9px; }
-    .dash .stat-grid.six .stat-ico { width: 34px; height: 34px; font-size: 16px; }
-    .dash .stat-grid.six .stat-info .label { font-size: 11.5px; }
-    .dash .stat-grid.six .stat-info .num { font-size: 18px; line-height: 1.25; }
-    .dash .stat-grid.six .stat-info .trend { font-size: 10.5px; }
-    .dash .wb-quick { margin-top: 8px; gap: 8px; }
-    .dash .wb-quick .q { padding: 6px 10px; gap: 8px; }
-    .dash .q-ico { width: 26px; height: 26px; font-size: 14px; border-radius: 6px; }
-    .dash .q-txt b { font-size: 12px; }
-    .dash .q-txt small { font-size: 10px; margin-top: 1px; }
-    .dash .q-num { font-size: 13px; }
-    .dash .wb-row, .dash .chart-grid { margin-top: 8px; gap: 10px; }
-    .dash .card-hd { padding: 8px 14px; }
-    .dash .card-hd .title { font-size: 13.5px; }
-    .dash .card-bd { padding: 6px 12px; }
-    .dash .wb-list { padding: 2px 14px 6px; }
-    .dash .wb-item, .dash .al-row, .dash .todo-item { padding: 5px 0; }
-    .dash .wb-row .card-hd { padding: 7px 14px; }
-    .dash .wb-row .card-hd .title, .dash .chart-grid .card-hd .title { font-size: 13px; }
-    .dash .wb-item .no { font-size: 12px; }
-    .dash .wb-item .sub { font-size: 11px; margin-top: 1px; line-height: 1.45; }
-    .dash .wb-item .rt b { font-size: 12.5px; }
-    .dash .prog { height: 5px; margin-top: 4px; }
-    .dash .al-badge { width: 26px; height: 26px; font-size: 13px; border-radius: 6px; }
-    .dash .al-main .l1 { font-size: 12px; }
-    .dash .al-main .l2 { font-size: 11px; margin-top: 1px; line-height: 1.4;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .dash .al-dur { font-size: 13px; }
-    .dash .al-dur small { font-size: 9.5px; margin-top: 1px; }
-    .dash .todo-item .tt { font-size: 12px; }
-    .dash .todo-item .ds { font-size: 10.5px; margin-top: 1px; overflow: hidden;
-      text-overflow: ellipsis; white-space: nowrap; }
-    .dash .todo-item .cnt { font-size: 12.5px; }
-    .dash .rank-row { padding: 6px 0; }
-    .dash .rank-row .nm { font-size: 12px; }
-    .dash .rank-bar { height: 7px; }
-    .dash .rank-row .amt { font-size: 12px; }
-    .dash > .chart-grid .chart { min-height:118px; }
+  /* ================= 工作台（精简版：4 指标 + 2 行核心内容，一屏看完） ================= */
+  .dash { display:flex; flex-direction:column; gap:14px; height:100%; min-height:0; }
+  .dash > .pro-page-header { margin-bottom:0; }
+  .dash .stat-card { padding:16px 18px; gap:14px; }
+  .dash .stat-ico { width:50px; height:50px; font-size:24px; }
+  .dash .stat-info .label { font-size:12.5px; }
+  .dash .stat-info .num { font-size:25px; }
+  .dash .stat-info .trend { font-size:11.5px; }
+
+  .dash-row { display:grid; grid-template-columns:1.5fr 1fr; gap:14px; align-items:stretch; }
+  .dash-row.grow { flex:1 1 auto; min-height:0; }
+  .dash-row > .card { display:flex; flex-direction:column; min-height:0; }
+  .dash-row > .card > .card-hd { flex:none; }
+  .dash-row > .card > .wb-list, .dash-row > .card > .card-bd { flex:1 1 auto; min-height:0; }
+  .dash-row.grow .card-bd { display:flex; }
+  .dash-row.grow > .card > .wb-list { overflow:auto; }
+  .dash-row.grow > .card.todo-card > .wb-list { display:flex; flex-direction:column; justify-content:space-between; }
+  .dash-foot { flex:none; display:flex; align-items:center; gap:16px; padding:10px 18px;
+    border-top:1px solid var(--app-border); font-size:11.5px; color:var(--app-text-sec); background:var(--app-muted); }
+  .dash-foot span { white-space:nowrap; }
+  .dash-foot b { font-size:12.5px; color:var(--app-text); margin-left:3px; }
+  .dash-row.grow .chart { flex:1 1 auto; height:auto; min-height:150px; }
+
+  .dash .wb-list { padding:6px 18px 10px; }
+  .dash .wb-item, .dash .al-row, .dash .todo-item { padding:11px 0; }
+  .dash .wb-item .no { font-size:13px; }
+  .dash .wb-item .sub { font-size:11.5px; }
+  .dash .wb-id { font-weight:400; color:var(--app-text-sec); font-size:11.5px; margin-left:8px; }
+  .dash .al-badge { background:rgba(245,34,45,.1); color:#f5222d; }
+  .dash .hd-note { font-size:11.5px; color:var(--app-text-sec); }
+  .dash .dash-empty { padding:26px 0; text-align:center; font-size:12px; color:var(--app-text-sec); }
+
+  @media (max-height: 1100px) {
+    .dash { gap:10px; }
+    .dash .stat-card { padding:11px 14px; gap:11px; }
+    .dash .stat-ico { width:38px; height:38px; font-size:18px; }
+    .dash .stat-info .label { font-size:12px; }
+    .dash .stat-info .num { font-size:20px; }
+    .dash .stat-info .trend { font-size:11px; }
+    .dash .card-hd { padding:10px 16px; }
+    .dash .card-hd .title { font-size:14px; }
+    .dash .wb-list { padding:4px 16px 8px; }
+    .dash .wb-item, .dash .al-row, .dash .todo-item { padding:7px 0; }
+    .dash .card-bd { padding:8px 14px; }
+    .dash .chart { min-height:130px; }
   }
 
-  @media (max-height: 1010px) {
-    .dash > .pro-page-header { margin-bottom: 6px; }
-    .dash .pro-page-desc { display: none; }
-    .dash .stat-grid.six .stat-card { padding: 7px 10px; gap: 8px; }
-    .dash .stat-grid.six .stat-ico { width: 30px; height: 30px; font-size: 15px; }
-    .dash .stat-grid.six .stat-info .num { font-size: 17px; }
-    .dash .wb-quick { margin-top: 7px; gap: 7px; }
-    .dash .wb-quick .q { padding: 5px 9px; gap: 7px; }
-    .dash .q-ico { width: 24px; height: 24px; font-size: 13px; }
-    .dash .wb-row, .dash .chart-grid { margin-top: 7px; }
-    .dash .wb-item, .dash .al-row, .dash .todo-item { padding: 4px 0; }
-    .dash .rank-row { padding: 4px 0; }
-    .dash .card-hd { padding: 6px 12px; }
-    .dash > .chart-grid { min-height:130px; }
-    .dash > .chart-grid .chart { min-height:96px; }
-    .dash .card-bd { padding: 5px 10px; }
+  @media (max-height: 820px) {
+    .dash { gap:8px; }
+    .dash .pro-page-desc { display:none; }
+    .dash .pro-page-title { font-size:17px; }
+    .dash .stat-card { padding:8px 12px; gap:9px; }
+    .dash .stat-ico { width:32px; height:32px; font-size:15px; }
+    .dash .stat-info .num { font-size:18px; }
+    .dash .stat-info .trend { font-size:10.5px; }
+    .dash .card-hd { padding:8px 14px; }
+    .dash .wb-list { padding:2px 14px 6px; }
+    .dash .wb-item, .dash .al-row, .dash .todo-item { padding:5px 0; }
+    .dash .card-bd { padding:6px 12px; }
+    .dash-row.grow .chart { min-height:100px; }
+    .dash-foot { padding:8px 14px; }
   }
+
 </style>
 
 </head>
@@ -791,10 +784,10 @@
         <div v-if="currentPage === 'dashboard'" key="dashboard" class="dash">
           <div class="pro-page-header">
             <div class="pro-page-title">工作台</div>
-            <div class="pro-page-desc">三方物流运营驾驶舱 · 接单 / 集拼 / 在途 / 回单 / 应收应付 全链路</div>
+            <div class="pro-page-desc">三方物流运营驾驶舱 · 在途、异常、应收一屏看完</div>
           </div>
 
-          <div class="stat-grid six">
+          <div class="stat-grid">
             <div class="stat-card" v-for="s in kpis" :key="s.label">
               <div class="stat-stripe" :style="{ background: s.color }"></div>
               <div class="stat-ico" :style="{ background: s.bg, color: s.color }">
@@ -808,25 +801,15 @@
             </div>
           </div>
 
-          <div class="wb-quick">
-            <div class="q" v-for="q in quickEntries" :key="q.title" @click="goPage(q.page)">
-              <div class="q-ico" :style="{ background:q.bg, color:q.color }"><el-icon><component :is="q.icon"></component></el-icon></div>
-              <div class="q-txt"><b>{{ q.title }}</b><small>{{ q.sub }}</small></div>
-              <div class="q-num">{{ q.num }}</div>
-            </div>
-          </div>
-
-          <div class="wb-row">
+          <div class="dash-row">
             <div class="card">
-              <div class="card-hd"><span class="title">在途运力监控</span>
-                <el-link type="primary" @click="goPage('dispatch')">全部发车单 →</el-link></div>
+              <div class="card-hd"><span class="title">在途运力</span>
+                <el-link type="primary" @click="goPage('dispatch')">全部 {{ wbFleet.length }} 车 →</el-link></div>
               <div class="wb-list">
-                <div class="wb-item" v-for="r in wbFleet" :key="r.id" @click="goPage('dispatch')" style="cursor:pointer">
+                <div class="wb-item" v-for="r in wbFleet.slice(0, 4)" :key="r.id" @click="goPage('dispatch')" style="cursor:pointer">
                   <div style="flex:1;min-width:0">
-                    <div class="no">{{ r.truckPlate }} · {{ r.driverName }}
-                      <span style="font-weight:400;color:var(--app-text-sec);font-size:11.5px;margin-left:8px">{{ r.id }}</span>
-                    </div>
-                    <div class="sub">{{ r.route }} · {{ r.stop }} · {{ r.custCnt }} 个客户 / {{ r.orderCnt }} 票</div>
+                    <div class="no">{{ r.truckPlate }} · {{ r.driverName }}<span class="wb-id">{{ r.id }}</span></div>
+                    <div class="sub">{{ r.route }} · {{ r.stop }}</div>
                     <div class="prog"><i :style="{ width: r.pct + '%' }"></i></div>
                   </div>
                   <div class="rt"><b>{{ r.pct }}%</b><small>{{ r.statusName }} · ETA {{ r.eta }}</small></div>
@@ -834,54 +817,42 @@
               </div>
             </div>
             <div class="card">
-              <div class="card-hd"><span class="title">异常预警 · 停车超 2 小时</span>
-                <el-link type="danger" @click="goPage('alert')">全部 {{ alertRows.length }} 条 →</el-link></div>
+              <div class="card-hd"><span class="title">异常预警</span>
+                <el-link type="danger" @click="goPage('alert')">全部 {{ alertTop.length }} 条 →</el-link></div>
               <div class="wb-list">
-                <div class="al-row" v-for="a in alertTop" :key="a.id">
-                  <div class="al-badge" style="background:#fff1f0;color:#f5222d"><el-icon><warning-filled></warning-filled></el-icon></div>
+                <div class="al-row" v-for="a in alertTop.slice(0, 3)" :key="a.id">
+                  <div class="al-badge"><el-icon><warning-filled></warning-filled></el-icon></div>
                   <div class="al-main">
                     <div class="l1">{{ a.plate }} · {{ a.driver }}</div>
-                    <div class="l2">{{ a.addr }} · {{ a.parkFrom.slice(5) }} 停车至今（已剔除 0-4 点）</div>
+                    <div class="l2">{{ a.addr }} · 已停 {{ a.minText }}</div>
                   </div>
-                  <div class="al-dur">{{ a.minText }}<small>超 {{ ((a.minutes - 120) / 60).toFixed(1) }} 小时</small></div>
+                  <div class="al-dur">{{ a.minText }}<small>超 2 小时</small></div>
                 </div>
+                <div class="dash-empty" v-if="!alertTop.length">当前无停车超时异常</div>
               </div>
             </div>
           </div>
 
-          <div class="chart-grid">
+          <div class="dash-row grow">
             <div class="card">
               <div class="card-hd"><span class="title">近 7 日应收 / 应付 / 毛利</span>
-                <span style="font-size:11.5px;color:var(--app-text-sec)">毛利 = 客户运费 − 司机运费</span></div>
+                <span class="hd-note">毛利 = 客户运费 − 司机运费</span></div>
               <div class="card-bd"><div ref="trendChart" class="chart"></div></div>
             </div>
-            <div class="card">
-              <div class="card-hd"><span class="title">行业收入结构</span></div>
-              <div class="card-bd"><div ref="pieChart" class="chart"></div></div>
-            </div>
-          </div>
-
-          <div class="wb-row eq">
-            <div class="card">
+            <div class="card todo-card">
               <div class="card-hd"><span class="title">今日待办</span>
-                <span style="font-size:11.5px;color:var(--app-text-sec)">点击直达处理</span></div>
+                <span class="hd-note">点击直达处理</span></div>
               <div class="wb-list">
                 <div class="todo-item" v-for="t in todoList" :key="t.title" @click="goPage(t.page)">
-                  <el-icon :style="{ color:t.color, fontSize:'16px' }"><component :is="t.icon"></component></el-icon>
+                  <el-icon :style="{ color:t.color, fontSize:'15px' }"><component :is="t.icon"></component></el-icon>
                   <div><div class="tt">{{ t.title }}</div><div class="ds">{{ t.desc }}</div></div>
                   <div class="cnt">{{ t.num }}</div>
                 </div>
               </div>
-            </div>
-            <div class="card">
-              <div class="card-hd"><span class="title">客户应收 TOP5（本月）</span>
-                <el-link type="primary" @click="goPage('bill')">月度账单 →</el-link></div>
-              <div class="wb-list">
-                <div class="rank-row" v-for="c in custTop" :key="c.name">
-                  <div class="nm">{{ c.name }}</div>
-                  <div class="rank-bar"><i :style="{ width: (c.amt / custTopMax * 100) + '%', background:c.color }"></i></div>
-                  <div class="amt">¥{{ (c.amt / 10000).toFixed(2) }}万</div>
-                </div>
+              <div class="dash-foot">
+                <span>6 月应收<b>¥29.11万</b></span>
+                <span>应付司机<b>¥18.64万</b></span>
+                <span>毛利<b class="mo">¥10.47万</b></span>
               </div>
             </div>
           </div>
@@ -2460,7 +2431,6 @@
       const form = reactive({});
       const trendType = ref('order');
       const trendChart = ref(null);
-      const pieChart = ref(null);
       let chartInstances = {};
 
       const currentTitle = computed(() => {
@@ -2494,34 +2464,17 @@
         { label:'今日接单', num:'1,286', icon:'Document', color:'#1890ff', bg:'#e6f7ff', note:'较昨日 ▲ 12.5%' },
         { label:'在途发车单', num:'24', icon:'Van', color:'#fa8c16', bg:'#fff7e6', note:'提货中 8 车 / 配送中 16 车' },
         { label:'停车超时预警', num:'3', icon:'WarningFilled', color:'#f5222d', bg:'#fff1f0', note:'超 2 小时未移动' },
-        { label:'待回传回单', num:'18', icon:'Tickets', color:'#722ed1', bg:'#f9f0ff', note:'影响 6 月账单出账' },
-        { label:'本月应收', num:'¥29.11万', icon:'Wallet', color:'#13c2c2', bg:'#e6fffb', note:'86 票已出账 / 4 客户' },
-        { label:'本月应付司机', num:'¥18.64万', icon:'Money', color:'#52c41a', bg:'#f6ffed', note:'毛利 ¥10.47万（36.0%）' }
-      ];
-      const quickEntries = [
-        { title:'OMS 接单', sub:'今日 1,286 票', num:'12', page:'order', icon:'Document', color:'#1890ff', bg:'#e6f7ff' },
-        { title:'集拼派车', sub:'待派 6 车', num:'6', page:'dispatch', icon:'Sort', color:'#722ed1', bg:'#f9f0ff' },
-        { title:'司机提货', sub:'待提 8 票', num:'8', page:'driverApp', icon:'Van', color:'#fa8c16', bg:'#fff7e6' },
-        { title:'回单催收', sub:'待回传 18 票', num:'18', page:'pod', icon:'Tickets', color:'#f5222d', bg:'#fff1f0' },
-        { title:'运费计算', sub:'待出账 12 票', num:'12', page:'freight', icon:'Money', color:'#13c2c2', bg:'#e6fffb' },
-        { title:'月度结算', sub:'2026-06 账期', num:'¥29.11万', page:'bill', icon:'Wallet', color:'#52c41a', bg:'#f6ffed' }
+        { label:'本月应收', num:'¥29.11万', icon:'Wallet', color:'#13c2c2', bg:'#e6fffb', note:'毛利 ¥10.47万（36.0%）' }
       ];
       const wbFleet = dispatchRaw.filter(r => ['提货中','配送中','已派车'].indexOf(r.statusName) > -1);
       const alertTop = alertRaw.filter(a => a.statusName === '预警中');
       const todoList = [
         { title:'待提货 / 待配送', desc:'8 票待提货 · 3 车 7 站待送达（含 1 票冷链）', num:'15 项', page:'driverApp', icon:'Van', color:'#fa8c16' },
         { title:'待回传回单', desc:'影响 6 月出账，最迟 6 月 30 日补齐', num:'18 票', page:'pod', icon:'Tickets', color:'#f5222d' },
+        { title:'待计价运费', desc:'12 票已签收未出价，约 ¥2.4 万', num:'12 票', page:'freight', icon:'Coin', color:'#13c2c2' },
         { title:'待对账客户', desc:'顾家有差异 ¥1,080 待客户确认', num:'2 家', page:'recon', icon:'DataAnalysis', color:'#722ed1' },
         { title:'司机运费待结', desc:'3 张发车单未付款，合计 ¥8,500', num:'3 单', page:'driverFee', icon:'Money', color:'#52c41a' }
       ];
-      const custTop = [
-        { name:'美的', amt:128600, color:'#1890ff' },
-        { name:'顾家', amt:74200, color:'#52c41a' },
-        { name:'海尔', amt:61300, color:'#13c2c2' },
-        { name:'立邦', amt:56800, color:'#fa8c16' },
-        { name:'巴斯夫', amt:32400, color:'#722ed1' }
-      ];
-      const custTopMax = Math.max.apply(null, custTop.map(c => c.amt));
 
       /* ---------- 移动端：九宫格应用（点击进入手机内 APP 页面，不跳 PC 页） ---------- */
       const mobileApps = [
@@ -3165,18 +3118,14 @@
       }
 
       function initCharts() {
-        if (!trendChart.value || !pieChart.value) return;
+        if (!trendChart.value) return;
         const isDark = document.documentElement.classList.contains('dark');
         const axisLine = isDark ? '#4c4d4f' : '#dcdfe6';
         const axisLabel = isDark ? 'rgba(255,255,255,.55)' : '#909399';
         const splitLine = isDark ? '#303030' : '#f0f2f5';
         const legendColor = isDark ? 'rgba(255,255,255,.65)' : '#606266';
-        const pieBorder = isDark ? '#1f1f1f' : '#ffffff';
-        const brandColor = '#1890ff';
         if (chartInstances.trend) chartInstances.trend.dispose();
-        if (chartInstances.pie) chartInstances.pie.dispose();
         chartInstances.trend = echarts.init(trendChart.value);
-        chartInstances.pie = echarts.init(pieChart.value);
 
         const days = ['06-27','06-28','06-29','06-30','07-01','07-02','07-03'];
         const recv = [38200, 41400, 39800, 45600, 43100, 48900, 51200];
@@ -3185,36 +3134,19 @@
         chartInstances.trend.setOption({
           tooltip: { trigger:'axis', valueFormatter: v => '¥' + Number(v).toLocaleString() },
           legend: { data:['客户应收','司机应付','毛利'], right:0, top:0, itemWidth:10, itemHeight:10, textStyle:{ color:legendColor, fontSize:11 } },
-          grid: { left:8, right:12, top:34, bottom:4, containLabel:true },
+          grid: { left:8, right:12, top:34, bottom:6, containLabel:true },
+          barGap: '35%',
           xAxis: { type:'category', data:days, axisLine:{ lineStyle:{ color:axisLine } }, axisLabel:{ color:axisLabel, fontSize:11 } },
-          yAxis: { type:'value', splitLine:{ lineStyle:{ color:splitLine } }, axisLabel:{ color:axisLabel, fontSize:11, formatter: v => (v / 10000) + '万' } },
+          yAxis: { type:'value', splitLine:{ lineStyle:{ color:splitLine, type:'dashed' } }, axisLabel:{ color:axisLabel, fontSize:11, formatter: v => (v / 10000) + '万' } },
           series: [
-            { name:'客户应收', type:'bar', barWidth:10, itemStyle:{ color:'#1890ff', borderRadius:[3,3,0,0] }, data:recv },
-            { name:'司机应付', type:'bar', barWidth:10, itemStyle:{ color:'#ffc53d', borderRadius:[3,3,0,0] }, data:pay },
+            { name:'客户应收', type:'bar', barWidth:22, itemStyle:{ color:'#1890ff', borderRadius:[3,3,0,0] }, data:recv },
+            { name:'司机应付', type:'bar', barWidth:22, itemStyle:{ color:'#ffc53d', borderRadius:[3,3,0,0] }, data:pay },
             { name:'毛利', type:'line', smooth:true, symbolSize:6, itemStyle:{ color:'#52c41a' },
               lineStyle:{ width:2.5, color:'#52c41a' }, data:profit }
           ]
         });
-        chartInstances.pie.setOption({
-          tooltip: { trigger:'item', formatter: '{b}：{c}%（{d}%）' },
-          legend: { bottom:0, left:'center', textStyle:{ color:legendColor, fontSize:11 }, itemWidth:10, itemHeight:10 },
-          series: [{
-            type:'pie', radius:['45%','68%'], center:['50%','44%'], avoidLabelOverlap:true,
-            itemStyle:{ borderColor:pieBorder, borderWidth:2 },
-            label:{ show:false },
-            data:[
-              { value:46, name:'家电', itemStyle:{ color:'#1890ff' } },
-              { value:31, name:'化工', itemStyle:{ color:'#fa8c16' } },
-              { value:18, name:'家居', itemStyle:{ color:'#52c41a' } },
-              { value:5, name:'其他', itemStyle:{ color:'#909399' } }
-            ]
-          }]
-        });
       }
       watch(trendType, () => { if (currentPage.value === 'dashboard') nextTick(initCharts); });
-      window.addEventListener('resize', () => {
-        Object.keys(chartInstances).forEach(k => { try { chartInstances[k] && chartInstances[k].resize(); } catch (e) {} });
-      });
       onMounted(() => {
         ready.value = true;
         nextTick(initCharts);
@@ -3227,8 +3159,8 @@
         ready, collapsed, appTheme, toggleTheme,
         currentPage, currentTitle, tags, cfg: cfgCur, menuGroups, tagMenu,
         search, selected, loading, page, pageSize, viewVisible, viewRow,
-        formVisible, editMode, form, trendType, trendChart, pieChart,
-        kpis, quickEntries, wbFleet, alertTop, todoList, custTop, custTopMax,
+        formVisible, editMode, form, trendType, trendChart,
+        kpis, wbFleet, alertTop, todoList,
         detail, detailTab, trackQ, trackResult, trackHot,
         alertRows, alertActiveCount, alertDoneCount, alertMaxText,
         driverMyFees, filteredData, pagedData,
