@@ -681,6 +681,14 @@
   .dash .hd-note { font-size:11.5px; color:var(--app-text-sec); }
   .dash .dash-empty { padding:26px 0; text-align:center; font-size:12px; color:var(--app-text-sec); }
 
+  /* ===== 总经理驾驶舱 ===== */
+  .gm-grid { grid-template-columns: repeat(6, 1fr); }
+  .gm-eq { grid-template-columns: 1fr 1fr; }
+  .gm-table-wrap { overflow:auto; }
+  .gm-table-wrap .plain-table { font-size:12.5px; }
+  @media (max-width: 1400px) { .gm-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .gm-grid { grid-template-columns: repeat(2, 1fr); } .gm-eq { grid-template-columns: 1fr; } }
+
   @media (max-height: 1100px) {
     .dash { gap:10px; }
     .dash .stat-card { padding:11px 14px; gap:11px; }
@@ -856,11 +864,11 @@
       <main class="content">
         <div v-if="currentPage === 'dashboard'" key="dashboard" class="dash">
           <div class="pro-page-header">
-            <div class="pro-page-title">工作台</div>
-            <div class="pro-page-desc">三方物流运营驾驶舱 · 在途、异常、应收一屏看完</div>
+            <div class="pro-page-title">总经理驾驶舱</div>
+            <div class="pro-page-desc">经营重点指标 · 一屏掌握收入、毛利、时效与风险</div>
           </div>
 
-          <div class="stat-grid">
+          <div class="stat-grid gm-grid">
             <div class="stat-card" v-for="s in kpis" :key="s.label">
               <div class="stat-stripe" :style="{ background: s.color }"></div>
               <div class="stat-ico" :style="{ background: s.bg, color: s.color }">
@@ -874,58 +882,40 @@
             </div>
           </div>
 
-          <div class="dash-row">
+          <div class="dash-row grow">
             <div class="card">
-              <div class="card-hd"><span class="title">在途运力</span>
-                <el-link type="primary" @click="goPage('dispatch')">全部 {{ wbFleet.length }} 车 →</el-link></div>
-              <div class="wb-list">
-                <div class="wb-item" v-for="r in wbFleet.slice(0, 4)" :key="r.id" @click="goPage('dispatch')" style="cursor:pointer">
-                  <div style="flex:1;min-width:0">
-                    <div class="no">{{ r.truckPlate }} · {{ r.driverName }}<span class="wb-id">{{ r.id }}</span></div>
-                    <div class="sub">{{ r.route }} · {{ r.stop }}</div>
-                    <div class="prog"><i :style="{ width: r.pct + '%' }"></i></div>
-                  </div>
-                  <div class="rt"><b>{{ r.pct }}%</b><small>{{ r.statusName }} · ETA {{ r.eta }}</small></div>
-                </div>
-              </div>
+              <div class="card-hd"><span class="title">近 7 日营收 / 成本 / 毛利趋势</span>
+                <span class="hd-note">毛利 = 客户应收 − 司机应付</span></div>
+              <div class="card-bd"><div ref="trendChart" class="chart"></div></div>
             </div>
             <div class="card">
-              <div class="card-hd"><span class="title">异常预警</span>
-                <el-link type="danger" @click="goPage('alert')">全部 {{ alertTop.length }} 条 →</el-link></div>
-              <div class="wb-list">
-                <div class="al-row" v-for="a in alertTop.slice(0, 3)" :key="a.id">
-                  <div class="al-badge"><el-icon><warning-filled></warning-filled></el-icon></div>
-                  <div class="al-main">
-                    <div class="l1">{{ a.plate }} · {{ a.driver }}</div>
-                    <div class="l2">{{ a.addr }} · 已停 {{ a.minText }}</div>
-                  </div>
-                  <div class="al-dur">{{ a.minText }}<small>超 2 小时</small></div>
-                </div>
-                <div class="dash-empty" v-if="!alertTop.length">当前无停车超时异常</div>
-              </div>
+              <div class="card-hd"><span class="title">准时送达率</span>
+                <span class="hd-note">本月 · 目标 ≥ 95%</span></div>
+              <div class="card-bd"><div ref="gaugeChart" class="chart"></div></div>
             </div>
           </div>
 
-          <div class="dash-row grow">
+          <div class="dash-row grow gm-eq">
             <div class="card">
-              <div class="card-hd"><span class="title">近 7 日应收 / 应付 / 毛利</span>
-                <span class="hd-note">毛利 = 客户运费 − 司机运费</span></div>
-              <div class="card-bd"><div ref="trendChart" class="chart"></div></div>
+              <div class="card-hd"><span class="title">客户营收 Top 5（本月）</span>
+                <span class="hd-note">单位：万元</span></div>
+              <div class="card-bd"><div ref="custChart" class="chart"></div></div>
             </div>
-            <div class="card todo-card">
-              <div class="card-hd"><span class="title">今日待办</span>
-                <span class="hd-note">点击直达处理</span></div>
-              <div class="wb-list">
-                <div class="todo-item" v-for="t in todoList" :key="t.title" @click="goPage(t.page)">
-                  <el-icon :style="{ color:t.color, fontSize:'15px' }"><component :is="t.icon"></component></el-icon>
-                  <div><div class="tt">{{ t.title }}</div><div class="ds">{{ t.desc }}</div></div>
-                  <div class="cnt">{{ t.num }}</div>
-                </div>
-              </div>
-              <div class="dash-foot">
-                <span>6 月应收<b>¥29.11万</b></span>
-                <span>应付司机<b>¥18.64万</b></span>
-                <span>毛利<b class="mo">¥10.47万</b></span>
+            <div class="card">
+              <div class="card-hd"><span class="title">重点运营指标</span>
+                <span class="hd-note">本月累计</span></div>
+              <div class="card-bd gm-table-wrap">
+                <table class="plain-table">
+                  <thead><tr><th style="text-align:left">指标</th><th>当前值</th><th>目标</th><th>状态</th></tr></thead>
+                  <tbody>
+                    <tr v-for="m in gmMetrics" :key="m.name">
+                      <td style="text-align:left">{{ m.name }}</td>
+                      <td class="money">{{ m.value }}</td>
+                      <td>{{ m.target }}</td>
+                      <td><span class="badge" :class="m.ok ? 'badge-success' : 'badge-danger'">{{ m.ok ? '达标' : '未达标' }}</span></td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -2478,7 +2468,7 @@
 
   /* ============ 菜单配置 ============ */
   const menuGroups = [
-    { key:'dashboard', title:'工作台', icon:'Odometer' },
+    { key:'dashboard', title:'总经理驾驶舱', icon:'DataBoard' },
     { title:'订单中心', icon:'Document', children:[
       { key:'order', title:'订单管理' }, { key:'waybill', title:'运单管理' }, { key:'track', title:'单据查询' }
     ]},
@@ -2518,7 +2508,7 @@
       });
       const toggleTheme = () => { appTheme.value = appTheme.value === 'dark' ? 'light' : 'dark'; };
       const currentPage = ref('dashboard');
-      const tags = ref([{ key:'dashboard', title:'工作台' }]);
+      const tags = ref([{ key:'dashboard', title:'总经理驾驶舱' }]);
       const search = reactive({});
       const selected = ref([]);
       const loading = ref(false);
@@ -2531,10 +2521,12 @@
       const form = reactive({});
       const trendType = ref('order');
       const trendChart = ref(null);
+      const gaugeChart = ref(null);
+      const custChart = ref(null);
       let chartInstances = {};
 
       const currentTitle = computed(() => {
-        if (currentPage.value === 'dashboard') return '工作台';
+        if (currentPage.value === 'dashboard') return '总经理驾驶舱';
         let t = '';
         menuGroups.forEach(g => {
           if (g.children) g.children.forEach(c => { if (c.key === currentPage.value) t = c.title; });
@@ -2559,21 +2551,22 @@
         return filteredData.value.slice(start, start + pageSize.value);
       });
 
-      /* ---------- 3PL 工作台数据 ---------- */
+      /* ---------- 总经理驾驶舱数据 ---------- */
       const kpis = [
-        { label:'今日接单', num:'1,286', icon:'Document', color:'#1890ff', bg:'#e6f7ff', note:'较昨日 ▲ 12.5%' },
-        { label:'在途发车单', num:'24', icon:'Van', color:'#fa8c16', bg:'#fff7e6', note:'提货中 8 车 / 配送中 16 车' },
-        { label:'停车超时预警', num:'3', icon:'WarningFilled', color:'#f5222d', bg:'#fff1f0', note:'超 2 小时未移动' },
-        { label:'本月应收', num:'¥29.11万', icon:'Wallet', color:'#13c2c2', bg:'#e6fffb', note:'毛利 ¥10.47万（36.0%）' }
+        { label:'本月营收', num:'¥132.80万', icon:'Coin', color:'#1890ff', bg:'#e6f7ff', note:'环比 ▲ 8.2%' },
+        { label:'本月毛利', num:'¥46.85万', icon:'Wallet', color:'#13c2c2', bg:'#e6fffb', note:'毛利率 35.3%' },
+        { label:'准时送达率', num:'96.4%', icon:'CircleCheck', color:'#52c41a', bg:'#f6ffed', note:'目标 ≥ 95% · 达标' },
+        { label:'完成运单', num:'3,856 票', icon:'Tickets', color:'#722ed1', bg:'#f9f0ff', note:'日均 551 票' },
+        { label:'在途发车单', num:'24 车', icon:'Van', color:'#fa8c16', bg:'#fff7e6', note:'提货中 8 / 配送中 16' },
+        { label:'异常预警', num:'3 起', icon:'WarningFilled', color:'#f5222d', bg:'#fff1f0', note:'停车超时 · 处理中' }
       ];
-      const wbFleet = dispatchRaw.filter(r => ['提货中','配送中','已派车'].indexOf(r.statusName) > -1);
-      const alertTop = alertRaw.filter(a => a.statusName === '预警中');
-      const todoList = [
-        { title:'待提货 / 待配送', desc:'8 票待提货 · 3 车 7 站待送达（含 1 票冷链）', num:'15 项', page:'driverApp', icon:'Van', color:'#fa8c16' },
-        { title:'待回传回单', desc:'影响 6 月出账，最迟 6 月 30 日补齐', num:'18 票', page:'pod', icon:'Tickets', color:'#f5222d' },
-        { title:'待计价运费', desc:'12 票已签收未出价，约 ¥2.4 万', num:'12 票', page:'freight', icon:'Coin', color:'#13c2c2' },
-        { title:'待对账客户', desc:'顾家有差异 ¥1,080 待客户确认', num:'2 家', page:'recon', icon:'DataAnalysis', color:'#722ed1' },
-        { title:'司机运费待结', desc:'3 张发车单未付款，合计 ¥8,500', num:'3 单', page:'driverFee', icon:'Money', color:'#52c41a' }
+      const gmMetrics = [
+        { name:'准时送达率', value:'96.4%', target:'≥ 95%', ok:true },
+        { name:'回单齐全率', value:'92.6%', target:'≥ 95%', ok:false },
+        { name:'异常闭环率', value:'89.5%', target:'100%', ok:false },
+        { name:'车辆利用率', value:'82.3%', target:'≥ 80%', ok:true },
+        { name:'客户对账及时率', value:'100%', target:'100%', ok:true },
+        { name:'单票毛利', value:'¥121.5', target:'≥ ¥100', ok:true }
       ];
 
       /* ---------- 移动端：九宫格应用（点击进入手机内 APP 页面，不跳 PC 页） ---------- */
@@ -3463,33 +3456,69 @@
       }
 
       function initCharts() {
-        if (!trendChart.value) return;
+        if (!trendChart.value && !gaugeChart.value && !custChart.value) return;
         const isDark = document.documentElement.classList.contains('dark');
         const axisLine = isDark ? '#4c4d4f' : '#dcdfe6';
         const axisLabel = isDark ? 'rgba(255,255,255,.55)' : '#909399';
         const splitLine = isDark ? '#303030' : '#f0f2f5';
         const legendColor = isDark ? 'rgba(255,255,255,.65)' : '#606266';
-        if (chartInstances.trend) chartInstances.trend.dispose();
-        chartInstances.trend = echarts.init(trendChart.value);
+        const numColor = isDark ? 'rgba(255,255,255,.85)' : '#262626';
 
-        const days = ['06-27','06-28','06-29','06-30','07-01','07-02','07-03'];
-        const recv = [38200, 41400, 39800, 45600, 43100, 48900, 51200];
-        const pay = [24600, 26800, 25400, 29200, 27800, 31200, 32800];
-        const profit = recv.map((v, i) => v - pay[i]);
-        chartInstances.trend.setOption({
-          tooltip: { trigger:'axis', valueFormatter: v => '¥' + Number(v).toLocaleString() },
-          legend: { data:['客户应收','司机应付','毛利'], right:0, top:0, itemWidth:10, itemHeight:10, textStyle:{ color:legendColor, fontSize:11 } },
-          grid: { left:8, right:12, top:34, bottom:6, containLabel:true },
-          barGap: '35%',
-          xAxis: { type:'category', data:days, axisLine:{ lineStyle:{ color:axisLine } }, axisLabel:{ color:axisLabel, fontSize:11 } },
-          yAxis: { type:'value', splitLine:{ lineStyle:{ color:splitLine, type:'dashed' } }, axisLabel:{ color:axisLabel, fontSize:11, formatter: v => (v / 10000) + '万' } },
-          series: [
-            { name:'客户应收', type:'bar', barWidth:22, itemStyle:{ color:'#1890ff', borderRadius:[3,3,0,0] }, data:recv },
-            { name:'司机应付', type:'bar', barWidth:22, itemStyle:{ color:'#ffc53d', borderRadius:[3,3,0,0] }, data:pay },
-            { name:'毛利', type:'line', smooth:true, symbolSize:6, itemStyle:{ color:'#52c41a' },
-              lineStyle:{ width:2.5, color:'#52c41a' }, data:profit }
-          ]
-        });
+        if (trendChart.value) {
+          if (chartInstances.trend) chartInstances.trend.dispose();
+          chartInstances.trend = echarts.init(trendChart.value);
+
+          const days = ['06-27','06-28','06-29','06-30','07-01','07-02','07-03'];
+          const recv = [38200, 41400, 39800, 45600, 43100, 48900, 51200];
+          const pay = [24600, 26800, 25400, 29200, 27800, 31200, 32800];
+          const profit = recv.map((v, i) => v - pay[i]);
+          chartInstances.trend.setOption({
+            tooltip: { trigger:'axis', valueFormatter: v => '¥' + Number(v).toLocaleString() },
+            legend: { data:['客户应收','司机应付','毛利'], right:0, top:0, itemWidth:10, itemHeight:10, textStyle:{ color:legendColor, fontSize:11 } },
+            grid: { left:8, right:12, top:34, bottom:6, containLabel:true },
+            barGap: '35%',
+            xAxis: { type:'category', data:days, axisLine:{ lineStyle:{ color:axisLine } }, axisLabel:{ color:axisLabel, fontSize:11 } },
+            yAxis: { type:'value', splitLine:{ lineStyle:{ color:splitLine, type:'dashed' } }, axisLabel:{ color:axisLabel, fontSize:11, formatter: v => (v / 10000) + '万' } },
+            series: [
+              { name:'客户应收', type:'bar', barWidth:22, itemStyle:{ color:'#1890ff', borderRadius:[3,3,0,0] }, data:recv },
+              { name:'司机应付', type:'bar', barWidth:22, itemStyle:{ color:'#ffc53d', borderRadius:[3,3,0,0] }, data:pay },
+              { name:'毛利', type:'line', smooth:true, symbolSize:6, itemStyle:{ color:'#52c41a' },
+                lineStyle:{ width:2.5, color:'#52c41a' }, data:profit }
+            ]
+          });
+        }
+
+        if (gaugeChart.value) {
+          if (chartInstances.gauge) chartInstances.gauge.dispose();
+          chartInstances.gauge = echarts.init(gaugeChart.value);
+          chartInstances.gauge.setOption({
+            series: [{
+              type:'gauge', startAngle:210, endAngle:-30, min:0, max:100, radius:'92%',
+              progress:{ show:true, width:14, itemStyle:{ color:'#52c41a' } },
+              axisLine:{ lineStyle:{ width:14, color:[[1, isDark ? '#303030' : '#f0f2f5']] } },
+              axisTick:{ show:false }, splitLine:{ show:false }, axisLabel:{ show:false },
+              pointer:{ show:false }, anchor:{ show:false },
+              detail:{ valueAnimation:true, formatter:'{value}%', fontSize:28, fontWeight:700, color:numColor, offsetCenter:[0,'12%'] },
+              title:{ show:true, offsetCenter:[0,'46%'], fontSize:12, color:legendColor },
+              data:[{ value:96.4, name:'准时送达率' }]
+            }]
+          });
+        }
+
+        if (custChart.value) {
+          if (chartInstances.cust) chartInstances.cust.dispose();
+          chartInstances.cust = echarts.init(custChart.value);
+          chartInstances.cust.setOption({
+            tooltip:{ trigger:'axis', axisPointer:{ type:'shadow' }, valueFormatter: v => '¥' + v + ' 万' },
+            grid:{ left:8, right:34, top:8, bottom:6, containLabel:true },
+            xAxis:{ type:'value', splitLine:{ lineStyle:{ color:splitLine, type:'dashed' } }, axisLabel:{ color:axisLabel, fontSize:11 } },
+            yAxis:{ type:'category', data:['林氏木业','尚品宅配','索菲亚','欧派家居','顾家家居'],
+              axisLine:{ lineStyle:{ color:axisLine } }, axisTick:{ show:false }, axisLabel:{ color:axisLabel, fontSize:11 } },
+            series:[{ type:'bar', barWidth:16, itemStyle:{ color:'#1890ff', borderRadius:[0,3,3,0] },
+              label:{ show:true, position:'right', color:legendColor, fontSize:11 },
+              data:[11.8, 15.2, 18.9, 22.4, 28.6] }]
+          });
+        }
       }
       watch(trendType, () => { if (currentPage.value === 'dashboard') nextTick(initCharts); });
       onMounted(() => {
@@ -3504,8 +3533,8 @@
         ready, collapsed, appTheme, toggleTheme,
         currentPage, currentTitle, tags, cfg: cfgCur, menuGroups, tagMenu,
         search, selected, loading, page, pageSize, viewVisible, viewRow,
-        formVisible, editMode, form, trendType, trendChart,
-        kpis, wbFleet, alertTop, todoList,
+        formVisible, editMode, form, trendType, trendChart, gaugeChart, custChart,
+        kpis, gmMetrics,
         detail, detailTab, trackQ, trackResult, trackHot,
         alertRows, alertActiveCount, alertDoneCount, alertMaxText,
         driverMyFees, filteredData, pagedData,
