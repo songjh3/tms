@@ -1560,6 +1560,9 @@
         <el-select v-else-if="f.type === 'select'" v-model="form[f.prop]" :placeholder="'请选择' + f.label" style="width:100%">
           <el-option v-for="o in (typeof f.options === 'function' ? f.options() : f.options)" :key="o.value" :label="o.label" :value="o.value"></el-option>
         </el-select>
+        <el-select v-else-if="f.type === 'multiselect'" v-model="form[f.prop]" multiple collapse-tags collapse-tags-tooltip style="width:100%" placeholder="请选择">
+          <el-option v-for="o in (typeof f.options === 'function' ? f.options() : f.options)" :key="o.value" :label="o.label" :value="o.value"></el-option>
+        </el-select>
         <el-date-picker v-else-if="f.type === 'date'" v-model="form[f.prop]" type="datetime" placeholder="选择时间" style="width:100%" value-format="YYYY-MM-DD HH:mm"></el-date-picker>
         <div v-if="f.hint" class="form-hint">{{ f.hint }}</div>
       </el-form-item>
@@ -1671,6 +1674,9 @@
   const RECON_STATUS = { '对平': 'success', '有差异': 'danger', '待客户确认': 'warning' };
   // 司机运费结算 / 停车预警字典（3PL 应付与在途风控）
   const DRIVER_PAY = { '待结算': 'warning', '部分结算': 'primary', '已结算': 'success' };
+  const EXCEPTION_TYPE = { '运输延迟': 'warning', '货损货差': 'danger', '拒收退回': 'danger', '交通事故': 'danger', '信息异常': 'info' };
+  const EXCEPTION_STATUS = { '待受理': 'danger', '处理中': 'warning', '已闭环': 'success' };
+  const RECEIPT_STATUS = { '待核销': 'warning', '部分核销': 'primary', '已核销': 'success' };
   const ALERT_LEVEL = { '提示': 'info', '一般': 'warning', '严重': 'danger' };
   const ALERT_STATUS = { '预警中': 'danger', '已处理': 'success' };
   const STATUS_DICT = {
@@ -2425,7 +2431,9 @@
         { prop:'orderCnt', label:'票数', type:'number' },
         { prop:'custCnt', label:'客户数', type:'number' },
         { prop:'pickAddr', label:'提货点' },
-        { prop:'custAmt', label:'客户应收', type:'money', hint:'本单各票订单应收客户运费合计' },
+        { prop:'orderIds', label:'配载订单', type:'multiselect', hint:'勾选订单后，客户应收自动合计（取自订单接入时试算的应收运费）',
+          options:() => orderRaw.filter(o => o.statusName !== '已取消').map(o => ({ value:o.id, label:o.id + ' · ' + o.customer + ' · ¥' + o.amount })) },
+        { prop:'custAmt', label:'客户应收', type:'money', hint:'各票订单应收客户运费合计' },
         { prop:'ruleCode', label:'司机计价', type:'select', hint:'选择司机价规则并填里程，自动试算应付司机运费（排车后即出应付）',
           options:() => priceRuleRaw.filter(r => r.ownerName === '司机价' && r.statusName === '正常').map(r => ({ value:r.code, label:r.code + ' · ' + r.customer + ' · ' + r.modeName })) },
         { prop:'km', label:'里程(km)', type:'number' },
@@ -2696,8 +2704,10 @@
         });
         return t || (cfg[currentPage.value] ? cfg[currentPage.value].title : '');
       });
+      /* ---------- 数据源响应式化：新增/编辑/删除实时生效（业务闭环） ---------- */
+      const RCFG = reactive(cfg);
       const cfgCur = computed(() => {
-        const c = cfg[currentPage.value] || { columns:[], searchFields:[], data:[] };
+        const c = RCFG[currentPage.value] || { columns:[], searchFields:[], data:[] };
         if (!c.formFields) c.formFields = c.addFields || c.columns.filter(f => f.type !== 'doc');
         return c;
       });
@@ -3350,11 +3360,15 @@
       function openAdd() {
         editMode.value = false;
         Object.keys(form).forEach(k => delete form[k]);
-        formFieldsOf(cfgCur.value).forEach(f => form[f.prop] = (f.type === 'money' || f.type === 'number') ? undefined : '');
+        formFieldsOf(cfgCur.value).forEach(f => {
+          form[f.prop] = f.type === 'multiselect' ? [] : ((f.type === 'money' || f.type === 'number') ? undefined : '');
+        });
         formVisible.value = true;
       }
+      const editRow = ref(null);
       function openEdit(row) {
         editMode.value = true;
+        editRow.value = row;
         Object.keys(form).forEach(k => delete form[k]);
         Object.assign(form, row);
         formFieldsOf(cfgCur.value).forEach(f => {
@@ -3372,7 +3386,66 @@
         if (rule.modeName === '一口价') return num0(rule.flatPrice).toFixed(2);
         return (num0(rule.basePrice) + Math.max(0, num0(km) - num0(rule.inclKm)) * num0(rule.perKm)).toFixed(2);
       }
-      watch(() => [currentPage.value, form.ruleCode, form.km, form.custAmt, form.amount, form.paid, form.freightAmt, form.podAmt], () => {
+      /* 保存时按页面状态字典补齐衍生字段（tag / 毛利 / 毛利率），保证新数据与预置数据展示一致 */
+      const STATUS_MAPS = [ORDER_STATUS, WAYBILL_STATUS, TASK_STATUS, NORMAL_STATUS, DISPATCH_STATUS, POD_STATUS, BILL_STATUS, RECON_STATUS, DRIVER_PAY, RECEIPT_STATUS, EXCEPTION_STATUS];
+      function setStatusTag(r) {
+        if (r.statusName) {
+          const map = STATUS_MAPS.find(m => r.statusName in m);
+          if (map) r.statusTag = tagType(map, r.statusName);
+        }
+        if (r.payStatus) r.payStatusTag = tagType(DRIVER_PAY, r.payStatus);
+        if (r.modeName) r.modeNameTag = tagType(CHARGE_MODE, r.modeName);
+        if (r.natureName) r.natureNameTag = tagType(PRICE_NATURE, r.natureName);
+        if (r.ownerName) r.ownerNameTag = tagType(RULE_OWNER, r.ownerName);
+        if (r.cargoTypeName) r.cargoTypeNameTag = tagType(CARGO_TYPE, r.cargoTypeName);
+        if (r.typeName && r.typeName in EXCEPTION_TYPE) r.typeNameTag = tagType(EXCEPTION_TYPE, r.typeName);
+        if (r.custAmt !== undefined && r.driverFee !== undefined && r.custAmt !== '' && r.driverFee !== '') {
+          r.profit = (num0(r.custAmt) - num0(r.driverFee)).toFixed(2);
+          r.profitRate = num0(r.custAmt) ? (r.profit / num0(r.custAmt) * 100).toFixed(1) : '0.0';
+        }
+      }
+      function saveForm() {
+        const fields = formFieldsOf(cfgCur.value);
+        const first = fields[0];
+        if (form[first.prop] === undefined || form[first.prop] === '' || form[first.prop] === null) {
+          E.ElMessage.warning('「' + first.label + '」为必填项');
+          return;
+        }
+        if (fields.some(f => f.prop === 'statusName') && !form.statusName) {
+          E.ElMessage.warning('请选择状态');
+          return;
+        }
+        const row = editMode.value ? editRow.value : {};
+        fields.forEach(f => {
+          let v = form[f.prop];
+          if (v === undefined || v === null) v = (f.type === 'money' || f.type === 'number') ? 0 : (f.type === 'multiselect' ? [] : '');
+          if (f.type === 'money' && typeof v === 'number') v = v.toFixed(2);
+          row[f.prop] = v;
+        });
+        setStatusTag(row);
+        formVisible.value = false;
+        E.ElMessage.success(editMode.value ? '修改已保存' : '新增成功');
+      }
+      function deleteRow(row) {
+        E.ElMessageBox.confirm(`确定删除「${Object.values(row)[0]}」吗？删除后不可恢复。`, '提示', { type:'warning' })
+          .then(() => {
+            const idx = cfgCur.value.data.indexOf(row);
+            if (idx > -1) cfgCur.value.data.splice(idx, 1);
+            E.ElMessage.success('删除成功');
+          }).catch(() => {});
+      }
+      function batchDelete() {
+        E.ElMessageBox.confirm(`确定删除选中的 ${selected.value.length} 条记录吗？删除后不可恢复。`, '提示', { type:'warning' })
+          .then(() => {
+            const del = selected.value;
+            cfgCur.value.data = cfgCur.value.data.filter(r => !del.includes(r));
+            selected.value = [];
+            E.ElMessage.success('批量删除成功');
+          }).catch(() => {});
+      }
+      function notify(msg) { E.ElMessage.info(msg); }
+      /* ---------- 计费联动：订单应收试算 / 排车应付试算 / 收款核销 / 对账差异 ---------- */
+      watch(() => [currentPage.value, form.ruleCode, form.km, form.custAmt, form.amount, form.paid, form.freightAmt, form.podAmt, form.orderIds, form.checked], () => {
         const pg = currentPage.value;
         const rule = priceRuleRaw.find(r => r.code === form.ruleCode);
         if (rule && form.km !== undefined && form.km !== '' && form.km !== null) {
@@ -3385,6 +3458,11 @@
             }
           }
         }
+        /* 配载选单：客户应收 = 所选订单应收运费合计（订单接入已试算的应收） */
+        if (pg === 'dispatch' && Array.isArray(form.orderIds) && form.orderIds.length) {
+          const sum = orderRaw.filter(o => form.orderIds.includes(o.id)).reduce((s, o) => s + num0(o.amount), 0);
+          if (sum > 0) form.custAmt = Math.round(sum * 100) / 100;
+        }
         if (pg === 'dispatch' && form.custAmt !== undefined && form.custAmt !== '' && form.driverFee) {
           form.profit = (num0(form.custAmt) - num0(form.driverFee)).toFixed(2);
         }
@@ -3394,20 +3472,13 @@
         if (pg === 'recon' && form.freightAmt !== undefined && form.freightAmt !== '' && form.podAmt !== undefined && form.podAmt !== '') {
           form.diff = (num0(form.freightAmt) - num0(form.podAmt)).toFixed(2);
         }
+        if (pg === 'receipt' && form.amount !== undefined && form.amount !== '' && form.checked !== undefined && form.checked !== '') {
+          form.unchecked = (num0(form.amount) - num0(form.checked)).toFixed(2);
+        }
+        if (pg === 'bill' && form.amount !== undefined && form.amount !== '' && form.received !== undefined && form.received !== '') {
+          form.unreceived = (num0(form.amount) - num0(form.received)).toFixed(2);
+        }
       });
-      function saveForm() {
-        formVisible.value = false;
-        E.ElMessage.success(editMode.value ? '修改已保存（演示）' : '新增成功（演示）');
-      }
-      function deleteRow(row) {
-        E.ElMessageBox.confirm(`确定删除「${Object.values(row)[0]}」吗？`, '提示', { type:'warning' })
-          .then(() => E.ElMessage.success('删除成功（演示）')).catch(() => {});
-      }
-      function batchDelete() {
-        E.ElMessageBox.confirm(`确定删除选中的 ${selected.value.length} 条记录吗？`, '提示', { type:'warning' })
-          .then(() => { E.ElMessage.success('批量删除成功（演示）'); selected.value = []; }).catch(() => {});
-      }
-      function notify(msg) { E.ElMessage.info(msg); }
       function toggleFullscreen() {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen();
         else document.exitFullscreen();
